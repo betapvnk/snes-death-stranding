@@ -262,4 +262,59 @@ S.bay=bay;
 /* hand print for cave floor */
 S.hand=art(["...KK.KK.KK.","..KKK.KK.KKK","..KKKKKKKKKK",".KKKKKKKKKKK","KKKKKKKKKKKK",".KKKKKKKKKK.","..KKKKKKKK..","...KKKKKK...","....KKKK....","....KKKK....","....KKdK....",".....K......"],{K:"#05060a",d:"#262e3b"});
 S.handCy=tint(S.hand,"#05060a","#0d3a52");
+
+/* ================= PASS 2: city, terminal, operator (Mama) ================= */
+S.conc=[0,1].map(function(s){var n=noiseGrid(40+s);return block(0,function(x,y){
+  var v=n(x,y),k="s";if(v<0.2)k="D";else if(v>0.9)k="S";
+  if(((x+y*2)%16)===0)k="d";
+  if(s===1&&y===8&&x>6&&x<26)k=(x&1)?"b":"B";
+  return k;});});
+function textMask(txt,w){var o=cv(w,8),g=o[1];FONT.draw(g,txt,Math.floor((w-txt.length*6)/2),0,"#ffffff");var d=g.getImageData(0,0,w,8).data;
+  return function(x,y){if(x<0||x>=w||y<0||y>=8)return false;return d[(y*w+x)*4+3]>0;};}
+var maskR=textMask("BRIDGES",80),maskL=textMask("CENTRAL KNOT",80);
+function wallFace(side,h,colBase,mask,seed){var n=noiseGrid(seed);return function(x,y,rel){
+  var v=n(x,y%40),k=side==="R"?"D":"s";
+  if(rel<1.3)return "k";
+  var lx=side==="R"?x-16:x;
+  if(lx===0)k="k";else if(v>0.93)k=side==="R"?"d":"D";else if(v<0.06)k="S";
+  if(rel>=6&&rel<8)k=rel<7?"C":"c";
+  if(h>=40&&rel>=h-9&&rel<h-7)k=rel<h-8?"C":"c";
+  if(colBase!=null&&rel>=13&&rel<28){
+    k=(rel<14||rel>=27)?"b":"k";
+    if(rel>=14&&rel<27){var ty=Math.floor(rel)-17;if(mask(colBase+lx,ty))k="C";}
+  }
+  return k;};}
+function wallTop(seed,tall){var n=noiseGrid(seed);return function(x,y){
+  var v=n(x,y),k="s";if(v<0.2)k="D";else if(v>0.9)k="S";
+  var e=Math.abs(x+0.5-16)/16+Math.abs(y+0.5-8)/8;if(e>0.86)k="S";
+  if(tall&&e<0.25)k=(x+y)&1?"C":"c";
+  return k;};}
+var wallCache={};
+S.wallFor=function(x,y,C){
+  var tall=(x<=C.x0+2&&y<=C.y0+2),mid=(!tall&&x<=C.x0+3&&y<=C.y0+3);
+  var h=tall?78:mid?60:44;
+  var front=(x===C.x1),side=(y===C.y1);
+  var rcol=front?(C.y1-y)*16:null,lcol=side?(x-C.x0)*16:null;
+  var key=h+"|"+rcol+"|"+lcol;
+  if(!wallCache[key])wallCache[key]=block(h,wallTop(h,tall),wallFace("L",h,lcol,maskL,71),wallFace("R",h,rcol,maskR,72),false);
+  return wallCache[key];
+};
+/* delivery terminal kiosk */
+(function(){var o=cv(24,34),g=o[1];
+  var b=isoBox(g,12,2,10,10,18,"S","D","s","K");
+  var mx=b.T3[0]+2;poly(g,"B",[[mx,b.T3[1]+3],[b.T2[0]-2,b.T2[1]+3],[b.T2[0]-2,b.T2[1]+13],[mx,b.T3[1]+13]]);
+  line(g,"C",mx+1,b.T3[1]+5,b.T2[0]-3,b.T2[1]+5);line(g,"c",mx+1,b.T3[1]+8,b.T2[0]-3,b.T2[1]+8);line(g,"c",mx+1,b.T3[1]+10,b.T2[0]-5,b.T2[1]+10);
+  line(g,"c",b.T2[0]+1,b.T2[1]+14,b.T1[0]-1,b.T1[1]+14);
+  S.terminal=o[0];})();
+/* Mama: original operator design (headset, white coat with cyan trim) */
+var MAMA=["....KKKKKK......","...KhhhhhhK.....","..KhhhwwhhhK....","..KhhfffffhK....","..KhfKffKfhK....","..KhfffffffKc...","...KhffrffK.c...","....KKffKK......","..KKWWWWWWKK....",".KWWWccWWWWWK...",".KWcWWWWWWcWK...",".KfKWWWWWWKfK...","..KKWWccWWKK....","..KWWWWWWWWK....","..KWWWWWWWWK....","..KwwWWWWwwK....","...KKKKKKKK....."];
+S.mama=(function(){var o=cv(16,26),g=o[1];g.drawImage(art(MAMA),0,0);legs(g,0,"S","D");return o[0];})();
+S.mamaHolo=(function(){var o=cv(16,26),g=o[1];g.drawImage(S.mama,0,0);g.globalCompositeOperation="source-atop";g.fillStyle="rgba(40,184,224,0.62)";g.fillRect(0,0,16,26);
+  g.globalCompositeOperation="destination-out";for(var y=0;y<26;y+=3)g.fillRect(0,y,16,1);return o[0];})();
+S.portraits.MAMA=portrait("#0d2a2e",function(g){R(g,"K",6,3,20,26);R(g,"h",7,4,18,9);R(g,"w",11,5,6,2);R(g,"f",9,11,14,13);R(g,"K",12,15,3,2);R(g,"K",18,15,3,2);R(g,"r",14,21,5,1);
+  R(g,"c",5,13,2,9);R(g,"C",5,13,2,1);R(g,"c",5,22,6,1);R(g,"W",3,25,26,7);R(g,"c",12,25,8,2);R(g,"K",3,24,2,8);R(g,"K",27,24,2,8);});
+/* truck with Sam riding in the open rear */
+S.truckSam=(function(){var o=cv(80,44),g=o[1];g.drawImage(S.truckSide,0,0);
+  R(g,"K",2,5,18,28);R(g,"k",3,6,16,26);R(g,"D",3,28,16,4);g.drawImage(S.sam[0],0,0,16,18,3,12,16,18);R(g,"w",3,26,16,6);R(g,"K",3,26,16,1);R(g,"c",3,29,16,1);return o[0];})();
+S.heart=art(["..KK.KK..",".KRRKRRK.","KRRRRRRRK","KRRRRRRRK",".KRRRRRK.","..KRRRK..","...KRK...","....K...."]);
 })();

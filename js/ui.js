@@ -3,8 +3,8 @@
 'use strict';
 var UI=window.UI={};
 /* Display names for speakers (original role labels) and name colours */
-UI.names={SAM:"SAM",FRAGILE:"FRAGILE",IGOR:"IGOR",HIGGS:"HIGGS"};
-UI.colors={SAM:"#9cf2ff",FRAGILE:"#e08a6a",IGOR:"#d9c23c",HIGGS:"#d6b247"};
+UI.names={SAM:"SAM",FRAGILE:"FRAGILE",IGOR:"IGOR",HIGGS:"HIGGS",MAMA:"MAMA"};
+UI.colors={SAM:"#9cf2ff",FRAGILE:"#e08a6a",IGOR:"#d9c23c",HIGGS:"#d6b247",MAMA:"#c9e6a0"};
 UI.box=function(g,x,y,w,h,fill){
   g.fillStyle="#05070b";g.fillRect(x,y,w,h);
   g.fillStyle="#8a97a8";g.fillRect(x+1,y+1,w-2,h-2);
@@ -47,13 +47,14 @@ UI.totalChars=function(text){return String(text).length;};
 UI.hud=function(g,s){
   UI.box(g,4,4,108,30);
   FONT.draw(g,"BLOOD",10,9,"#e08a6a","#05070b");UI.bar(g,58,9,48,6,s.blood/100,"#c75a3a","#7d2f22");
-  FONT.draw(g,"STAMINA",10,21,"#d6e0a0","#05070b");UI.bar(g,58,21,48,6,s.stam/100,"#7d8c4f","#3f4e2c");
+  FONT.draw(g,"STAMINA",10,21,s.silent?"#9cf2ff":"#d6e0a0","#05070b");UI.bar(g,58,21,48,6,s.stam/100,s.silent?"#28b8e0":"#7d8c4f",s.silent?"#17607c":"#3f4e2c");
   UI.box(g,176,4,76,30);
   FONT.draw(g,"CARGO KG",182,9,"#9cf2ff","#05070b");
   var kg=String(Math.round(s.kg));while(kg.length<3)kg="0"+kg;
   FONT.draw(g,kg+" / 100",182,20,"#e8eef4","#05070b");
-  UI.box(g,4,202,248,18);
-  FONT.draw(g,"PROLOGUE: PORTER",11,207,"#9cf2ff","#05070b");
-  FONT.draw(g,s.obj,248-s.obj.length*6-6,207,"#d6b247","#05070b");
+  if(s.silent){UI.box(g,116,4,56,16,"#0d3a52");FONT.draw(g,"SILENT",122,8,((performance.now()/300)|0)%2?"#9cf2ff":"#ffffff","#05070b");}
+  UI.box(g,4,192,248,28);
+  FONT.draw(g,"PROLOGUE: PORTER",11,197,"#9cf2ff","#05070b");
+  FONT.draw(g,s.obj,11,208,"#d6b247","#05070b");
 };
 })();

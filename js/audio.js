@@ -68,5 +68,7 @@ SND.boom=function(){if(!ac)return;noise(2.2,900,0.8,"lowpass");tone(90,1.8,"sine
 SND.gasp=function(){noise(0.35,1800,0.18,"bandpass",0,2);};
 SND.alert=function(){tone(300,0.4,"sawtooth",0.1,sfxG,70);};
 SND.stomp=function(){noise(0.25,300,0.45,"lowpass");tone(70,0.25,"sine",0.3,sfxG,35);};
+SND.chime=function(){if(!ac)return;var t=ac.currentTime;[784,988,1175,1568].forEach(function(f,i){tone(f,0.5,"triangle",0.1,sfxG,0,t+i*0.09);tone(f*2,0.35,"sine",0.04,sfxG,0,t+i*0.09);});};
+SND.tick=function(){tone(1900,0.025,"square",0.03);};
 SND.surge=function(){tone(200,0.9,"sawtooth",0.1,sfxG,1400);noise(0.9,2400,0.15,"highpass");};
 })();

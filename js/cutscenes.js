@@ -174,7 +174,7 @@ var higgs={id:"higgs",title:"ACT 4: CORPSE DISPOSAL",rain:0.4,mood:"calm",
     if(b===3){var a=Math.min(1,tb/4);g.globalAlpha=a*0.6;g.drawImage(SPR.fade[2],0,0);g.globalAlpha=1;rain(g,T,Math.round(tb*20),1);}
     var tx=b===3?100+tb*tb*10:100;
     if(b<3){person(g,SPR.sam[0],34,196,2.4,false);person(g,SPR.crew[0],66,194,2.4,false);person(g,SPR.igor[0],96,198,2.4,false);person(g,SPR.crew[1],124,194,2.4,true);}
-    g.drawImage(SPR.truckSide,b===3?Math.round(tx)-20:134,b===3?154:152,120,66);
+    g.drawImage(b===3?SPR.truckSam:SPR.truckSide,b===3?Math.round(tx)-20:134,b===3?154:152,120,66);
     return;}
   if(b<=5){
     g.drawImage(SPR.sky,0,0);g.drawImage(SPR.fade[2],0,0);hills(g,T,60,110,"#161b24",12,1);R(g,"#1f2630",0,150,256,74);
@@ -226,7 +226,62 @@ function seam(g,T,tb){
   g.drawImage(SPR.fade[0],0,0);
   if(f>0)R(g,"rgba(255,255,255,"+f+")",0,0,256,224);
 }
-CUT.acts={intro:intro,fragile:fragile,higgs:higgs};
+/* ---------- ACT 3B: CENTRAL KNOT DELIVERY (Mama) -> Igor's truck ---------- */
+function plaza(g,T){
+  g.drawImage(SPR.sky,0,0);
+  hills(g,T,0,92,"#1f2630",5,3,"#2a313c");
+  R(g,"#262e3b",6,44,244,80);H.poly(g,"#3a4455",[[6,44],[56,26],[200,26],[250,44]]);H.poly(g,"#1b212c",[[56,26],[200,26],[184,36],[72,36]]);
+  H.line(g,"#05070b",6,44,56,26);H.line(g,"#05070b",56,26,200,26);H.line(g,"#05070b",200,26,250,44);
+  R(g,"#28b8e0",6,60,244,1);R(g,"#17607c",6,61,244,2);R(g,"#28b8e0",6,112,244,1);R(g,"#17607c",6,113,244,2);
+  for(var i=0;i<10;i++){var gl=(Math.sin(T*3+i)>-0.3);R(g,gl?"#9cf2ff":"#17607c",16+i*24,76,5,26);R(g,"#0d3a52",17+i*24,77,3,24);}
+  R(g,"#05070b",82,45,92,16);R(g,"#17607c",83,46,90,14);FONT.big(g,"BRIDGES",86,48,"#9cf2ff",2,"#05070b");
+  FONT.center(g,"CENTRAL KNOT CITY",66,"#aab5c2","#05070b");
+  R(g,"#3a4455",0,124,256,100);
+  for(var y=124;y<224;y+=6){R(g,"#2a313c",0,y,256,1);}
+  for(var x=0;x<256;x+=32){R(g,"#2a313c",x,124,1,100);}
+  for(var k=0;k<30;k++){R(g,(k%3)?"#566273":"#262e3b",(k*53)%256,126+((k*29)%96),10+(k%3)*6,1);}
+  R(g,"#05070b",0,124,256,2);
+}
+function padRing(g,T,cx,cy,on){
+  var r=44+Math.sin(T*3)*2;g.fillStyle=on?"#9cf2ff":"#17607c";
+  for(var a=0;a<120;a++){var an=a/120*Math.PI*2;g.fillRect(Math.round(cx+Math.cos(an)*r),Math.round(cy+Math.sin(an)*r*0.26),1,1);g.fillRect(Math.round(cx+Math.cos(an)*(r-6)),Math.round(cy+Math.sin(an)*(r-6)*0.26),1,1);}
+}
+var mamaAct={id:"mama",title:"ACT 3B: CENTRAL KNOT",rain:0.5,mood:"calm",
+ beats:[
+  {t:"auto",dur:1.8,onEnter:function(){SND.setMood("calm");SND.chime();}},
+  {t:"say",who:"MAMA",text:"What took you so long?"},
+  {t:"say",who:"SAM",text:"Timefall, a ridge cave, and some company on the road I would rather forget. The cargo is all here."},
+  {t:"say",who:"MAMA",text:"So I see. Every crate checks out, and the Likes are already rolling in. Good work, porter."},
+  {t:"say",who:"MAMA",text:"Igor is waiting at the gate with a job that cannot wait for the rain to clear."},
+  {t:"auto",dur:3.4,onEnter:function(){SND.rumble(2.2);}},
+  {t:"say",who:"IGOR",text:"Over here, Sam! Hop in the back. The incinerator will not light itself."},
+  {t:"say",who:"SAM",text:"On my way."},
+  {t:"auto",dur:2.8,onEnter:function(){}},
+  {t:"say",who:"IGOR",text:"Hold on tight. The roads are bad after Timefall, and I do not stop for anything.",onEnter:function(){SND.rain(0.7);}},
+  {t:"say",who:"SAM",text:"How far is the incinerator?"},
+  {t:"say",who:"IGOR",text:"Far enough to talk. The cargo was the easy part, kid. The dead are the heavy part."}
+ ],
+ draw:function(g,T,b,tb){
+  if(b>=9){highland(g,T,T*50,0.5);var bob=Math.sin(T*12)>0?1:0;g.drawImage(SPR.truckSam,24,150+bob-66,120,66);rain(g,T,50+b*8,1);return;}
+  plaza(g,T);
+  var cx=150,cy=146;padRing(g,T,cx,cy,b<5);
+  if(b===0){var a=Math.min(1,tb/1.2);}
+  var showMama=b<=4;
+  if(b<=7){var sx=b===8?70+Math.min(1,tb/1.6)*50:70;}
+  if(b<=7)person(g,SPR.sam[0],70,148,3,false);
+  if(b===8){if(tb<1.7){person(g,SPR.sam[0],70+tb*30,148,3,false);}}
+  g.save();g.translate(cx,cy);g.scale(2,2);g.drawImage(SPR.terminal,-12,-34);g.restore();
+  if(showMama&&(b>0||tb>0.3)&&(((T*16)|0)%11!==0||b>0)){
+    var hy=130+Math.sin(T*2)*2,al=b===0?Math.min(1,tb/1.2):1;g.globalAlpha=al;
+    person(g,SPR.mamaHolo,cx,hy,3,false);person(g,SPR.mamaHolo,cx,hy,3,false);g.globalAlpha=1;
+    g.fillStyle="rgba(40,184,224,0.25)";H.poly(g,"rgba(40,184,224,0.18)",[[cx-8,148],[cx+8,148],[cx+26,hy-10],[cx-26,hy-10]]);
+  }
+  if(b>=5&&b<=8){var ease=b===5?1-Math.pow(1-Math.min(1,tb/3),3):1,tx=-130+ease*(130+112);var bt=b===5?Math.sin(T*10)*1:0;
+    g.drawImage(b===8&&tb>1.7?SPR.truckSam:SPR.truckSide,Math.round(tx-20),84+bt,120,66);
+    if(b===5&&tb<3){for(var i=0;i<6;i++)R(g,"#566273",Math.round(tx-30-i*8),140+(i%2)*3,6-i,2);}}
+  if(b>=0&&b<=4){rain(g,T,40,1);}else rain(g,T,60,1);
+ }};
+CUT.acts={intro:intro,fragile:fragile,mama:mamaAct,higgs:higgs};
 CUT.start=function(id,onDone,ff,beat){
   cur=CUT.acts[id];bi=beat||0;tb=0;T=0;done=onDone;lastBlip=0;CUT.active=true;
   document.body.classList.add("cut");enter();
@@ -234,6 +289,7 @@ CUT.start=function(id,onDone,ff,beat){
 };
 function enter(){var b=cur.beats[bi];if(b.onEnter)b.onEnter();SND.setMood(cur.mood);}
 function finish(){CUT.active=false;document.body.classList.remove("cut");var f=done;done=null;if(f)f();}
+CUT.state=function(){return {id:cur&&cur.id,bi:bi,text:cur&&cur.beats[bi]&&cur.beats[bi].text,who:cur&&cur.beats[bi]&&cur.beats[bi].who};};
 CUT.skip=function(){if(cur&&CUT.active)finish();};
 CUT.advance=function(){
   var b=cur.beats[bi];
