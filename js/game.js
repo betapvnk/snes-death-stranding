@@ -1,18 +1,22 @@
-/* Scene manager: title, scene select, cutscene acts, gameplay, complete screen */
+/* Scene manager: title, scene select, cutscene acts, prologue + Episode 1 gameplay, complete screens */
 (function(){
 'use strict';
 var cvs=document.getElementById("c"),g=cvs.getContext("2d");g.imageSmoothingEnabled=false;
-var scene="",sT=0,sel=0,fadeIn=0,stats={cargo:0,time:0,evaded:0},params=new URLSearchParams(location.search);
-var CHAIN={intro:"fragile",fragile:"gameplay",gameplay:"mama",mama:"higgs",higgs:"complete"};
-var MENU=[["START PROLOGUE","intro"],["SCENE SELECT","select"]];
-var SELECT=[["INTRO CUTSCENE","intro"],["FRAGILE CUTSCENE","fragile"],["GAMEPLAY","gameplay"],["CENTRAL KNOT/MAMA","mama"],["CORPSE/BT/HIGGS","higgs"],["BACK","title"]];
-function selY(i){return 46+i*25;}
+var scene="",sT=0,sel=0,fadeIn=0,stats={cargo:0,time:0,evaded:0},ep1s=null,params=new URLSearchParams(location.search);
+var CHAIN={intro:"fragile",fragile:"gameplay",gameplay:"mama",mama:"higgs",higgs:"complete","ep1-deadman":"ep1-bridget","ep1-bridget":"ep1-gameplay","ep1-incinerator":"ep1-complete"};
+var MENU=[["START PROLOGUE","intro"],["EPISODE 1: BRIDGET","ep1-deadman"],["SCENE SELECT","select"]];
+var SELECT=[["PROLOGUE: INTRO","intro"],["PROLOGUE: FRAGILE","fragile"],["PROLOGUE: GAMEPLAY","gameplay"],["CENTRAL KNOT/MAMA","mama"],["CORPSE/BT/HIGGS","higgs"],
+  ["EP1: DEADMAN","ep1-deadman"],["EP1: BRIDGET","ep1-bridget"],["EP1: INCINERATOR TREK","ep1-gameplay"],["EP1: CREMATION","ep1-incinerator"],["BACK","title"]];
+var SCENES=["title","select","intro","fragile","gameplay","mama","higgs","complete","ep1-deadman","ep1-bridget","ep1-gameplay","ep1-incinerator","ep1-complete"];
+function selY(i){return 34+i*17;}
 function go(name,opt){
   scene=name;sT=0;sel=0;fadeIn=1;opt=opt||{};
   document.body.classList.toggle("cut",!!CUT.acts[name]);
+  document.body.classList.toggle("ep1",name==="ep1-gameplay");
   if(CUT.acts[name]){CUT.start(name,function(){go(CHAIN[name],name==="mama"?{beat:3}:null);},opt.ff,opt.beat);}
   else if(name==="gameplay"){GP.start(opt);document.body.classList.remove("cut");}
-  else if(name==="complete"){SND.rain(0);SND.setMood("calm");}
+  else if(name==="ep1-gameplay"){E1.start(opt);document.body.classList.remove("cut");}
+  else if(name==="complete"||name==="ep1-complete"){SND.rain(0);SND.setMood("calm");}
   else if(name==="title"||name==="select"){SND.rain(0.5);SND.setMood("calm");}
   window.__scene=name;
 }
@@ -25,31 +29,43 @@ function backdrop(g,t){
 }
 function title(g){
   backdrop(g,sT);
-  UI.box(g,14,26,228,66,"#0b0f16");
-  FONT.center(g,"DEATH STRANDING",36,"#d3dbe3","#05070b",2);
-  FONT.center(g,"16-BIT DEMAKE",58,"#9cf2ff","#05070b",2);
-  g.fillStyle="#28b8e0";g.fillRect(34,76,188,1);
-  FONT.center(g,"PROLOGUE: PORTER",80,"#d6b247","#05070b");
-  MENU.forEach(function(m,i){UI.button(g,m[0],64,112+i*26,128,22,i===sel);});
-  FONT.center(g,"FAN-MADE TRIBUTE DEMO",196,"#78838f");
-  if(((sT*2)|0)%2===0)FONT.center(g,"TAP OR PRESS ENTER",208,"#9cf2ff","#05070b");
+  UI.box(g,14,24,228,66,"#0b0f16");
+  FONT.center(g,"DEATH STRANDING",34,"#d3dbe3","#05070b",2);
+  FONT.center(g,"16-BIT DEMAKE",56,"#9cf2ff","#05070b",2);
+  g.fillStyle="#28b8e0";g.fillRect(34,74,188,1);
+  FONT.center(g,"PROLOGUE + EPISODE 1",78,"#d6b247","#05070b");
+  MENU.forEach(function(m,i){UI.button(g,m[0],52,102+i*24,152,20,i===sel);});
+  FONT.center(g,"FAN-MADE TRIBUTE DEMO",182,"#78838f");
+  if(((sT*2)|0)%2===0)FONT.center(g,"TAP OR PRESS ENTER",196,"#9cf2ff","#05070b");
 }
 function select(g){
-  backdrop(g,sT);UI.box(g,36,14,184,196,"#0b0f16");
-  FONT.center(g,"SCENE SELECT",24,"#9cf2ff","#05070b",1);
-  SELECT.forEach(function(m,i){UI.button(g,m[0],52,selY(i),152,21,i===sel);});
+  backdrop(g,sT);UI.box(g,30,12,196,198,"#0b0f16");
+  FONT.center(g,"SCENE SELECT",21,"#9cf2ff","#05070b",1);
+  SELECT.forEach(function(m,i){UI.button(g,m[0],44,selY(i),168,15,i===sel);});
 }
+function tm(t){var m=Math.floor(t/60),s=Math.floor(t%60);return (m<10?"0":"")+m+":"+(s<10?"0":"")+s;}
 function complete(g){
-  backdrop(g,sT);UI.box(g,24,16,208,192,"#0b0f16");
-  FONT.center(g,"PROLOGUE COMPLETE",26,"#9cf2ff","#05070b",1);
-  g.fillStyle="#28b8e0";g.fillRect(40,38,176,1);
-  var m=Math.floor(stats.time/60),s=Math.floor(stats.time%60);
-  var rows=[["CARGO DELIVERED",stats.cargo+" / 4"],["ELAPSED TIME",(m<10?"0":"")+m+":"+(s<10?"0":"")+s],["BTS EVADED",String(stats.evaded)]];
-  rows.forEach(function(r,i){FONT.draw(g,r[0],44,52+i*18,"#aab5c2","#05070b");FONT.draw(g,r[1],212-r[1].length*6,52+i*18,"#e8eef4","#05070b");});
+  backdrop(g,sT);UI.box(g,24,12,208,200,"#0b0f16");
+  FONT.center(g,"PROLOGUE COMPLETE",22,"#9cf2ff","#05070b",1);
+  g.fillStyle="#28b8e0";g.fillRect(40,34,176,1);
+  var rows=[["CARGO DELIVERED",stats.cargo+" / 4"],["ELAPSED TIME",tm(stats.time)],["BTS EVADED",String(stats.evaded)]];
+  rows.forEach(function(r,i){FONT.draw(g,r[0],44,44+i*16,"#aab5c2","#05070b");FONT.draw(g,r[1],212-r[1].length*6,44+i*16,"#e8eef4","#05070b");});
   var grade=stats.cargo>=4&&stats.evaded>=2?"S":stats.cargo>=4?"A":stats.cargo>=2?"B":"C";
-  FONT.center(g,"PORTER GRADE",112,"#d6b247","#05070b");FONT.center(g,grade,124,"#9cf2ff","#05070b",3);
-  FONT.center(g,"DELIVERY CONTINUES...",156,"#78838f");
-  UI.button(g,"PLAY AGAIN",60,168,136,16,sel===0);UI.button(g,"SCENE SELECT",60,188,136,16,sel===1);
+  FONT.center(g,"PORTER GRADE",96,"#d6b247","#05070b");FONT.center(g,grade,108,"#9cf2ff","#05070b",3);
+  UI.button(g,"CONTINUE TO EPISODE 1",40,144,176,18,sel===0);UI.button(g,"PLAY AGAIN",40,166,176,18,sel===1);UI.button(g,"SCENE SELECT",40,188,176,18,sel===2);
+}
+function ep1complete(g){
+  var s=ep1s||{time:0,evaded:0,likes:0,ups:0,rpg:RPG.load()},r=s.rpg||RPG.load();
+  backdrop(g,sT);UI.box(g,16,6,224,212,"#0b0f16");
+  FONT.center(g,"EPISODE 1 COMPLETE",15,"#9cf2ff","#05070b",1);g.fillStyle="#28b8e0";g.fillRect(32,26,192,1);
+  var rows=[["ORDER NO. 2","DELIVERED"],["ELAPSED TIME",tm(s.time)],["BTS EVADED",String(s.evaded)],["LIKES EARNED","+"+s.likes]];
+  rows.forEach(function(q,i){FONT.draw(g,q[0],30,32+i*12,"#aab5c2","#05070b");FONT.draw(g,q[1],226-q[1].length*6,32+i*12,"#e8eef4","#05070b");});
+  g.fillStyle="#17607c";g.fillRect(32,82,192,1);
+  if(s.ups)FONT.center(g,"PORTER LEVEL UP!",87,((sT*4)|0)%2?"#ffc070":"#ffffff","#05070b");else FONT.center(g,"PORTER STATS",87,"#d6b247","#05070b");
+  var st=[["PORTER LEVEL","LV "+r.lvl],["LIKES TO NEXT",String(RPG.need(r.lvl)-r.likes)],["CARRY CAP",r.carry+" KG"],["ENDURANCE",String(r.end)],["BALANCE",String(r.bal)]];
+  st.forEach(function(q,i){FONT.draw(g,q[0],30,100+i*12,"#aab5c2","#05070b");FONT.draw(g,q[1],226-q[1].length*6,100+i*12,i===0?"#9cf2ff":"#e8eef4","#05070b");});
+  FONT.center(g,"NEXT: EPISODE 2 - COMING SOON",164,"#78838f");
+  UI.button(g,"PLAY EPISODE 1 AGAIN",36,176,184,16,sel===0);UI.button(g,"SCENE SELECT",36,196,184,16,sel===1);
 }
 function menuInput(list,rects,onPick){
   if(IN.ed.up){sel=(sel+list.length-1)%list.length;SND.sel();}
@@ -58,19 +74,19 @@ function menuInput(list,rects,onPick){
   IN.taps.forEach(function(t){for(var i=0;i<rects.length;i++){var r=rects[i];if(UI.hit(t,r[0],r[1],r[2],r[3])){sel=i;SND.sel();onPick(i);return;}}});
 }
 var last=performance.now();
-function frame(now){
-  var dt=Math.min(0.05,(now-last)/1000);last=now;step(dt);requestAnimationFrame(frame);
-}
+function frame(now){var dt=Math.min(0.05,(now-last)/1000);last=now;step(dt);requestAnimationFrame(frame);}
 window.__tick=function(dt){step(dt);};
 var lastLbl="";
-function setLabel(){var l=scene==="gameplay"?GP.label():"SELECT";if(l!==lastLbl){lastLbl=l;var el=document.getElementById("b-grab");if(el)el.textContent=l;}}
+function setLabel(){var l=scene==="gameplay"?GP.label():scene==="ep1-gameplay"?E1.label():"SELECT";if(l!==lastLbl){lastLbl=l;var el=document.getElementById("b-grab");if(el)el.textContent=l;}}
 function step(dt){
   sT+=dt;if(fadeIn>0)fadeIn-=dt*2.2;
   if(CUT.acts[scene]){CUT.update(dt);if(CUT.active)CUT.draw(g);}
   else if(scene==="gameplay"){GP.update(dt);GP.draw(g);if(GP.done()){stats=GP.stats();go("mama");}}
-  else if(scene==="title"){menuInput(MENU,MENU.map(function(m,i){return [64,112+i*26,128,22];}),function(i){go(MENU[i][1]);});title(g);}
-  else if(scene==="select"){menuInput(SELECT,SELECT.map(function(m,i){return [52,selY(i),152,21];}),function(i){go(SELECT[i][1]);});select(g);}
-  else if(scene==="complete"){menuInput([0,1],[[60,168,136,16],[60,188,136,16]],function(i){go(i===0?"intro":"select");});complete(g);}
+  else if(scene==="ep1-gameplay"){E1.update(dt);E1.draw(g);if(E1.done()){ep1s=E1.stats();go("ep1-incinerator");}}
+  else if(scene==="title"){menuInput(MENU,MENU.map(function(m,i){return [52,102+i*24,152,20];}),function(i){go(MENU[i][1]);});title(g);}
+  else if(scene==="select"){menuInput(SELECT,SELECT.map(function(m,i){return [44,selY(i),168,15];}),function(i){go(SELECT[i][1]);});select(g);}
+  else if(scene==="complete"){menuInput([0,1,2],[[40,144,176,18],[40,166,176,18],[40,188,176,18]],function(i){go(["ep1-deadman","intro","select"][i]);});complete(g);}
+  else if(scene==="ep1-complete"){menuInput([0,1],[[36,176,184,16],[36,196,184,16]],function(i){go(i===0?"ep1-deadman":"select");});ep1complete(g);}
   if(fadeIn>0)UI.fade(g,fadeIn);
   setLabel();
   IN.endFrame();
@@ -78,13 +94,15 @@ function step(dt){
 function boot(){
   var s=params.get("scene")||"title",ff=parseFloat(params.get("ff")||"0");
   if(s==="complete"){stats={cargo:+(params.get("cargo")||4),time:+(params.get("time")||207),evaded:+(params.get("evaded")||2)};}
+  if(s==="ep1-complete"){ep1s={time:+(params.get("time")||312),evaded:+(params.get("evaded")||3),likes:+(params.get("likes")||2150),ups:+(params.get("ups")||1),rpg:RPG.load()};}
   var opt={ff:ff,beat:parseInt(params.get("beat")||"0",10)};
-  if(params.get("at")){var a=params.get("at").split(",").map(Number);opt.at=a;}
+  if(params.get("at")){opt.at=params.get("at").split(",").map(Number);}
   if(params.get("scan"))opt.scan=true;if(params.get("cargo")&&s==="gameplay")opt.cargo=+params.get("cargo");
-  if(!["title","select","intro","fragile","gameplay","mama","higgs","complete"].includes(s))s="title";
+  if(params.get("map"))opt.map=true;if(params.get("jog"))opt.jog=true;if(params.get("reset"))opt.reset=true;
+  if(SCENES.indexOf(s)<0)s="title";
   if(params.get("breath"))IN.held.breath=1;
   go(s,opt);fadeIn=0;
-  if(s==="gameplay"&&ff){var n=0;while(n<ff){GP.update(0.05);n+=0.05;}}
+  if((s==="gameplay"||s==="ep1-gameplay")&&ff){var n=0,G=s==="gameplay"?GP:E1;while(n<ff){G.update(0.05);n+=0.05;}}
   requestAnimationFrame(frame);
 }
 window.addEventListener("load",boot);

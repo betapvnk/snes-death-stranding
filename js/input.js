@@ -2,7 +2,7 @@
    and a thumb on the D-pad never interfere. Edge flags are cleared each frame by IN.endFrame(). */
 (function(){
 'use strict';
-var IN=window.IN={ed:{scan:0,grab:0,enter:0,skip:0,up:0,down:0,left:0,right:0},held:{u:0,d:0,l:0,r:0,breath:0},taps:[],px:0,py:0,breathIds:{},dpadId:null};
+var IN=window.IN={ed:{scan:0,grab:0,enter:0,skip:0,map:0,jog:0,ladder:0,up:0,down:0,left:0,right:0},held:{u:0,d:0,l:0,r:0,breath:0},taps:[],px:0,py:0,breathIds:{},dpadId:null};
 var KEY={ArrowUp:"u",KeyW:"u",ArrowDown:"d",KeyS:"d",ArrowLeft:"l",KeyA:"l",ArrowRight:"r",KeyD:"r"};
 function unlock(){if(window.SND)SND.unlock();}
 function cap(el,id){try{el.setPointerCapture&&el.setPointerCapture(id);}catch(e){}}
@@ -14,6 +14,9 @@ addEventListener("keydown",function(e){
   else if(e.code==="Enter"){IN.ed.enter=1;IN.ed.grab=1;e.preventDefault();}
   else if(e.code==="ShiftLeft"||e.code==="ShiftRight"||e.code==="KeyQ"){IN.held.breath=1;IN.kbBreath=1;}
   else if(e.code==="Escape"){IN.ed.skip=1;}
+  else if(e.code==="Tab"||e.code==="KeyP"){IN.ed.map=1;e.preventDefault();}
+  else if(e.code==="KeyJ"){IN.ed.jog=1;}
+  else if(e.code==="KeyL"){IN.ed.ladder=1;}
   else if(e.code==="KeyM"){toggleMute();}
 });
 addEventListener("keyup",function(e){
@@ -42,6 +45,9 @@ function init(){
   press("b-next",function(){IN.ed.enter=1;});
   press("b-skip",function(){IN.ed.skip=1;});
   press("b-mute",toggleMute);
+  press("b-map",function(){IN.ed.map=1;});
+  press("b-jog",function(){IN.ed.jog=1;});
+  press("b-ladder",function(){IN.ed.ladder=1;});
   /* BREATH: hold while ANY pointer that started on the button is down */
   var bb=document.getElementById("b-breath");
   bb.addEventListener("pointerdown",function(e){e.preventDefault();unlock();cap(bb,e.pointerId);IN.breathIds[e.pointerId]=1;syncBreath();});

@@ -227,8 +227,11 @@ var higgs={id:"higgs",title:"PART 4: CORPSE DISPOSAL",rain:0.4,mood:"calm",
   {t:"say",who:"HIGGS",text:"So this is the famous porter. What a pretty little delivery.",onEnter:function(){}},
   {t:"say",who:"HIGGS",text:"Rise, my big friend. Show them how deliveries end.",onEnter:function(){SND.rumble(3);}},
   {t:"auto",dur:3,onEnter:function(){SND.rumble(3);}},
-  {t:"say",who:"IGOR",text:"Take the baby, Sam! I will buy you time. Go, now!",onEnter:function(){SND.heart(1);}},
-  {t:"say",who:"SAM",text:"Wait... no! Do not do this!"},
+  {t:"say",who:"IGOR",text:"Our driver is pinned under the cab and the tar has his legs. I will not let it drag him down alive."},
+  {t:"auto",dur:2.2,onEnter:function(){setTimeout(function(){SND.shot();},800);}},
+  {t:"say",who:"IGOR",text:"It was mercy. Better a bullet than the dark. Catch, Sam! Keep the BB out of the tar!",onEnter:function(){SND.heart(1);}},
+  {t:"say",who:"SAM",text:"Igor, it is right above you! Run!"},
+  {t:"auto",dur:3.2,onEnter:function(){SND.rumble(3);SND.stomp();}},
   {t:"auto",dur:4.2,onEnter:function(){SND.boom();}},
   {t:"auto",dur:4.5,card:"THE SEAM - REPATRIATION",onEnter:function(){SND.rain(0);SND.setMood("calm");}}
  ]),
@@ -252,33 +255,46 @@ var higgs={id:"higgs",title:"PART 4: CORPSE DISPOSAL",rain:0.4,mood:"calm",
     else{var u=Math.min(1,(t-2.3)/1.2);g.save();g.translate(Math.round(tx+120*0.5),150+66*0.5+u*10);g.rotate(Math.PI*u);g.drawImage(SPR.truckSide,-60,-33,120,66);g.restore();}
     rain(g,T,110,1);if(t>2.3&&t<2.5)SND.stomp();
     g.save();return;}
-  /* post-crash tar scene */
+  /* post-crash tar scene: Igor's mercy shot, the BB toss, then the colossal BT swallows Igor -> voidout */
   g.drawImage(SPR.sky,0,0);g.drawImage(SPR.fade[2],0,0);R(g,"#05060a",0,150,256,74);
-  g.save();g.translate(0,-36);hills(g,T,60,110,"#161b24",12,1);R(g,"#1f2630",0,150,256,74);
+  g.save();if(b===15)shake(g,Math.min(5,tb*3));g.translate(0,-36);hills(g,T,60,110,"#161b24",12,1);R(g,"#1f2630",0,150,256,74);
   tarField(g,T,320);
-  if(b>=9&&b<=11){var rise=Math.min(1,(b===9?tb/3:b===10?1:1)),by=224+40-rise*190;var bt=SPR.btBig,bw=bt.width*2.2,bh=bt.height*2.2,top=Math.round(224-rise*(bh*0.92));g.drawImage(bt,Math.round(128-bw/2),top,bw,bh);
-    g.fillStyle="#9cf2ff";g.fillRect(Math.round(128-bw/2+bw*0.40),top+Math.round(bh*0.2),10,5);g.fillRect(Math.round(128-bw/2+bw*0.56),top+Math.round(bh*0.2),10,5);}
-  else if(b===12||b===13){var bw2=SPR.btBig.width*2.2,bh2=SPR.btBig.height*2.2;g.drawImage(SPR.btBig,Math.round(128-bw2/2),224-Math.round(bh2*0.92),bw2,bh2);}
-  if(b>=6&&b<=10||b===11||b===12){g.drawImage(SPR.truckFlip,48,150,150,80);}
+  var bt=SPR.btBig,bw=bt.width*2.2,bh=bt.height*2.2,top0=224-bh*0.92,btx=128,bty=top0,igorGone=b>=16||(b===15&&tb>2.3);
+  function drawBT(){
+    if(b===9)bty=224-Math.min(1,tb/3)*(bh*0.92);
+    if(b===15){var u=Math.min(1,tb/1.7),e=u*u*(3-2*u);btx=128+e*62;bty=top0+e*((176-bh*0.2)-top0);}
+    g.drawImage(bt,Math.round(btx-bw/2),Math.round(bty),bw,bh);
+    var ey=Math.round(bty+bh*0.2);g.fillStyle=b===15&&tb>1.5?"#ffffff":"#9cf2ff";g.fillRect(Math.round(btx-bw/2+bw*0.40),ey,10,5);g.fillRect(Math.round(btx-bw/2+bw*0.56),ey,10,5);}
+  if(b===15){var u0=Math.min(1,tb/1.7),e0=u0*u0*(3-2*u0);btx=128+e0*62;bty=top0+e0*((176-bh*0.2)-top0);}
+  if(b>=9&&b<14)drawBT();
+  if(b>=6&&b<=15){g.drawImage(SPR.truckFlip,48,150,150,80);
+    g.save();g.translate(176,212);g.rotate(-Math.PI/2);g.globalAlpha=(b>12||(b===12&&tb>0.9))?0.55:1;g.drawImage(SPR.crew[0],-13,-10,26,42);g.restore();g.globalAlpha=1;
+    R(g,"#05070b",150,198,18,10);for(var hq=0;hq<4;hq++){g.fillStyle="#05070b";g.fillRect(146+hq*7+Math.round(Math.sin(T*3+hq)*2),200-((T*4+hq)%3|0),3,7);}}
   if(b>=6&&b<=7){btCloud(g,T,6,0);}
+  if(b===14||b===15)drawBT();
   if(b>=6){person(g,SPR.sam[0],36,208,2.4,false);}
   if(b>=6&&b<=7)person(g,SPR.igor[0],220,208,2.4,true);
-  if(b>=8){var hx=130,hy=146;var alpha=b===8?Math.min(1,tb*1.2):1;
-    if(b===8&&alpha<1){g.save();for(var cx=0;cx<20;cx++)if(((cx+Math.floor(T*10))%3)!==0)g.drawImage(SPR.raider,cx,0,1,34,hx-30+cx*3,hy-102,3,102);g.restore();}
+  if(b>=8&&b<=16){var hx=130,hy=146;var alpha=b===8?Math.min(1,tb*1.2):1;
+    if(b===8&&alpha<1){for(var cx=0;cx<20;cx++)if(((cx+Math.floor(T*10))%3)!==0)g.drawImage(SPR.raider,cx,0,1,34,hx-30+cx*3,hy-102,3,102);}
     else person(g,SPR.raider,hx,hy,3,false);}
-  if(b>=8&&b<=13)person(g,SPR.igor[0],200,208,2.4,true);
-  if(b===11||b===12){var pt=b===11?tb/3:1;g.drawImage(SPR.pod,Math.round(200-pt*130),Math.round(190-Math.sin(pt*Math.PI)*24),24,21);}
-  if(b>=11&&b<=12){g.drawImage(SPR.fade[0],0,0);}
-  if(b===13){
-    var r=tb*100;var cx2=200,cy2=170;
+  if(b>=8&&!igorGone){var ix=214,iy=208;
+    if(b===15&&tb>1.4){var k2=Math.min(1,(tb-1.4)/0.8);ix=214+(btx-214)*k2*0.4;iy=208-k2*(208-(bty+bh*0.3+44));}
+    person(g,SPR.igor[b===15&&tb<1.4?Math.floor(T*10)%4:0],Math.round(ix),Math.round(iy),2.4,true);
+    if(b===11||b===12){R(g,"#05070b",ix-30,iy-37,12,3);R(g,"#3a4455",ix-29,iy-36,9,1);}
+    if(b===12&&tb>0.8&&tb<1.05){ellDraw(g,"#ffc070",ix-33,iy-36,6,4);ellDraw(g,"#ffffff",ix-33,iy-36,3,2);}}
+  if(b===13){var pt=Math.min(1,tb/1.4);g.drawImage(SPR.podAmber,Math.round(196-pt*148),Math.round(170-Math.sin(pt*Math.PI)*44),24,21);}
+  if(b===14||b===15)g.drawImage(SPR.podAmber,46,170,24,21);
+  if(b===16){
+    var r=tb*100;var cx2=190,cy2=172;
     g.save();var sh=tb<2.2?6:0;shake(g,sh);
     ellDraw(g,"#ffffff",cx2,cy2,Math.round(r*1.3),Math.round(r));ellDraw(g,"#9cf2ff",cx2,cy2,Math.round(r*1.3)+4,Math.round(r)+3);
     g.fillStyle="#ffffff";g.beginPath();g.ellipse(cx2,cy2,r*1.3,r,0,0,Math.PI*2);g.fill();g.restore();
     if(tb>2.6){R(g,"#ffffff",0,0,256,224);}
   }
   g.restore();
+  if(b===12&&tb>0.8&&tb<0.95)R(g,"rgba(255,240,200,0.45)",0,0,256,224);
   rain(g,T,90,1);
-  if(b===14){seam(g,T,tb);}
+  if(b===17){seam(g,T,tb);}
  }};
 function seam(g,T,tb){
   var f=Math.max(0,1-tb*0.6);

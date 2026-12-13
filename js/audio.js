@@ -71,4 +71,8 @@ SND.stomp=function(){noise(0.25,300,0.45,"lowpass");tone(70,0.25,"sine",0.3,sfxG
 SND.chime=function(){if(!ac)return;var t=ac.currentTime;[784,988,1175,1568].forEach(function(f,i){tone(f,0.5,"triangle",0.1,sfxG,0,t+i*0.09);tone(f*2,0.35,"sine",0.04,sfxG,0,t+i*0.09);});};
 SND.tick=function(){tone(1900,0.025,"square",0.03);};
 SND.surge=function(){tone(200,0.9,"sawtooth",0.1,sfxG,1400);noise(0.9,2400,0.15,"highpass");};
+SND.shot=function(){if(!ac)return;noise(0.18,2600,0.6,"highpass");tone(140,0.12,"square",0.18,sfxG,50);};
+SND.flatline=function(){if(!ac)return;tone(988,2.8,"square",0.05,sfxG,0);};
+SND.ladder=function(){if(!ac)return;var t=ac.currentTime;[330,440,550].forEach(function(f,i){tone(f,0.09,"square",0.07,sfxG,0,t+i*0.06);});noise(0.2,1200,0.15,"bandpass",t+0.15,3);};
+SND.levelup=function(){if(!ac)return;var t=ac.currentTime;[523,659,784,1047,1319].forEach(function(f,i){tone(f,0.22,"square",0.07,sfxG,0,t+i*0.1);});};
 })();

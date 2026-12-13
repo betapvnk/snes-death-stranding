@@ -36,3 +36,8 @@ body.cut #b-next,body.cut #b-skip{display:block}
   #pad{height:auto;justify-content:center;padding:8px}
   #mid{flex-direction:row}
 }
+.sm.ep{display:none}
+body.ep1 .sm.ep{display:block}
+body.ep1 #mid{gap:4px}
+body.ep1 .sm{height:24px}
+.sm.lit{background:#7a5a1c;color:#ffe9a8}

@@ -168,7 +168,7 @@ function legs(g,f,leg,boot,w){
   [[3+lo,0],[8+ro,0]].forEach(function(p){R(g,"K",p[0],18,5,7);R(g,leg,p[0]+1,18,3,6);R(g,"K",p[0]-1,24,7,2);R(g,boot,p[0],24,5,1);});
 }
 S.sam=[0,1,2,3].map(function(f){var o=cv(16,26),g=o[1];g.drawImage(art(SAM),0,0);legs(g,f,"d","D");return o[0];});
-var CRW=["....KKKKKK......","...KmmmmmmK.....","..KmmmmmmmmK....","..KmCCmmCCmK....","..KmcCmmcCmK....","..KmmssssmmK....","..KmsDDDDsmK....","...KsDKKDsK.....","..KKmmKKmmKK....",".KmmyyyyyymmK...",".KmmyKmmKymmK...",".KfKmmyymmKfK...","..KKmmyymmKK....","..KmmmmmmmmK....","..KmmyyyymmK....","..KKmmmmmmKK....","...KKKKKKKK....."];
+var CRW=["....KKKKKK......","...KhhhhhhK.....","..KhhhhhhhhK....","..KhffffffhK....","..KfKffffKfK....","..KffffffffK....","..KFfFffFfFK....","...KFFrrFFK.....","..KKmKFFKmKK....",".KmmyyyyyymmK...",".KmmyKmmKymmK...",".KfKmmyymmKfK...","..KKmmyymmKK....","..KmmmmmmmmK....","..KmmyyyymmK....","..KKmmmmmmKK....","...KKKKKKKK....."]; /* Igor: unmasked, bare face, dark hair + stubble, CDT uniform */
 S.igor=[0,1,2,3].map(function(f){var o=cv(16,26),g=o[1];g.drawImage(art(CRW),0,0);legs(g,f,"m","D");return o[0];});
 S.crew=S.igor.map(function(c){return recolor(c,{m:"#2d3d45",y:"#c0662b",D:"#1b212c"});});
 (function(){ /* Fragile (original design): spiked black jacket, angular wing umbrella; faces LEFT */
@@ -251,7 +251,7 @@ var H_p=S.helpers;
 S.portraits={
  SAM:portrait("#1a2a38",function(g){R(g,"K",5,24,22,8);R(g,"s",6,25,20,7);R(g,"d",10,25,12,7);R(g,"K",8,4,16,4);R(g,"h",8,5,16,8);R(g,"f",9,10,14,12);R(g,"F",9,18,14,6);R(g,"K",12,14,3,2);R(g,"K",18,14,3,2);R(g,"h",10,9,12,2);R(g,"K",14,20,5,1);R(g,"C",25,22,3,2);R(g,"c",24,23,4,3);R(g,"K",8,4,1,18);R(g,"K",23,4,1,18);}),
  FRAGILE:portrait("#2a1c2e",function(g){H_p.poly(g,"k",[[14,0],[31,0],[31,12],[22,5]]);H_p.poly(g,"s",[[18,2],[31,2],[31,10]]);R(g,"c",24,5,6,1);R(g,"K",7,9,18,16);R(g,"e",7,10,18,6);R(g,"E",9,10,8,2);R(g,"e",7,16,3,6);R(g,"f",10,12,12,12);R(g,"K",12,16,3,2);R(g,"K",18,16,3,2);R(g,"r",13,21,5,1);R(g,"d",3,25,26,7);R(g,"D",5,26,2,6);R(g,"b",25,26,1,6);R(g,"K",3,24,26,1);[[5,25],[9,24],[23,24],[27,25]].forEach(function(p){H_p.poly(g,"S",[[p[0]-1,p[1]+1],[p[0]+1,p[1]+1],[p[0],p[1]-4]]);});}),
- IGOR:portrait("#1f2a22",function(g){R(g,"K",6,3,20,22);R(g,"m",7,4,18,21);R(g,"s",9,13,14,10);R(g,"D",12,19,8,5);R(g,"C",10,13,5,4);R(g,"C",17,13,5,4);R(g,"c",10,15,5,2);R(g,"c",17,15,5,2);R(g,"K",15,13,2,5);R(g,"y",5,26,22,2);R(g,"m",5,28,22,4);R(g,"y",9,28,2,4);R(g,"y",21,28,2,4);}),
+ IGOR:portrait("#1f2a22",function(g){R(g,"K",7,3,18,22);R(g,"h",8,4,16,6);R(g,"f",9,8,14,14);R(g,"h",8,8,2,6);R(g,"h",22,8,2,6);R(g,"h",11,11,5,1);R(g,"h",17,11,5,1);R(g,"K",12,13,3,2);R(g,"K",18,13,3,2);R(g,"F",15,15,2,3);for(var sx=10;sx<22;sx++)for(var sy=18;sy<22;sy++)if((sx+sy)&1)Px(g,"F",sx,sy);R(g,"r",14,19,5,1);R(g,"f",13,22,6,3);R(g,"m",4,25,24,7);R(g,"y",4,25,24,1);R(g,"y",9,27,2,5);R(g,"y",21,27,2,5);R(g,"c",24,28,2,2);}),
  HIGGS:portrait("#2e2410",function(g){R(g,"K",3,2,26,30);R(g,"d",5,4,22,28);R(g,"D",8,5,3,27);R(g,"g",9,8,14,15);R(g,"G",9,20,14,3);R(g,"K",11,12,4,5);R(g,"K",17,12,4,5);R(g,"K",15,18,2,3);for(var i=0;i<5;i++)R(g,"K",11+i*2,22,1,2);R(g,"b",6,26,1,6);R(g,"b",25,26,1,6);}),
  "":null
 };
