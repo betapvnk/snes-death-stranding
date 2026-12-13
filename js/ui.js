@@ -3,7 +3,7 @@
 'use strict';
 var UI=window.UI={};
 /* Display names for speakers (original role labels) and name colours */
-UI.names={SAM:"PORTER",FRAGILE:"COURIER",IGOR:"CREW LEAD",HIGGS:"GOLD MASK"};
+UI.names={SAM:"SAM",FRAGILE:"FRAGILE",IGOR:"IGOR",HIGGS:"HIGGS"};
 UI.colors={SAM:"#9cf2ff",FRAGILE:"#e08a6a",IGOR:"#d9c23c",HIGGS:"#d6b247"};
 UI.box=function(g,x,y,w,h,fill){
   g.fillStyle="#05070b";g.fillRect(x,y,w,h);
