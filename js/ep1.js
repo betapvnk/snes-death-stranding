@@ -109,7 +109,7 @@ var brid={id:"ep1-bridget",title:"EPISODE 1: BRIDGET",rain:0.2,mood:"calm",beats
  {t:"say",who:"DIEHARDMAN",text:"If she turns before she burns, this city becomes the next crater. Our disposal crew died with Central Knot."},
  {t:"say",who:"DIEHARDMAN",text:"The incinerator stands on the ridge west of the city. Nobody else can make that walk in time."},
  {t:"say",who:"SAM",text:"...Wrap her up. I will carry her."},
- {t:"auto",dur:3.8,order:["ORDER NO. 2","CARRY THE PRESIDENT'S BODY","TO THE INCINERATOR WEST"],onEnter:function(){SND.chime();}}
+ {t:"auto",dur:3.8,order:["ORDER NO. 3","CARRY THE PRESIDENT'S BODY","TO THE INCINERATOR WEST"],onEnter:function(){SND.chime();}}
 ],draw:function(g,T,b,tb){
   g.drawImage(room(1),0,0);g.save();g.beginPath();g.rect(153,47,78,52);g.clip();rainF(g,T,24,153,47,78,52);g.restore();
   monitor(g,8,62,T,b>=8);
@@ -194,7 +194,7 @@ E1.start=function(o){
   st={time:0,evaded:0,grabs:0,heart:0,said:{},tick:0,heard:0};cam={x:sam.x,y:sam.y};
   rain=[];for(var i=0;i<70;i++)rain.push({x:(i*37)%300,y:(i*91)%240,s:150+(i%5)*22});
   SND.setMood("calm");SND.rain(0.8);
-  say("SAM","Order No. 2. Her body rides on my back. MAP plans a route, JOG for flat ground, LADDER for ledges and streams.",5.5);
+  say("SAM","Order No. 3. Her body rides on my back. MAP plans a route, JOG for flat ground, LADDER for ledges and streams.",5.5);
   if(o.scan)doScan();
 };
 E1.debug=function(){return {sam:sam,bts:bts,st:st,M:M,lad:lad,placed:placed,ladders:ladders,route:route,mapOpen:mapOpen,jog:jog,bb:bb,rpg:rpg,award:award,routeGlow:routeGlow,SITES:SITES,X:X,deliver:deliver};};
@@ -234,7 +234,7 @@ function buildMapBase(){var o=cv(256,224),g=o[1];
   return o[0];}
 function drawMap(g){var now=performance.now()/1000;
   R(g,"#07090e",0,0,256,224);UI.box(g,2,2,252,220,"#0b0f16");
-  FONT.center(g,"CUFFLINKS - ROUTE PLANNER",10,"#9cf2ff","#05070b");FONT.center(g,"TAP MAP TO SET WAYPOINTS",22,"#78838f");
+  FONT.center(g,"ORDER NO. 3 - ROUTE PLANNER",10,"#9cf2ff","#05070b");FONT.center(g,"TAP MAP TO SET WAYPOINTS",22,"#78838f");
   if(!mapBase)mapBase=buildMapBase();g.drawImage(mapBase,0,0);
   TARS.forEach(function(p){var c=w2m(p[0],p[1]),r=p[2]+1.6;for(var a=0;a<40;a++){if(a&1)continue;var an=a/40*Math.PI*2;g.fillStyle="#c75a3a";g.fillRect(Math.round(c[0]+Math.cos(an)*r*2.83),Math.round(c[1]+Math.sin(an)*r*1.41),1,1);}});
   SITES.forEach(function(s){var c=w2m(s.cx,s.cy),on=placed.indexOf(s.id)>=0;R(g,"#05070b",c[0]-2,c[1]-2,5,5);R(g,on?"#9cf2ff":"#566273",c[0]-1,c[1]-1,3,3);});
@@ -326,7 +326,7 @@ function hud(g,silent,now){
   if(silent){UI.box(g,116,4,56,16,"#0d3a52");FONT.draw(g,"SILENT",122,8,blink?"#9cf2ff":"#ffffff","#05070b");}
   else{UI.box(g,116,4,56,16,jog?"#3a3010":"#131a26");FONT.draw(g,jog?(sam.jogLock>0?"WINDED":"JOG"):"WALK",jog&&sam.jogLock<=0?132:128,8,jog?"#d6b247":"#aab5c2","#05070b");}
   UI.box(g,4,192,248,28);
-  FONT.draw(g,"EP1: BRIDGET",11,197,"#9cf2ff","#05070b");FONT.draw(g,"LADDER X"+ladders,190,197,ladders?"#9cf2ff":"#78838f","#05070b");
+  FONT.draw(g,"EP1: ORDER NO. 3",11,197,"#9cf2ff","#05070b");FONT.draw(g,"LADDER X"+ladders,190,197,ladders?"#9cf2ff":"#78838f","#05070b");
   var s=sam.x+sam.y,obj=!grpDone("ledge")&&s<30?"LEDGE AHEAD: USE A LADDER":s<50?"SLIP PAST THE BTS QUIETLY":!grpDone("stream")&&s<56?"STREAM: BRIDGE WITH LADDER":"REACH THE INCINERATOR";
   FONT.draw(g,obj,11,208,"#d6b247","#05070b");FONT.draw(g,"72/"+rpg.carry+"KG",186,208,"#e8eef4","#05070b");
 }
@@ -393,7 +393,7 @@ E1.draw=function(g){
   hud(g,silent,now);
   if(sam.scanCd>0)UI.bar(g,176,36,76,3,1-sam.scanCd/1.8,"#28b8e0","#17607c");
   if(toasts.length&&deliver<=0){var ts=toasts[0];UI.dialog(g,ts.who,ts.text,999,false,136,54);}
-  if(deliver>0&&award){UI.box(g,16,52,224,96,"#0d3a52");FONT.center(g,"ORDER NO. 2 COMPLETE",62,"#9cf2ff","#05070b");FONT.center(g,"DELIVERED",76,"#e8eef4","#05070b",2);
+  if(deliver>0&&award){UI.box(g,16,52,224,96,"#0d3a52");FONT.center(g,"ORDER NO. 3 COMPLETE",62,"#9cf2ff","#05070b");FONT.center(g,"DELIVERED",76,"#e8eef4","#05070b",2);
     FONT.center(g,"LIKES + "+award.likes,98,"#d6b247","#05070b");for(var hh=0;hh<3;hh++)g.drawImage(SPR.heart,100+hh*20,42);
     if(award.ups){FONT.center(g,"PORTER LEVEL UP!",112,((now*5)|0)%2?"#ffc070":"#ffffff","#05070b");FONT.center(g,"LV "+rpg.lvl+"  CARRY+10 END+10 BAL+1",128,"#9cf2ff","#05070b");}
     else FONT.center(g,"PORTER LV "+rpg.lvl,118,"#9cf2ff","#05070b");}
