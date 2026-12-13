@@ -20,7 +20,7 @@ body.cut #b-next,body.cut #b-skip{display:block}
 #btns{position:relative;width:min(40vw,150px);aspect-ratio:1.05;flex:0 0 auto}
 .fb{position:absolute;width:44%;aspect-ratio:1;border-radius:50%;font:bold 11px "Courier New",monospace;color:#d3dbe3;border:3px solid #05070b;padding:0;touch-action:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.28),inset -3px -3px 0 rgba(0,0,0,.35)}
 .fb.scan{left:0;top:30%;background:#17607c;color:#9cf2ff}
-.fb.act{right:0;top:0;background:#7a3a2c}
+.fb.grab{right:0;top:0;background:#7a3a2c}
 .fb.breath{right:4%;bottom:0;background:#3f4e2c;font-size:9px}
 .fb:active,.fb.on{filter:brightness(1.5)}
 @media (orientation:landscape) and (max-height:520px){

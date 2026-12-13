@@ -1,4 +1,4 @@
-/* Act 3: playable isometric gameplay - cargo pickup, BT stealth stretch, Central Knot City delivery */
+/* Part 3: playable isometric gameplay - cargo pickup, BT stealth stretch, Central Knot City delivery */
 (function(){
 'use strict';
 var GP=window.GP={};
@@ -20,7 +20,7 @@ GP.start=function(o){
   cam={x:sam.x,y:sam.y};
   rain=[];for(var i=0;i<70;i++)rain.push({x:(i*37)%300,y:(i*91)%240,s:150+(i%5)*22});
   SND.setMood("calm");SND.rain(1);
-  say("SAM","SCAN pings cargo, ACT grabs it. Hold BREATH to go silent near BTs.",5);
+  say("SAM","Ping cargo with SCAN, pick it up with GRAB. Hold BREATH to go silent near BTs.",5);
   if(o.scan){doScan();pulse.r=4;crates.forEach(function(c){c.ping=6;});bts.forEach(function(b){b.rev=5;});tarT=5;}
 };
 GP.debug=function(){return {sam:sam,bts:bts,crates:crates,st:st,M:M};};
@@ -62,10 +62,10 @@ GP.update=function(dt){
   /* ---- act: crates / terminal ---- */
   prompt=null;
   var best=null,bd=1.6;crates.forEach(function(c){if(c.got)return;var d=Math.hypot(c.x-sam.x,c.y-sam.y);if(d<bd){bd=d;best=c;}});
-  if(best)prompt={x:best.x,y:best.y,t:"ACT: GRAB"};
+  if(best)prompt={x:best.x,y:best.y,t:"GRAB",kind:"grab"};
   var td=Math.hypot(TERM.x-sam.x,TERM.y-sam.y);
-  if(!best&&td<2.8)prompt={x:TERM.x,y:TERM.y-0.6,t:sam.cargo>=4?"ACT: DELIVER":"NEED 4/4 CARGO"};
-  if(IN.ed.act&&sam.stun<=0){
+  if(!best&&td<2.8)prompt={x:TERM.x,y:TERM.y-0.6,t:sam.cargo>=4?"SELECT: DELIVER":"NEED 4/4 CARGO",kind:"select"};
+  if(IN.ed.grab&&sam.stun<=0){
     if(best){best.got=true;sam.cargo++;SND.pickup();say("SAM",sam.cargo<4?"Crate secured. "+(4-sam.cargo)+" more on the ridge.":"All cargo on my back. Past the BTs, then Central Knot City.",3);}
     else if(td<2.8){
       if(sam.cargo>=4){deliver=2.0;SND.chime();st.delivered=1;return;}
@@ -118,7 +118,7 @@ GP.update=function(dt){
   if(sam.blood<=0&&fade.t<=0){fade={t:1.6,respawn:true};SND.boom();sam.blood=0;}
   else if(sam.blood<100&&!bts.some(function(b){return b.state==="chase";}))sam.blood=Math.min(100,sam.blood+0.5*dt);
   if(!st.said.stream&&Math.floor(sam.x)+Math.floor(sam.y)>=23){st.said.stream=1;say("SAM","Stream ahead. Past it the ground turns to tar. BTs everywhere...",4);}
-  if(!st.said.city&&sam.cargo>=4&&Math.floor(sam.x)+Math.floor(sam.y)>=54){st.said.city=1;say("SAM","Central Knot City. Terminal is at the front gate.",3.5);}
+  if(!st.said.city&&sam.cargo>=4&&Math.floor(sam.x)+Math.floor(sam.y)>=54){st.said.city=1;say("SAM","Central Knot City. Press SELECT at the terminal by the front gate.",4);}
   if(toasts.length){toasts[0].t-=dt;if(toasts[0].t<=0)toasts.shift();}
   var c=cam;c.x+=(sam.x-c.x)*Math.min(1,dt*6);c.y+=(sam.y-c.y)*Math.min(1,dt*6);
 };
@@ -220,4 +220,5 @@ GP.draw=function(g){
   if(fade.t>0){UI.fade(g,Math.min(1,(1.6-fade.t)*1.8));if(fade.t<1.2)FONT.center(g,"VOIDOUT!",100,"#9cf2ff","#05070b",2);}
 };
 GP.done=function(){return fin;};
+GP.label=function(){return prompt&&prompt.kind==='select'?'SELECT':'GRAB';};
 })();

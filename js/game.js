@@ -54,7 +54,7 @@ function complete(g){
 function menuInput(list,rects,onPick){
   if(IN.ed.up){sel=(sel+list.length-1)%list.length;SND.sel();}
   if(IN.ed.down){sel=(sel+1)%list.length;SND.sel();}
-  if(IN.ed.enter||IN.ed.act||IN.ed.scan){SND.sel();onPick(sel);return;}
+  if(IN.ed.enter||IN.ed.grab||IN.ed.scan){SND.sel();onPick(sel);return;}
   IN.taps.forEach(function(t){for(var i=0;i<rects.length;i++){var r=rects[i];if(UI.hit(t,r[0],r[1],r[2],r[3])){sel=i;SND.sel();onPick(i);return;}}});
 }
 var last=performance.now();
@@ -62,6 +62,8 @@ function frame(now){
   var dt=Math.min(0.05,(now-last)/1000);last=now;step(dt);requestAnimationFrame(frame);
 }
 window.__tick=function(dt){step(dt);};
+var lastLbl="";
+function setLabel(){var l=scene==="gameplay"?GP.label():"SELECT";if(l!==lastLbl){lastLbl=l;var el=document.getElementById("b-grab");if(el)el.textContent=l;}}
 function step(dt){
   sT+=dt;if(fadeIn>0)fadeIn-=dt*2.2;
   if(CUT.acts[scene]){CUT.update(dt);if(CUT.active)CUT.draw(g);}
@@ -70,6 +72,7 @@ function step(dt){
   else if(scene==="select"){menuInput(SELECT,SELECT.map(function(m,i){return [52,selY(i),152,21];}),function(i){go(SELECT[i][1]);});select(g);}
   else if(scene==="complete"){menuInput([0,1],[[60,168,136,16],[60,188,136,16]],function(i){go(i===0?"intro":"select");});complete(g);}
   if(fadeIn>0)UI.fade(g,fadeIn);
+  setLabel();
   IN.endFrame();
 }
 function boot(){

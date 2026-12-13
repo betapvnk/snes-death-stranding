@@ -30,50 +30,63 @@ function trikeSam(g,x,y,k,bob){
 function lightning(g,T,k){
   if(Math.sin(T*23)>0.5){g.fillStyle="#9cf2ff";var x=40+((T*37)|0)%170,y=0;for(var i=0;i<9;i++){var nx=x+((i*7+((T*50)|0))%11)-5;g.fillRect(nx,y,2,10);x=nx;y+=10;}}
 }
-/* ---------- ACT 1: INTRO ---------- */
-var intro={id:"intro",title:"ACT 1: THE ROAD",rain:1,mood:"calm",
+/* ---------- PART 1: INTRO (Fragile in the road) ---------- */
+function fragileAt(g,T,x,y,k,a,flip){if(a<1&&((T*20|0)%2))return;g.globalAlpha=a;person(g,SPR.courier[0],x,y,k,!!flip);g.globalAlpha=1;}
+function trikeRot(g,x,y,rot){g.save();g.translate(Math.round(x),Math.round(y));g.rotate(rot);trikeSam(g,0,0,2,0);g.restore();}
+var intro={id:"intro",title:"PART 1: THE ROAD",rain:1,mood:"calm",
  beats:[
-  {t:"say",who:"",text:"The world is broken. The dead no longer stay gone, and the rain steals every year it touches.",onEnter:function(){SND.rain(0.6);}},
-  {t:"say",who:"",text:"Roads are gone. Cities are ash. Still, someone has to carry the cargo across the wasteland."},
-  {t:"say",who:"SAM",text:"Another long run. Keep the crates dry, keep the wheels turning, keep moving."},
-  {t:"say",who:"SAM",text:"The sky is wrong again... an upside-down rainbow. Odradek is spiking!",onEnter:function(){SND.surge();}},
-  {t:"auto",dur:4.2,onEnter:function(){SND.surge();SND.rumble(2);}},
-  {t:"say",who:"SAM",text:"Ugh... crates everywhere. I need shelter before the Timefall soaks me through. There, a cave on the ridge.",onEnter:function(){SND.setMood("tense");}}
+  {t:"say",who:"",text:"The world came apart. The dead no longer stay gone, and the rain steals the years from everything it touches.",onEnter:function(){SND.rain(0.6);}},
+  {t:"say",who:"",text:"Roads are lost and cities are ash. So someone carries the cargo across the wastes. That someone is a porter."},
+  {t:"say",who:"SAM",text:"Long way to the next knot. Keep the crates dry, keep the wheels turning, keep moving."},
+  {t:"say",who:"SAM",text:"Is that someone standing in the road? Hey! Out of the way!",onEnter:function(){SND.alert();}},
+  {t:"auto",dur:5.2,onEnter:function(){SND.rumble(2);}},
+  {t:"say",who:"SAM",text:"Ugh... my cargo. What was she doing out here in the open? ...Gone. Like she was never there."},
+  {t:"say",who:"SAM",text:"Timefall is rolling in. That cave up the ridge is the only cover for miles. Move.",onEnter:function(){SND.setMood("tense");}},
+  {t:"auto",dur:2.8}
  ],
  draw:function(g,T,b,tb){
-  var rd=b>=3?1:0.4;
   if(b<2){g.fillStyle="#07090e";g.fillRect(0,0,256,224);for(var i=0;i<40;i++){var x=(i*67)%256,y=(i*41+T*20*((i%3)+1))%224;if(bayDot(i))g.fillStyle="#1f2630";g.fillRect(x,Math.round(y),1,3);}
     var a=Math.min(1,tb*0.8);g.globalAlpha=a*0.9;g.drawImage(SPR.rainbow,0,60);g.globalAlpha=1;return;}
-  if(b===2){highland(g,T,T*30,null);trikeSam(g,70+tb*10,148,2,Math.sin(T*14)>0?1:0,2);rain(g,T,60,1);return;}
-  if(b===3){highland(g,T,T*40,null);trikeSam(g,90,148,2,Math.sin(T*18)>0?1:0,2);
-    g.fillStyle=((T*10|0)%2)?"rgba(40,184,224,0.0)":"rgba(0,0,0,0)";var f=Math.sin(T*12)>0.3;
-    if(f){g.drawImage(SPR.fade[0],0,0);}
-    lightning(g,T,1);rain(g,T,70,1);ringPulse(g,128,100,tb*90);return;}
+  if(b===2){highland(g,T,T*40,null);trikeSam(g,70,148,2,Math.sin(T*14)>0?1:0);rain(g,T,60,1);return;}
+  if(b===3){highland(g,T,T*40,null);var fx=Math.max(190,300-tb*70);
+    fragileAt(g,T,fx,154,1.5,Math.min(1,tb*2));
+    trikeSam(g,70+Math.min(tb,2)*8,148,2,Math.sin(T*16)>0?1:0);
+    if(tb>0.5&&((T*8|0)%2))FONT.draw(g,"!",92,52,"#c75a3a","#05070b");
+    rain(g,T,70,1);return;}
   if(b===4){
-    var t=tb;highland(g,T,t<1.6?T*60:200,0.9);
-    var tx=90+Math.min(t,1.4)*55-(t>1.4?(t-1.4)*0:0);
-    if(t<1.4){trikeSam(g,tx,148,2,0);lightning(g,T,1);g.save();shake(g,4);g.restore();}
+    var t=tb;highland(g,T,t<1.8?T*60:200,0.9);
+    var fxs=190;
+    if(t<0.9){fragileAt(g,T,190,154,1.5,1);trikeRot(g,86+t*50,148,0);}
+    else if(t<1.8){var s=(t-0.9)/0.9;fragileAt(g,T,190+s*16,154-Math.round(Math.sin(s*Math.PI)*4),1.5,1);
+      trikeRot(g,131+s*25,148+s*30,-0.38*Math.sin(s*Math.PI));
+      if(((T*10)|0)%2)FONT.draw(g,"!",150+s*20,40,"#c75a3a","#05070b");
+      g.fillStyle="#cfe4ef";for(var d=0;d<8;d++)g.fillRect(Math.round(120+s*30-d*5),176+((d*7)%6),3,1);}
     else{
-      var u=t-1.4;
-      g.save();g.translate(Math.round(tx+u*26),178);g.rotate(Math.min(1.5,u*1.4));g.drawImage(SPR.trike,-46,-64,92,64);g.restore();
-      var sx=tx+20+u*55,sy=150-Math.sin(Math.min(1,u/1.3)*Math.PI)*60+Math.min(1,u/1.3)*22;if(u>1.3){sx=tx+20+1.3*55+(u-1.3)*6;sy=172;}
+      var u=t-1.8;fragileAt(g,T,206,154,1.5,1);
+      g.save();g.translate(Math.round(156+u*26),178);g.rotate(Math.min(1.5,u*1.4));g.drawImage(SPR.trike,-46,-64,92,64);g.restore();
+      var sx=170+u*55,sy=150-Math.sin(Math.min(1,u/1.3)*Math.PI)*60+Math.min(1,u/1.3)*22;if(u>1.3){sx=170+1.3*55+(u-1.3)*6;sy=172;}
       if(u<1.3){g.save();g.translate(Math.round(sx),Math.round(sy));g.rotate(u*9);g.drawImage(SPR.sam[0],-16,-26,32,52);g.restore();}
-      else{g.save();g.translate(Math.round(sx),172);g.rotate(Math.PI/2);g.drawImage(SPR.sam[0],-16,-26,32,52);g.restore();}
-      for(var i=0;i<4;i++){var vx=20+i*22,vy=-50-i*8,cx=tx+10+vx*u*1.1,cy=170-Math.abs(Math.sin(u*(2.5+i*0.4))*(60-i*8))*Math.exp(-u*0.8)+0;if(u>3)cy=176+i*3;
-        cx=Math.min(cx,tx+ 40+i*46+60);g.drawImage(SPR.crate,Math.round(cx)-11,Math.round(cy)-18);}
+      else{g.save();g.translate(Math.round(Math.min(sx,214)),172);g.rotate(Math.PI/2);g.drawImage(SPR.sam[0],-16,-26,32,52);g.restore();}
+      for(var i=0;i<4;i++){var vx=20+i*22,cx=150+vx*u*1.1,cy=170-Math.abs(Math.sin(u*(2.5+i*0.4))*(60-i*8))*Math.exp(-u*0.8);if(u>3)cy=176+i*3;
+        cx=Math.min(cx,100+i*46+60);g.drawImage(SPR.crate,Math.round(cx)-11,Math.round(cy)-18);}
+      if(u<0.6){g.fillStyle="#9cf2ff";for(var q=0;q<10;q++)g.fillRect(150+u*40+((q*13)%30),170-((q*9)%24),2,1);}
     }
     rain(g,T,80,1);return;}
-  if(b===5){highland(g,T,200,0.6);
-    g.drawImage(SPR.trike,Math.round(150)-0,0,0,0);
-    g.save();g.translate(180,182);g.rotate(1.2);g.drawImage(SPR.trike,-46,-64,92,64);g.restore();
-    g.save();g.translate(88,178);g.rotate(Math.PI/2);g.drawImage(SPR.sam[0],-16,-26,32,52);g.restore();
-    [[30,176],[130,190],[210,168],[60,196]].forEach(function(p){g.drawImage(SPR.crate,p[0]-11,p[1]-18);});
-    var cx=232,cy=130;ell(g,cx,cy);rain(g,T,90,1);return;}
+  if(b===5||b===6||b===7){highland(g,T,200,0.6);
+    g.save();g.translate(150,184);g.rotate(1.2);g.drawImage(SPR.trike,-46,-64,92,64);g.restore();
+    [[30,176],[130,190],[210,170],[60,196]].forEach(function(p){g.drawImage(SPR.crate,p[0]-11,p[1]-18);});
+    ell(g,232,130);
+    if(b===5){g.save();g.translate(88,178);g.rotate(Math.PI/2);g.drawImage(SPR.sam[0],-16,-26,32,52);g.restore();
+      if(tb<1.6)fragileAt(g,T,214,146,1.0,Math.max(0,1-tb/1.6));}
+    else if(b===6){person(g,SPR.sam[0],88,182,2.4,false);}
+    else{var rx=88+Math.min(1,tb/2.2)*135;person(g,SPR.sam[Math.floor(T*10)%4],rx,182-Math.round(Math.min(1,tb/2.2)*30),2.4,false);
+      if(tb>2)g.drawImage(SPR.fade[Math.min(3,Math.floor((tb-2)*5))],0,0);}
+    rain(g,T,90,1);return;}
  }};
 function bayDot(i){return i%2===0;}
 function ell(g,cx,cy){var o=SPR.cave;g.drawImage(o,cx-32,cy-30);}
 function ringPulse(g,x,y,r){g.fillStyle="#9cf2ff";for(var a=0;a<80;a++){var an=a/80*Math.PI*2;g.fillRect(Math.round(x+Math.cos(an)*r),Math.round(y+Math.sin(an)*r*0.5),1,1);}}
-/* ---------- ACT 2: CAVE / COURIER ---------- */
+/* ---------- PART 2: CAVE / COURIER ---------- */
 var caveCache={};
 function buildCave(clear){
   var o=H.cv(256,224),g=o[1];
@@ -102,30 +115,56 @@ function caveBg(g,T,clear){
   var k=clear?1:0;if(!caveCache[k])caveCache[k]=buildCave(clear);g.drawImage(caveCache[k],0,0);
 }
 function ellDraw(g,k,cx,cy,rx,ry){g.fillStyle=k;for(var y=-ry;y<=ry;y++)for(var x=-rx;x<=rx;x++)if((x*x)/(rx*rx)+(y*y)/(ry*ry)<=1&&((x+y)&1)===0)g.fillRect(cx+x,cy+y,1,1);}
-var fragile={id:"fragile",title:"ACT 2: THE CAVE",rain:0.8,mood:"calm",
+function plant(g,x,y,age){ /* moss tuft that Timefall ages in a few seconds */
+  var cols=age<0.25?["#5d6d3b","#7d8c4f","#3f4e2c"]:age<0.55?["#7d8c4f","#d9c23c","#86691f"]:age<0.85?["#6a5a44","#4a4030","#86691f"]:["#566273","#3a4455","#262e3b"];
+  var n=age<0.85?9:5,hh=age<0.85?Math.round(14-age*8):3;
+  for(var i=0;i<n;i++){var bx=x+i*3,h=hh-((i*5)%4);R(g,cols[2],bx,y-h+1,2,h);R(g,cols[i&1?0:1],bx,y-h,2,h-1);if(age>0.55&&age<0.85&&i%3===0)R(g,"#4a4030",bx+2,y-h+3,1,2);}
+  R(g,"#10141c",x-2,y,n*3+3,2);
+}
+var fragile={id:"fragile",title:"PART 2: THE CAVE",rain:0.8,mood:"calm",
  beats:[
   {t:"auto",dur:2.4,card:"CAVE SHELTER - TIMEFALL"},
-  {t:"say",who:"FRAGILE",text:"You look half drowned. Sit, breathe. Take this cryptobiote, it keeps the rain from aging your gear.",onEnter:function(){SND.setMood("calm");}},
-  {t:"say",who:"SAM",text:"Thanks. I did not expect company in a dead ridge cave."},
-  {t:"say",who:"FRAGILE",text:"Shh. Do not move. Something is outside. Hold your breath, and I mean all of it.",onEnter:function(){SND.rumble(2);SND.setMood("tense");}},
+  {t:"say",who:"FRAGILE",text:"You are soaked straight through. Get in here, out of the rain, before it eats your boots.",onEnter:function(){SND.setMood("calm");}},
+  {t:"say",who:"SAM",text:"Somebody beat me to the ridge. Thanks."},
+  {t:"auto",dur:4.2,card:"TIMEFALL AGES ALL IT TOUCHES",onEnter:function(){SND.pickup();}},
+  {t:"say",who:"FRAGILE",text:"One drop on that moss and a whole season is gone. Timefall ages everything. Crates. Engines. People."},
+  {t:"say",who:"SAM",text:"I know. It is why porters hate the rain."},
+  {t:"say",who:"FRAGILE",text:"You flinched before I spoke. Your DOOMS is stirring. How strong does it run?"},
+  {t:"say",who:"SAM",text:"I feel them when they are close. A cold pressure, like breath on my neck."},
+  {t:"say",who:"FRAGILE",text:"Mine runs higher. I do not just sense a BT, I see it. Shapes in the rain, hands in the dark."},
+  {t:"say",who:"FRAGILE",text:"Take this cryptobiote. Keep it near your gear and Timefall will think twice."},
+  {t:"say",who:"SAM",text:"What is the catch?"},
+  {t:"say",who:"FRAGILE",text:"None, tonight. Call it a favor between travelers."},
+  {t:"say",who:"FRAGILE",text:"I run Fragile Express. Fast hauls over hard country. A porter with your nerve would suit us."},
+  {t:"say",who:"SAM",text:"I work alone. Always have."},
+  {t:"say",who:"FRAGILE",text:"Everyone says that, until the road says otherwise."},
+  {t:"auto",dur:3,onEnter:function(){SND.rumble(2.5);SND.setMood("tense");}},
+  {t:"say",who:"FRAGILE",text:"Quiet. Do not move. It is already inside the cave. Hold your breath until it passes.",onEnter:function(){SND.stomp();}},
   {t:"auto",dur:7,prompt:"HOLD BREATH",onEnter:function(){}},
   {t:"say",who:"SAM",text:"...It is gone. Those black prints came from nothing at all.",onEnter:function(){SND.setMood("calm");}},
-  {t:"say",who:"FRAGILE",text:"I run a courier line that delivers where others will not. The name is Swift Express. Remember it.",onEnter:function(){}},
-  {t:"say",who:"FRAGILE",text:"The rain is thinning. Go, and do not let the dead catch up.",onEnter:function(){SND.rain(0.2);}},
-  {t:"say",who:"SAM",text:"Swift Express. I will remember."}
+  {t:"say",who:"FRAGILE",text:"That is what the dead look like to the rest of you. Count yourself lucky it did not look back."},
+  {t:"say",who:"FRAGILE",text:"The Timefall is clearing. If you tire of hauling alone, find the Express. Go on, keep moving.",onEnter:function(){SND.rain(0.2);}},
+  {t:"say",who:"SAM",text:"Fragile Express. I will remember."}
  ],
  draw:function(g,T,b,tb){
-  var clear=b>=7;var rn=b>=7?Math.max(0.1,1-tb*0.2):0.9;
+  var clear=b>=20;var rn=clear?Math.max(0.1,1-tb*0.2):0.9;
   caveBg(g,T,clear);
   if(!clear){g.save();g.beginPath();g.rect(134,20,122,130);g.clip();rain(g,T,50*rn,1);g.restore();}
-  var fx=b>=7?186+Math.min(tb*20,90):186;
-  var sit=Math.sin(T*2)>0?0:1;
+  /* Timefall ages the moss near the cave mouth */
+  var age=b<3?0:b===3?Math.max(0,Math.min(1,(tb-1.0)/2.6)):1;
+  plant(g,168,150,age);
+  if(b===3&&tb<1.1){var dy=20+tb*120;R(g,"#9cf2ff",176,dy,1,5);R(g,"#28b8e0",176,dy+5,1,2);}
+  if(b===3&&tb>=1.0&&tb<1.4){ellDraw(g,"#9cf2ff",177,150,6,2);}
+  var fx=b===21?172+Math.min(tb*14,80):172;
   person(g,SPR.sam[0],70,182,3,false);
-  if(b!==0)person(g,SPR.courier[b>=7&&tb<3?Math.floor(T*6)%4:0],fx,184,3,true);
-  if(b===3||b===4||b===5){
-    var nprint=b===3?Math.min(2,Math.floor(tb*1.5)):b===4?2+Math.min(6,Math.floor(tb*1.2)):8;
-    for(var i=0;i<nprint;i++){var px=230-i*26,py=196+((i&1)?6:-2);g.drawImage(SPR.hand,px,py,18,20);if(i===nprint-1&&b===4&&((tb*6|0)%2))g.drawImage(SPR.handCy,px,py,18,20);}
-    if(b===4){var k=Math.floor(tb*1.2);var bx=230-Math.min(7,k)*26+8;ellDraw(g,"#262e3b",bx,196,24,5);
+  if(b===7&&tb<1.2)ringPulse(g,70,150,tb*40);
+  if(b===8){g.globalAlpha=0.55;g.drawImage(SPR.btCyan[Math.floor(T*2)%2],218,70,30,48);g.globalAlpha=1;}
+  if(b!==0)person(g,SPR.courier[b===21?Math.floor(T*6)%4:0],fx,184,2.2,b===21);
+  if(b===9||b===10){var bob=Math.round(Math.sin(T*4)*2);R(g,"#0d3a52",119,118+bob,10,14);R(g,"#e08a3a",121,120+bob,6,10);R(g,"#ffc070",121,120+bob,2,10);R(g,"#05070b",121,119+bob,6,1);}
+  if(b>=15&&b<=21){
+    var nprint=b===15?Math.min(2,Math.floor(tb*0.8)):b===16?2:b===17?2+Math.min(6,Math.floor(tb*1.2)):8;
+    for(var i=0;i<nprint;i++){var px=230-i*26,py=196+((i&1)?6:-2);g.drawImage(SPR.hand,px,py,18,20);if(i===nprint-1&&b===17&&((tb*6|0)%2))g.drawImage(SPR.handCy,px,py,18,20);}
+    if(b===17){var k=Math.floor(tb*1.2);var bx=230-Math.min(7,k)*26+8;ellDraw(g,"#262e3b",bx,196,24,5);
       ellDraw(g,"#0d3a52",bx,190,14,3);
       for(var j=0;j<10;j++){g.fillStyle=P.k;g.fillRect(bx+Math.round(Math.sin(T*3+j)*14),150+((j*13)%40)+Math.round(Math.sin(T*2+j)*3),2,2);}
       if(Math.floor(tb*1.2)!==lastBlip){lastBlip=Math.floor(tb*1.2);SND.stomp();}
@@ -134,11 +173,11 @@ var fragile={id:"fragile",title:"ACT 2: THE CAVE",rain:0.8,mood:"calm",
       FONT.center(g,"HOLD BREATH",30,((T*4|0)%2)?"#9cf2ff":"#17607c","#05070b",2);
       if(IN.held.breath&&((T*10|0)%2))FONT.center(g,"...",52,"#9cf2ff","#05070b");
     }
-    if(b===4&&Math.floor(tb*6)%6===0)SND.heart(0.7);
+    if(b===17&&Math.floor(tb*6)%6===0)SND.heart(0.7);
   }
   if(b===0){g.drawImage(SPR.fade[3],0,0);}
  }};
-/* ---------- ACT 4: CREW TRUCK / BT / MASK ---------- */
+/* ---------- PART 4: CREW TRUCK / BT / MASK ---------- */
 function tarField(g,T,r){
   for(var i=0;i<r;i++){var a=i*2.4,rr=(i*13)%r*0.8;}
   g.fillStyle="#05060a";
@@ -150,11 +189,36 @@ function btCloud(g,T,n,sx){
     var s=SPR.bt[Math.floor(T*2+i)%2];g.globalAlpha=0.9;g.drawImage(s,Math.round(x),Math.round(y),40,64);}
   g.globalAlpha=1;
 }
-var higgs={id:"higgs",title:"ACT 4: CORPSE DISPOSAL",rain:0.4,mood:"calm",
+var RIDE=[
+  {t:"say",who:"IGOR",text:"Sit tight, Sam. Mind the bag behind you. It is still fresh, and that is exactly the problem.",onEnter:function(){SND.rain(0.3);}},
+  {t:"say",who:"SAM",text:"We are hauling a body."},
+  {t:"say",who:"IGOR",text:"Two days, tops. After 48 hours, necrosis sets in and the dead stop being dead in any way that helps us."},
+  {t:"say",who:"IGOR",text:"A body that turns becomes a BT. A BT that bursts leaves a crater. Whole cities have gone that way. We burn them fast."},
+  {t:"say",who:"SAM",text:"Why pull a porter into this?"},
+  {t:"say",who:"IGOR",text:"Your DOOMS. A man who can feel BTs coming is worth three who cannot."},
+  {t:"say",who:"IGOR",text:"And there is a rumor. They say you have crossed to the Seam and walked back. A Repatriate."},
+  {t:"say",who:"SAM",text:"People say all kinds of things. I carry what I am paid to carry."},
+  {t:"say",who:"IGOR",text:"Fair enough. Then meet my partner. A BB, a Bridge Baby, sealed in this amber pod."},
+  {t:"say",who:"IGOR",text:"Sync with one and the dark opens up. The BB lets you see BTs through the tar, the rain, all of it."},
+  {t:"say",who:"SAM",text:"Odd thing to wear to a funeral."},
+  {t:"say",who:"IGOR",text:"Odd world. Hold tight, the rain is picking up.",onEnter:function(){SND.rain(0.8);}}
+];
+function rideScene(g,T,i,RN,tb){
+  var p=i/RN;highland(g,T,T*45,Math.max(0.15,0.55-p*0.5));
+  g.globalAlpha=Math.min(0.7,p*0.8);g.drawImage(SPR.fade[1],0,0);g.globalAlpha=1;
+  var bob=Math.sin(T*12)>0?1:0;g.drawImage(SPR.truckSam,80,154+bob-0,120,66);
+  rain(g,T,10+Math.round(p*70),1);
+  if(i===8||i===9){var gl=0.5+0.5*Math.sin(T*4);
+    ellDraw(g,"#86691f",196,80,Math.round(44+gl*6),Math.round(34+gl*4));ellDraw(g,"#e08a3a",196,80,36,28);
+    g.drawImage(SPR.podAmber,164,50,64,56);
+    R(g,"#ffc070",190,78,12,6);R(g,"#fff0c0",194,79,4,3);FONT.center(g,"BRIDGE BABY",116,"#ffc070","#05070b");}
+}
+var higgs={id:"higgs",title:"PART 4: CORPSE DISPOSAL",rain:0.4,mood:"calm",
  beats:[
   {t:"auto",dur:2.6,card:"CORPSE DISPOSAL TEAM",onEnter:function(){SND.rain(0.2);}},
-  {t:"say",who:"IGOR",text:"The incinerator will not wait. Climb in, porter. The dead cannot sit around all night.",onEnter:function(){SND.setMood("calm");}},
-  {t:"say",who:"SAM",text:"Riding with the dead. Fine, just keep the engine quiet."},
+  {t:"say",who:"IGOR",text:"Corpse Disposal Team, at your service. Climb in the back, porter. Mind the cargo.",onEnter:function(){SND.setMood("calm");}},
+  {t:"say",who:"SAM",text:"Riding with the dead. Fine."}
+ ].concat(RIDE,[
   {t:"auto",dur:4.4,onEnter:function(){SND.rain(0.7);}},
   {t:"say",who:"IGOR",text:"Timefall! And BTs, they are all over the road. Nobody breathe!",onEnter:function(){SND.rain(1);SND.setMood("tense");SND.rumble(2);}},
   {t:"auto",dur:4.6,onEnter:function(){SND.alert();}},
@@ -167,8 +231,10 @@ var higgs={id:"higgs",title:"ACT 4: CORPSE DISPOSAL",rain:0.4,mood:"calm",
   {t:"say",who:"SAM",text:"Wait... no! Do not do this!"},
   {t:"auto",dur:4.2,onEnter:function(){SND.boom();}},
   {t:"auto",dur:4.5,card:"THE SEAM - REPATRIATION",onEnter:function(){SND.rain(0);SND.setMood("calm");}}
- ],
- draw:function(g,T,b,tb){
+ ]),
+ draw:function(g,T,b0,tb){
+  var RN=RIDE.length,b=b0<3?b0:b0<3+RN?2.5:b0-RN;
+  if(b===2.5){rideScene(g,T,b0-3,RN,tb);return;}
   var dark=b>=4;
   if(b<=3){highland(g,T,b===3?T*60:20,b<3?null:0.4);
     if(b===3){var a=Math.min(1,tb/4);g.globalAlpha=a*0.6;g.drawImage(SPR.fade[2],0,0);g.globalAlpha=1;rain(g,T,Math.round(tb*20),1);}
@@ -226,7 +292,7 @@ function seam(g,T,tb){
   g.drawImage(SPR.fade[0],0,0);
   if(f>0)R(g,"rgba(255,255,255,"+f+")",0,0,256,224);
 }
-/* ---------- ACT 3B: CENTRAL KNOT DELIVERY (Mama) -> Igor's truck ---------- */
+/* ---------- PART 3B: CENTRAL KNOT DELIVERY (Mama) -> Igor's truck ---------- */
 function plaza(g,T){
   g.drawImage(SPR.sky,0,0);
   hills(g,T,0,92,"#1f2630",5,3,"#2a313c");
@@ -246,7 +312,7 @@ function padRing(g,T,cx,cy,on){
   var r=44+Math.sin(T*3)*2;g.fillStyle=on?"#9cf2ff":"#17607c";
   for(var a=0;a<120;a++){var an=a/120*Math.PI*2;g.fillRect(Math.round(cx+Math.cos(an)*r),Math.round(cy+Math.sin(an)*r*0.26),1,1);g.fillRect(Math.round(cx+Math.cos(an)*(r-6)),Math.round(cy+Math.sin(an)*(r-6)*0.26),1,1);}
 }
-var mamaAct={id:"mama",title:"ACT 3B: CENTRAL KNOT",rain:0.5,mood:"calm",
+var mamaAct={id:"mama",title:"PART 3B: CENTRAL KNOT",rain:0.5,mood:"calm",
  beats:[
   {t:"auto",dur:1.8,onEnter:function(){SND.setMood("calm");SND.chime();}},
   {t:"say",who:"MAMA",text:"What took you so long?"},
@@ -256,10 +322,7 @@ var mamaAct={id:"mama",title:"ACT 3B: CENTRAL KNOT",rain:0.5,mood:"calm",
   {t:"auto",dur:3.4,onEnter:function(){SND.rumble(2.2);}},
   {t:"say",who:"IGOR",text:"Over here, Sam! Hop in the back. The incinerator will not light itself."},
   {t:"say",who:"SAM",text:"On my way."},
-  {t:"auto",dur:2.8,onEnter:function(){}},
-  {t:"say",who:"IGOR",text:"Hold on tight. The roads are bad after Timefall, and I do not stop for anything.",onEnter:function(){SND.rain(0.7);}},
-  {t:"say",who:"SAM",text:"How far is the incinerator?"},
-  {t:"say",who:"IGOR",text:"Far enough to talk. The cargo was the easy part, kid. The dead are the heavy part."}
+  {t:"auto",dur:2.8,onEnter:function(){}}
  ],
  draw:function(g,T,b,tb){
   if(b>=9){highland(g,T,T*50,0.5);var bob=Math.sin(T*12)>0?1:0;g.drawImage(SPR.truckSam,24,150+bob-66,120,66);rain(g,T,50+b*8,1);return;}
@@ -305,7 +368,7 @@ CUT.update=function(dt,silent){
   else if(tb>=b.dur){next();return;}
   if(!silent){
     if(IN.ed.skip){CUT.skip();return;}
-    if(IN.ed.enter||IN.ed.act||IN.ed.scan||IN.taps.length)CUT.advance();
+    if(IN.ed.enter||IN.ed.grab||IN.ed.scan||IN.taps.length)CUT.advance();
   }
 };
 CUT.draw=function(g){
