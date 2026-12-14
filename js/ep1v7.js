@@ -11,9 +11,14 @@ function glitchDraw(g,spr,x,y,k,flip,amt){var w=spr.width*k,h=spr.height*k,x0=x-
 function rainF(g,t,n,x0,y0,w,h){g.fillStyle="#8fa6b8";for(var i=0;i<n;i++){var sp=170+(i*13)%90,x=x0+((i*53+t*-30)%w+w)%w,y=y0+((t*sp+i*41)%h);g.fillRect(Math.round(x),Math.round(y),1,3);}}
 /* ---------------- Amelie (original design: red dress-like outfit, dark hair) ---------------- */
 var AM=["....KKKKKK......","...KhhhhhhK.....","..KhhhhhhhhK....","..KhhffffhhK....","..KhfKffKfhK....","..KhffffffhK....","..KhhfFrFfhK....","...KhhKffKhK....","..KKRRRRRRKK....",".KRRRRRRRRRRK...",".KfRRRRRRRRfK...",".KfRRRRRRRRfK...","..KKRRRRRRKK....","..KRRRRRRRRK....",".KRRRRRRRRRRK...",".KRRrRRRRrRRK...",".KRRRRRRRRRRK...","..KKKKKKKKKK...."];
-SPR.amelie=[0,1,2,3].map(function(f){var o=cv(16,26),g=o[1];g.drawImage(art(AM),0,0);legs(g,f,"F","K");return o[0];});
+/* blonde hair ramp (v9): highlight, base, shadow - palette golds only, hairstyle unchanged */
+var BL={hi:"#ffc070",ba:"#d6b247",sh:"#86691f"},BL_MAP={h:BL.ba};
+function blondeHair(g,rows,flip){rows.forEach(function(r,y){for(var x=0;x<r.length;x++){if(r[x]!=="h")continue;var nb=function(xx,yy){return yy<0||yy>=rows.length||xx<0||xx>=rows[yy].length?".":rows[yy][xx];};
+  var edgeL=nb(x-1,y)!=="h",top=nb(x,y-1)!=="h";var side=(x>=8)!==!!flip;
+  var k=top||(edgeL&&!side)?BL.hi:(side&&(nb(x+1,y)!=="h"||y>=7)?BL.sh:BL.ba);Px(g,k,x,y);}});}
+SPR.amelie=[0,1,2,3].map(function(f){var o=cv(16,26),g=o[1];g.drawImage(art(AM,BL_MAP),0,0);blondeHair(g,AM,false);legs(g,f,"F","K");return o[0];});
 function portrait(bg,fn){var o=cv(32,32),g=o[1];R(g,bg,0,0,32,32);fn(g);for(var i=0;i<32;i+=2)Px(g,"K",i,0);return o[0];}
-SPR.portraits.AMELIE=portrait("#2a1416",function(g){R(g,"K",5,2,22,28);R(g,"h",6,3,20,10);R(g,"h",6,10,4,16);R(g,"h",22,10,4,16);R(g,"f",10,9,12,14);R(g,"K",12,14,3,2);R(g,"K",18,14,3,2);R(g,"F",15,17,2,2);R(g,"r",14,20,5,1);R(g,"R",3,25,26,7);R(g,"r",13,25,6,2);R(g,"K",3,24,2,8);R(g,"K",27,24,2,8);R(g,"C",9,3,1,1);R(g,"C",22,6,1,1);});
+SPR.portraits.AMELIE=portrait("#2a1416",function(g){R(g,"K",5,2,22,28);R(g,BL.ba,6,3,20,10);R(g,BL.ba,6,10,4,16);R(g,BL.sh,22,10,4,16);R(g,BL.hi,6,3,20,2);R(g,BL.hi,6,5,2,12);R(g,BL.sh,24,12,2,14);R(g,BL.sh,8,11,2,2);R(g,"f",10,9,12,14);R(g,"K",12,14,3,2);R(g,"K",18,14,3,2);R(g,"F",15,17,2,2);R(g,"r",14,20,5,1);R(g,"R",3,25,26,7);R(g,"r",13,25,6,2);R(g,"K",3,24,2,8);R(g,"K",27,24,2,8);R(g,"C",9,3,1,1);R(g,"C",22,6,1,1);});
 UI.names.AMELIE="AMELIE";UI.colors.AMELIE="#e0675a";
 /* ---------------- shared helpers ---------------- */
 function bb5(g,x,y,k,glow,T){ /* big amber BB pod */
