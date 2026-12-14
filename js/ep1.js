@@ -5,6 +5,7 @@
 var H=SPR.helpers,cv=H.cv,R=H.R,Px=H.Px,art=H.art,poly=H.poly,line=H.line;
 var LS={get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 /* ---------------- RPG stats ---------------- */
+window.BBL={key:"dsd16_bb_unlocked",on:function(){try{return localStorage.getItem("dsd16_bb_unlocked")==="1";}catch(x){return false;}},unlock:function(){try{localStorage.setItem("dsd16_bb_unlocked","1");}catch(x){}}};
 var RK="dsd16_rpg_v1",LK="dsd16_ep1_ladders",RTK="dsd16_ep1_route";
 var RPG=window.RPG={};
 RPG.load=function(){var d=LS.get(RK,null)||{};return {lvl:d.lvl||1,likes:d.likes||0,total:d.total||0,carry:d.carry||100,end:d.end||100,bal:d.bal||10};};
@@ -209,8 +210,7 @@ function placeLadder(s){
   placed.push(s.id);LS.set(LK,placed);markSite(s.id);ladders--;SND.ladder();
   say("SAM",s.grp==="ledge"?"Ladder's set against the ledge. It'll stay here for the next porter.":"Ladder laid across the stream. Careful footing.",3);}
 function nearSite(maxD){var best=null,bd=maxD;SITES.forEach(function(s){if(grpDone(s.grp))return;var d=Math.hypot(s.cx-sam.x,s.cy-sam.y);if(d<bd){bd=d;best=s;}});return best;}
-function deliverNow(){var bonus=1500+st.evaded*150+(st.grabs===0?300:0)+(st.time<300?200:0);award=RPG.award(bonus);award.likes=bonus;rpg=award.s;deliver=3.8;SND.chime();
-  if(award.ups)setTimeout(function(){SND.levelup();},700);}
+function deliverNow(){award=null;deliver=1.8;SND.rumble(1.6);}
 /* ---- Cufflinks topo map ---- */
 var MX=128,MY=50,BTN={clear:[20,190,100,18],close:[136,190,100,18]};
 function w2m(x,y){return [MX+(x-y)*2,MY+(x+y)];}
@@ -275,7 +275,7 @@ E1.update=function(dt){
   var s=sam.x+sam.y;if(s>33&&check.x+check.y<33)check={x:sam.x,y:sam.y};if(s>59&&check.x+check.y<59)check={x:sam.x,y:sam.y};
   prompt=null;var ns=nearSite(2.1),td=Math.hypot(TERM.x-sam.x,TERM.y-sam.y);
   if(ns)prompt={x:ns.cx,y:ns.cy,t:ladders>0?"GRAB: LADDER x"+ladders:"NO LADDERS LEFT",kind:"ladder",site:ns};
-  if(td<2.8)prompt={x:TERM.x,y:TERM.y-0.6,t:"SELECT: CREMATE",kind:"select"};
+  if(td<2.8)prompt={x:TERM.x,y:TERM.y-0.6,t:"SELECT: ENTER",kind:"select"};
   if(IN.ed.grab&&sam.stun<=0&&prompt){if(prompt.kind==="ladder")placeLadder(prompt.site);else if(prompt.kind==="select"){deliverNow();return;}}
   if(IN.ed.ladder){var ls=nearSite(2.6);if(ls)placeLadder(ls);else say("SAM","Ladders go on ledges and deep streams.",2);}
   if(pulse){pulse.prev=pulse.r;pulse.r+=dt*9;bts.forEach(function(b){var d=Math.hypot(b.x-sam.x,b.y-sam.y);if(d<=pulse.r&&d>pulse.prev-0.1)b.rev=5;});
@@ -320,9 +320,9 @@ function hud(g,silent,now){
   FONT.draw(g,"STAMINA",10,21,silent?"#9cf2ff":"#d6e0a0","#05070b");UI.bar(g,58,21,48,6,sam.stam/rpg.end,silent?"#28b8e0":sam.jogging?"#d6b247":"#7d8c4f",silent?"#17607c":"#3f4e2c");
   UI.box(g,176,4,76,30);var hi=bb>60,blink=((now*6)|0)%2;
   if(sam.odra){for(var a=0;a<16;a++){var an=a/16*Math.PI*2;g.fillStyle="#9cf2ff";g.fillRect(Math.round(188+Math.cos(an)*9),Math.round(19+Math.sin(an)*9),1,1);}}
-  g.drawImage(SPR.podAmber,182,13,12,11);if(hi&&blink){R(g,"#c75a3a",186,17,4,3);}
+  g.globalAlpha=BBL.on()?1:0.3;g.drawImage(SPR.podAmber,182,13,12,11);g.globalAlpha=1;if(hi&&blink&&BBL.on()){R(g,"#c75a3a",186,17,4,3);}
   FONT.draw(g,"BB",199,8,"#ffc070","#05070b");FONT.draw(g,"LV"+rpg.lvl,223,8,"#9cf2ff","#05070b");
-  FONT.draw(g,hi?"STRESS":bb>25?"UNEASY":"CALM",199,20,hi?(blink?"#c75a3a":"#ffc070"):"#c9e6a0","#05070b");
+  if(BBL.on())FONT.draw(g,hi?"STRESS":bb>25?"UNEASY":"CALM",199,20,hi?(blink?"#c75a3a":"#ffc070"):"#c9e6a0","#05070b");else FONT.draw(g,"NO LINK",199,20,"#566273","#05070b");
   if(silent){UI.box(g,116,4,56,16,"#0d3a52");FONT.draw(g,"SILENT",122,8,blink?"#9cf2ff":"#ffffff","#05070b");}
   else{UI.box(g,116,4,56,16,jog?"#3a3010":"#131a26");FONT.draw(g,jog?(sam.jogLock>0?"WINDED":"JOG"):"WALK",jog&&sam.jogLock<=0?132:128,8,jog?"#d6b247":"#aab5c2","#05070b");}
   UI.box(g,4,192,248,28);
@@ -393,10 +393,7 @@ E1.draw=function(g){
   hud(g,silent,now);
   if(sam.scanCd>0)UI.bar(g,176,36,76,3,1-sam.scanCd/1.8,"#28b8e0","#17607c");
   if(toasts.length&&deliver<=0){var ts=toasts[0];UI.dialog(g,ts.who,ts.text,999,false,136,54);}
-  if(deliver>0&&award){UI.box(g,16,52,224,96,"#0d3a52");FONT.center(g,"ORDER NO. 3 COMPLETE",62,"#9cf2ff","#05070b");FONT.center(g,"DELIVERED",76,"#e8eef4","#05070b",2);
-    FONT.center(g,"LIKES + "+award.likes,98,"#d6b247","#05070b");for(var hh=0;hh<3;hh++)g.drawImage(SPR.heart,100+hh*20,42);
-    if(award.ups){FONT.center(g,"PORTER LEVEL UP!",112,((now*5)|0)%2?"#ffc070":"#ffffff","#05070b");FONT.center(g,"LV "+rpg.lvl+"  CARRY+10 END+10 BAL+1",128,"#9cf2ff","#05070b");}
-    else FONT.center(g,"PORTER LV "+rpg.lvl,118,"#9cf2ff","#05070b");}
+  if(deliver>0){UI.fade(g,Math.min(1,(1.8-deliver)*0.8));FONT.center(g,"ENTERING THE INCINERATOR",104,"#e08a3a","#05070b");}
   if(fade.t>0){UI.fade(g,Math.min(1,(1.6-fade.t)*1.8));}
 };
 })();

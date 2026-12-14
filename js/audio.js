@@ -75,4 +75,6 @@ SND.shot=function(){if(!ac)return;noise(0.18,2600,0.6,"highpass");tone(140,0.12,
 SND.flatline=function(){if(!ac)return;tone(988,2.8,"square",0.05,sfxG,0);};
 SND.ladder=function(){if(!ac)return;var t=ac.currentTime;[330,440,550].forEach(function(f,i){tone(f,0.09,"square",0.07,sfxG,0,t+i*0.06);});noise(0.2,1200,0.15,"bandpass",t+0.15,3);};
 SND.levelup=function(){if(!ac)return;var t=ac.currentTime;[523,659,784,1047,1319].forEach(function(f,i){tone(f,0.22,"square",0.07,sfxG,0,t+i*0.1);});};
+SND.link=function(){if(!ac)return;var t=ac.currentTime;[330,440,554,659].forEach(function(f,i){tone(f,0.5,"triangle",0.08,sfxG,0,t+i*0.35);});tone(1760,0.9,"sine",0.05,sfxG,1500,t+1.4);
+  [0,0.55,1.1,1.65,2.2,2.75].forEach(function(d,i){tone(58,0.18,"sine",0.18+i*0.02,sfxG,40,t+1.5+d);tone(52,0.2,"sine",0.14+i*0.02,sfxG,36,t+1.7+d);});};
 })();
