@@ -77,4 +77,6 @@ SND.ladder=function(){if(!ac)return;var t=ac.currentTime;[330,440,550].forEach(f
 SND.levelup=function(){if(!ac)return;var t=ac.currentTime;[523,659,784,1047,1319].forEach(function(f,i){tone(f,0.22,"square",0.07,sfxG,0,t+i*0.1);});};
 SND.link=function(){if(!ac)return;var t=ac.currentTime;[330,440,554,659].forEach(function(f,i){tone(f,0.5,"triangle",0.08,sfxG,0,t+i*0.35);});tone(1760,0.9,"sine",0.05,sfxG,1500,t+1.4);
   [0,0.55,1.1,1.65,2.2,2.75].forEach(function(d,i){tone(58,0.18,"sine",0.18+i*0.02,sfxG,40,t+1.5+d);tone(52,0.2,"sine",0.14+i*0.02,sfxG,36,t+1.7+d);});};
+SND.mule=function(){if(!ac)return;var t=ac.currentTime;tone(988,0.07,"square",0.09,sfxG,0,t);tone(1480,0.28,"square",0.09,sfxG,0,t+0.08);tone(740,0.3,"sawtooth",0.05,sfxG,500,t+0.08);};
+SND.radar=function(n){if(!ac)return;var t=ac.currentTime;for(var i=0;i<Math.min(6,n||1);i++)tone(1320,0.05,"square",0.04,sfxG,0,t+i*0.09);};
 })();
