@@ -41,3 +41,9 @@ body.ep1 .sm.ep{display:block}
 body.ep1 #mid{gap:4px}
 body.ep1 .sm{height:24px}
 .sm.lit{background:#7a5a1c;color:#ffe9a8}
+
+/* hematic grenade THROW button: only in Episode 2 once unlocked */
+.sm.gr{display:none;font-size:9px;background:#5a2420;color:#ffcfc4}
+body.gren .sm.gr{display:block}
+body.ep1 #mid{gap:3px}
+body.ep1 .sm{height:22px}

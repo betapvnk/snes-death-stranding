@@ -14,7 +14,7 @@ function go(name,opt){
   if(["ep1-gameplay","ep1-incin-inside","ep1-incin-escape","ep1-incinerator","ep1-amelie","ep1-complete"].indexOf(name)>=0)BBL.unlock();
   document.body.classList.toggle("cut",!!CUT.acts[name]);
   document.body.classList.toggle("ep1",name==="ep1-gameplay"||name==="ep1-order2"||name==="ep1-incin-inside"||name==="ep1-incin-escape"||name==="ep2-open");
-  if(name!=="ep2-open"){var bb=document.getElementById("b-breath");if(bb)bb.textContent="BREATH";}
+  if(name!=="ep2-open"){var bb=document.getElementById("b-breath");if(bb)bb.textContent="BREATH";document.body.classList.remove("gren");}
   if(CUT.acts[name]){CUT.start(name,function(){go(CHAIN[name],name==="mama"?{beat:3}:null);},opt.ff,opt.beat);}
   else if(name==="gameplay"){GP.start(opt);document.body.classList.remove("cut");}
   else if(name==="ep1-gameplay"){E1.start(opt);document.body.classList.remove("cut");}

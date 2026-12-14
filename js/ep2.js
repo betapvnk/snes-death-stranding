@@ -130,7 +130,7 @@ function spawnAt(L){return nearFree(L.term[0]+0.5,L.term[1]+1.45);}
 EP2.start=function(o){o=o||{};
   if(o.reset){try{localStorage.removeItem(SK);}catch(e){}}
   sv=LS.get(SK,null);var fresh=!sv;if(!sv)sv={carry:["O4"],done:{},disc:{CK:1},lad:{},ex:"",save:"CK",time:0,likes:0,catches:0,ladders:2,alerts:0,said:{}};
-  sv.said=sv.said||{};ladSet={};for(var k in sv.lad)sv.lad[k].forEach(function(id){ladSet[id]=1;});
+  sv.said=sv.said||{};if(sv.grU==null){sv.grU=sv.done&&sv.done.O4?1:0;sv.grN=sv.grU?4:0;}sv.grN=sv.grN||0;grens=[];bursts=[];throwCd=0;grLbl="";document.body.classList.toggle("gren",!!sv.grU);ladSet={};for(var k in sv.lad)sv.lad[k].forEach(function(id){ladSet[id]=1;});
   tileC={};cvC={};cvOrder=[];builds=0;mapImg=null;
   explored=new Uint8Array(320);for(var i=0;i<320;i++)explored[i]=sv.ex.charAt(i)==="1"?1:0;
   rpg=RPG.load();var p=spawnAt(LM[sv.save]||LM.CK);if(o.at){p=nearFree(o.at[0]+0.5,o.at[1]+0.5);}
@@ -146,7 +146,7 @@ EP2.start=function(o){o=o||{};
 };
 EP2.done=function(){return fin;};
 EP2.label=function(){return mapOpen||codec||res||(prompt&&prompt.kind!=="grab"&&prompt.kind!=="ladder")?"SELECT":"GRAB";};
-EP2.debug=function(){return {sam:sam,mules:mules,bts:bts,carry:carry,drops:drops,codec:codec,codecQ:codecQ,mapOpen:mapOpen,res:res,st:st,sv:sv,blips:blips,wps:wps,fin:fin,prompt:prompt,builds:builds,cached:cvOrder.slice(),tile:tileAt(Math.floor(sam.x),Math.floor(sam.y)),banner:banner,fade:fade};};
+EP2.debug=function(){return {grens:grens,bursts:bursts,sam:sam,mules:mules,bts:bts,carry:carry,drops:drops,codec:codec,codecQ:codecQ,mapOpen:mapOpen,res:res,st:st,sv:sv,blips:blips,wps:wps,fin:fin,prompt:prompt,builds:builds,cached:cvOrder.slice(),tile:tileAt(Math.floor(sam.x),Math.floor(sam.y)),banner:banner,fade:fade};};
 EP2.stats=function(){var s=sv||LS.get(SK,{done:{}}),n=0;s.done=s.done||{};for(var k in s.done)n++;return {time:st?st.time:(s.time||0),likes:st?st.likes:(s.likes||0),delivered:n,side:!!s.done.O9,catches:st?st.catches:(s.catches||0),alerts:st?st.alerts:(s.alerts||0),rpg:RPG.load()};};
 EP2.tileAt=tileAt;EP2.T=T;
 function markExplored(){var cx=Math.floor(sam.x)>>3,cy=Math.floor(sam.y)>>3;for(var y=cy-1;y<=cy+1;y++)for(var x=cx-1;x<=cx+1;x++)if(x>=0&&y>=0&&x<20&&y<16&&!explored[y*20+x]){explored[y*20+x]=1;mapImg=null;}}
@@ -179,17 +179,19 @@ EP2.update=function(dt){
   var tl=tileAt(Math.floor(sam.x),Math.floor(sam.y));sam.tile=tl;
   if(moving){var wx=ax.x+ax.y,wy=ax.y-ax.x,l=Math.hypot(wx,wy);wx/=l;wy/=l;var sp=(jogging?4.3:2.6)*(SPD[tl]||1)*(want?0.55:1);
     var nx=sam.x+wx*sp*dt,ny=sam.y+wy*sp*dt;if(!blocked(nx,sam.y))sam.x=nx;else slide(nx,sam.y,0);if(!blocked(sam.x,ny))sam.y=ny;else slide(sam.x,ny,1);
-    if(ax.x)sam.face=ax.x>0?1:-1;sam.anim+=dt*(want?5:jogging?13:8);}
+    mvx=wx;mvy=wy;if(ax.x)sam.face=ax.x>0?1:-1;sam.anim+=dt*(want?5:jogging?13:8);}
   sam.moving=moving;sam.hidden=want&&tl===T.TG;
   exTimer-=dt;if(exTimer<=0){exTimer=0.5;markExplored();}
   saveTimer-=dt;if(saveTimer<=0){saveTimer=5;save();}
   landmarks();
   interact();
+  if(IN.ed.thr)throwGrenade();
+  updGren(dt);
   if(pulse){pulse.r+=dt*10;bts.forEach(function(b){if(Math.hypot(b.x-sam.x,b.y-sam.y)<=pulse.r)b.rev=5;});if(pulse.r>12)pulse=null;}
   if(blipT>0)blipT-=dt;if(hint&&(hint.t-=dt)<=0)hint=null;
   var chasing=false,nearBT=99;
   mules.forEach(function(m){if(Math.abs(m.x-sam.x)+Math.abs(m.y-sam.y)<34){updMule(m,dt);if(m.state==="chase"||m.state==="alert")chasing=true;}});
-  bts.forEach(function(b){var d=Math.hypot(b.x-sam.x,b.y-sam.y);if(d<24){updBT(b,dt,d);nearBT=Math.min(nearBT,d);if(b.state==="chase")chasing=true;}});
+  bts.forEach(function(b){if(b.gone){if(b.diss>0)b.diss-=dt;return;}var d=Math.hypot(b.x-sam.x,b.y-sam.y);if(d<24){updBT(b,dt,d);nearBT=Math.min(nearBT,d);if(b.state==="chase")chasing=true;}});
   sam.odra=nearBT<7&&!sam.silent?1:0;sam.nearBT=nearBT;
   if(sam.blood<=0&&fade.t<=0){fade.t=1.6;SND.boom();sam.blood=0;}else if(sam.blood<100&&!chasing)sam.blood=Math.min(100,sam.blood+0.6*dt);
   var md=chasing||tf>0.3?"tense":"calm";if(md!==mood){mood=md;SND.setMood(md);}
@@ -225,22 +227,23 @@ function interact(){prompt=null;if(sam.stun>0)return;
   if(prompt.kind==="grab"){drops.splice(drops.indexOf(dp),1);carry.push(dp.id);SND.pickup();say("SAM","Got it back. "+ORD[dp.id].name+" secured.",2.2);}
   else if(prompt.kind==="ladder")placeLadder(G);
   else if(prompt.kind==="deliver")deliver(L,prompt.dl);
-  else if(prompt.kind==="term"){sv.save=L.k;st.ladders=2;save();SND.chime();say("SAM",L.k==="LF"||L.k==="MU"?"Prepper isn't answering. Terminal still works: ladders restocked, progress saved.":"Terminal synced. Ladders restocked, progress saved.",3);}}
+  else if(prompt.kind==="term"){sv.save=L.k;st.ladders=2;var rs=restockGr(L);save();SND.chime();say("SAM",(L.k==="LF"||L.k==="MU"?"Prepper isn't answering. Terminal still works: ladders restocked, progress saved.":"Terminal synced. Ladders restocked, progress saved.")+(rs?" Hematic grenades restocked: "+sv.grN+".":""),3.4);}}
 function placeLadder(G){if(st.ladders<=0){say("SAM","Out of ladders. Any terminal will restock me.",2.2);return;}
   st.ladders--;ladSet[G.id]=1;var ci=(Math.floor(G.ay)>>4)*CW+(Math.floor(G.ax)>>4);(sv.lad[ci]=sv.lad[ci]||[]).push(G.id);
   for(var y=G.y0;y<=G.y1;y++)for(var x=G.x0;x<=G.x1;x++)dropChunk(x,y);mapImg=null;SND.ladder();save();say("SAM","Ladder across the ravine. It'll stay put for the next porter.",2.6);}
 function deliver(L,ids){var likes=0,names=[];ids.forEach(function(id){carry.splice(carry.indexOf(id),1);sv.done[id]=1;likes+=1100+ORD[id].kg*20;names.push(id);});
   if(st.legCatch===0)likes+=300;var a=RPG.award(likes);rpg=a.s;st.likes+=likes;sv.likes=st.likes;st.legCatch=0;sv.save=L.k;st.ladders=2;
   var nx=[],last=false;ids.forEach(function(id){ORD[id].next.forEach(function(n){if(!sv.done[n]&&carry.indexOf(n)<0)nx.push(n);});if(ORD[id].last)last=true;});
-  nx.forEach(function(n){carry.push(n);});save();SND.chime();if(a.ups)setTimeout(function(){SND.levelup();},700);
-  res={t:0,L:L,ids:names,likes:likes,ups:a.ups,rpg:a.s,last:last,nx:nx,after:function(){
+  nx.forEach(function(n){carry.push(n);});var unlock=false;if(ids.indexOf("O4")>=0&&!sv.grU){sv.grU=1;sv.grN=4;unlock=true;document.body.classList.add("gren");}else restockGr(L);save();SND.chime();if(a.ups)setTimeout(function(){SND.levelup();},700);
+  res={t:0,L:L,ids:names,likes:likes,ups:a.ups,rpg:a.s,last:last,nx:nx,unlock:unlock,after:function(){
+    if(unlock)call("DEADMAN","Waystation terminal bonus: hematic grenades, basic issue. Your blood is the payload, so each throw costs a little. Tap THROW to lob one at the nearest BT. Bridges terminals restock them, up to six.");
     if(L.k==="WS")call("DIEHARDMAN","Waystation is on the network. Take these rare metals southwest to the Distribution Center. The river route runs straight through MULE territory.");
     if(L.k==="DC"){call("DIEHARDMAN","Distribution Center connected. Port Knot is next, far southwest past the lake and through a pass crawling with BTs. If you have the legs, the Wind Farm up north needs a power unit too.");
       call("AMELIE","You're getting closer, Sam. I can feel the network stretching west behind you. Keep coming.");}
     if(L.k==="WF")say("SAM","Wind Farm's powered. Back to the real job: Port Knot.",3);}};}
 /* ---------------- MULEs ---------------- */
 function mv(e,vx,vy,dt){var nx=e.x+vx*dt,ny=e.y+vy*dt,ok=true;if(!blocked(nx,e.y,0.25))e.x=nx;else ok=false;if(!blocked(e.x,ny,0.25))e.y=ny;else ok=false;return ok;}
-function updMule(m,dt){
+function updMule(m,dt){if(m.stun>0){if(((st.frame>>2)&1)===0){}return;}
   var dx=sam.x-m.x,dy=sam.y-m.y,d=Math.hypot(dx,dy),sens=sam.hidden?0:sam.crouch?0.55:sam.jogging?1.3:1,prevR=m.pr;
   m.pt-=dt;if(m.pt<=0){m.pt=3;m.pr=0.01;}if(m.pr>0){m.pr+=dt*4.4;if(m.pr>6)m.pr=0;}
   var spot=false;
@@ -278,6 +281,38 @@ function updBT(b,dt,d){if(b.rev>0)b.rev-=dt;var silent=sam.silent,hear=silent?0:
   else{b.cool-=dt;var hx=b.hx-b.x,hy=b.hy-b.y,hl=Math.hypot(hx,hy);if(hl>0.1){b.x+=hx/hl*1.4*dt;b.y+=hy/hl*1.4*dt;}if(b.cool<=0)b.state="patrol";}
   if(d<0.5&&b.state!=="retreat"&&fade.t<=0&&sam.stun<=0){sam.blood-=silent?12:22;sam.stun=0.9;b.state="retreat";b.cool=2.6;SND.stomp();
     var kx=sam.x-b.x,ky=sam.y-b.y,kl=Math.hypot(kx,ky)||1,px=sam.x+kx/kl*1.2,py=sam.y+ky/kl*1.2;if(!blocked(px,py)){sam.x=px;sam.y=py;}say("SAM","Tar grabbed me! Walk AROUND them.",2.6);}}
+/* ---------------- hematic grenades (basic tier, unlocked at the Waystation) ---------------- */
+var grens=[],bursts=[],throwCd=0,grLbl="",zoneIn=[],mvx=0,mvy=1;
+var GR_CAP=6,GR_RANGE=8,GR_RAD=2.3;
+var GSPR=(function(){var o=cv(7,9),g=o[1];R(g,"#05070b",1,0,5,9);R(g,"#05070b",0,2,7,5);R(g,"#7d2f22",1,2,5,5);R(g,"#9a3f2c",1,1,5,6);R(g,"#c75a3a",2,2,2,4);R(g,"#3a4455",2,0,3,1);R(g,"#27b4e0",3,4,1,2);R(g,"#9cf2ff",3,4,1,1);return o[0];})();
+function restockGr(L){if(!sv.grU||["WS","DC","PK"].indexOf(L.k)<0||sv.grN>=GR_CAP)return false;sv.grN=GR_CAP;return true;}
+function throwGrenade(){if(!sv.grU||throwCd>0||sam.stun>0)return;
+  if(sv.grN<=0){say("SAM","No grenades left. A Bridges terminal will restock them.",2.4);SND.blip(0);return;}
+  var best=null,bd=GR_RANGE;bts.forEach(function(b){if(b.gone)return;var d=Math.hypot(b.x-sam.x,b.y-sam.y);if(d<bd){bd=d;best=b;}});
+  var tx,ty;if(best){tx=best.x;ty=best.y;}else{var l=Math.hypot(mvx,mvy)||1;tx=sam.x+mvx/l*5;ty=sam.y+mvy/l*5;}
+  sv.grN--;sam.blood=Math.max(1,sam.blood-5);throwCd=0.7;SND.gthrow();save();
+  var dd=Math.hypot(tx-sam.x,ty-sam.y);grens.push({x0:sam.x,y0:sam.y,tx:tx,ty:ty,x:sam.x,y:sam.y,t:0,dur:0.45+dd*0.05,h:10+dd*2.2});}
+function burst(x,y){var parts=[];for(var i=0;i<18;i++){var a=i/18*6.283+h2(i,st.frame&255);parts.push({a:a,v:1.2+h2(i*3,7)*2.2,z:2+h2(i,3)*6,c:i%3===0?"#c75a3a":i%3===1?"#9a3f2c":"#e08a6a"});}
+  bursts.push({x:x,y:y,t:0,parts:parts});SND.gburst();var n=0;
+  bts.forEach(function(b){if(!b.gone&&Math.hypot(b.x-x,b.y-y)<=GR_RAD){b.gone=true;b.diss=0.9;n++;}});
+  mules.forEach(function(m){if(Math.hypot(m.x-x,m.y-y)<=GR_RAD){m.stun=1.2;}});
+  if(n){setTimeout(function(){SND.dissolve();},120);if(!said.gren){said.gren=1;say("SAM","That did it. The blood broke it apart.",2.4);}}}
+function updGren(dt){if(throwCd>0)throwCd-=dt;
+  for(var i=grens.length-1;i>=0;i--){var p=grens[i];p.t+=dt;var u=Math.min(1,p.t/p.dur);p.x=p.x0+(p.tx-p.x0)*u;p.y=p.y0+(p.ty-p.y0)*u;if(u>=1){grens.splice(i,1);burst(p.tx,p.ty);}}
+  for(var j=bursts.length-1;j>=0;j--){bursts[j].t+=dt;if(bursts[j].t>0.75)bursts.splice(j,1);}
+  mules.forEach(function(m){if(m.stun>0)m.stun-=dt;});
+  /* dissolved BTs come back once Sam has left their zone */
+  ZONES.forEach(function(z,zi){var inside=Math.hypot(sam.x-z.x,sam.y-z.y)<z.r+6;if(zoneIn[zi]&&!inside)bts.forEach(function(b){if(b.z===zi&&b.gone){b.gone=false;b.diss=0;b.state="patrol";b.x=b.hx;b.y=b.hy;}});zoneIn[zi]=inside;});
+  var lbl=sv.grU?"THROW "+sv.grN:"";if(lbl!==grLbl){grLbl=lbl;var el=document.getElementById("b-throw");if(el)el.textContent=lbl;}
+  document.body.classList.toggle("gren",!!sv.grU);}
+function drawGren(g,P,p){var u=Math.min(1,p.t/p.dur),q=P(p.x,p.y),z=Math.round(Math.sin(u*Math.PI)*p.h)+6;var s=P(p.x,p.y);g.fillStyle="#07090e";g.fillRect(s[0]-2,s[1],5,2);g.save();g.translate(q[0],q[1]-z);g.rotate(Math.round(u*8)*0.785);g.scale(1.5,1.5);g.drawImage(GSPR,-3,-4);g.restore();}
+function drawBurst(g,P,bu){var q=P(bu.x,bu.y),t=bu.t,fr=Math.floor(t*15);
+  ringP(g,q[0],q[1],Math.round(6+t*70),"#c75a3a");if(t<0.25)ringP(g,q[0],q[1],Math.round(3+t*50),"#e08a6a");
+  if(t<0.16){R(g,"#7d2f22",q[0]-7,q[1]-15,15,13);R(g,"#c75a3a",q[0]-6,q[1]-14,13,11);R(g,"#e08a6a",q[0]-4,q[1]-13,8,7);R(g,"#ffcfc4",q[0]-2,q[1]-12,4,4);}
+  bu.parts.forEach(function(pt,i){if(((fr+i)&3)===3&&t>0.35)return;var d=pt.v*t*17,px=q[0]+Math.cos(pt.a)*d*1.4,py=q[1]+Math.sin(pt.a)*d*0.7-(pt.z*t*30-60*t*t*30)*0.5-4;R(g,"#05070b",Math.round(px)-1,Math.round(py)-1,(t<0.35?3:2)+1,(t<0.35?3:2)+1);R(g,pt.c,Math.round(px),Math.round(py),t<0.35?3:2,t<0.35?3:2);});
+  if(t<0.45){g.globalAlpha=0.7;for(var k=0;k<7;k++){var a=k*0.9;R(g,"#7d2f22",Math.round(q[0]+Math.cos(a)*(8+k*2)),Math.round(q[1]+Math.sin(a)*(4+k)),2,1);}g.globalAlpha=1;}}
+function drawDiss(g,P,b,now){var q=P(b.x,b.y),k=Math.max(0,b.diss/0.9),fr=b.i%2;g.globalAlpha=k;g.drawImage(SPR.btCyan[fr],q[0]-10,q[1]-34-(1-k)*6);g.globalAlpha=1;
+  var n=Math.round((1-k)*26);for(var i=0;i<n;i++){var px=q[0]-9+Math.round(h2(i,b.i+1)*18),py=q[1]-4-Math.round(h2(i+5,b.i)*30*(1-k)*1.3)-Math.round((1-k)*10);R(g,i%3===0?"#9cf2ff":i%3===1?"#27b4e0":"#05070b",px,py,i%4===0?2:1,i%4===0?2:1);}}
 /* ---------------- Cufflinks map ---------------- */
 var MX0=115,MY0=36,S1=0.82,S2=0.41,mapZoom=1,mapKey="",MB={clear:[8,198,72,18],zoom:[92,198,72,18],close:[176,198,72,18]};
 function mapView(){if(mapZoom){S1=1.64;S2=0.82;var px=(sam.x-sam.y)*S1,py=(sam.x+sam.y)*S2;MX0=Math.round(128-px);MY0=Math.round(96-py);MX0=Math.min(MX0,6+128*S1);MX0=Math.max(MX0,250-160*S1);MY0=Math.min(MY0,32);MY0=Math.max(MY0,158-288*S2);}else{S1=0.82;S2=0.41;MX0=115;MY0=36;}var k=MX0+","+MY0+","+S1;if(k!==mapKey){mapKey=k;mapTer=null;mapImg=null;}}
@@ -399,7 +434,9 @@ EP2.draw=function(g){
       g.drawImage(SPR.terminal,q[0]-SPR.terminal.width/2,q[1]-SPR.terminal.height+4);}});}});
   for(var cy2=y0>>4;cy2<=y1>>4;cy2++)for(var cx2=x0>>4;cx2<=x1>>4;cx2++){var dl2=CHD[cy2*CW+cx2];if(!dl2)continue;dl2.forEach(function(e){var k=e[0]==="box"?e[1]+e[2]+2:e[1]+e[2];ents.push({k:k,f:function(){drawDet(g,P,e,now);}});});}
   mules.forEach(function(m){if(Math.abs(m.x-sam.x)+Math.abs(m.y-sam.y)<30){ents.push({k:m.x+m.y-3,f:function(){drawCone(g,P,m,now);}});ents.push({k:m.x+m.y,f:function(){drawMule(g,P,m,now);}});}});
-  bts.forEach(function(b){if(Math.abs(b.x-sam.x)+Math.abs(b.y-sam.y)<26)ents.push({k:b.x+b.y,f:function(){drawBT(g,P,b,now);}});});
+  bts.forEach(function(b){if(b.gone&&!(b.diss>0))return;if(Math.abs(b.x-sam.x)+Math.abs(b.y-sam.y)<26)ents.push({k:b.x+b.y,f:function(){if(b.gone)drawDiss(g,P,b,now);else drawBT(g,P,b,now);}});});
+  grens.forEach(function(p){ents.push({k:p.x+p.y+0.3,f:function(){drawGren(g,P,p);}});});
+  bursts.forEach(function(bu){ents.push({k:bu.x+bu.y+0.6,f:function(){drawBurst(g,P,bu);}});});
   drops.forEach(function(d){ents.push({k:d.x+d.y,f:function(){var q=P(d.x,d.y),bob=Math.round(Math.sin(now*5)*1);ringP(g,q[0],q[1],11,"#d9c23c");g.drawImage(SPR.crate,q[0]-11,q[1]-18+bob);FONT.draw(g,"\u25BC",q[0]-3,q[1]-30+bob,"#d9c23c","#05070b");}});});
   wps.forEach(function(w,i){ents.push({k:w.x+w.y,f:function(){var q=P(w.x,w.y);ringP(g,q[0],q[1],10,"#27b4e0");g.globalAlpha=0.6;R(g,"#27b4e0",q[0]-1,q[1]-34,3,34);R(g,"#9cf2ff",q[0],q[1]-34,1,34);g.globalAlpha=1;FONT.draw(g,String(i+1),q[0]-2,q[1]-44,"#9cf2ff","#05070b");}});});
   ents.push({k:sk,f:function(){drawSam(g,P,1,now);}});
@@ -447,7 +484,7 @@ function drawRes(g,now){var r=res;UI.box(g,16,40,224,128,"#0d3a52");FONT.center(
   FONT.center(g,"DELIVERED",62,"#e8eef4","#05070b",2);FONT.center(g,r.ids.map(function(id){return ORD[id].name;}).join(", "),84,"#aab5c2","#05070b");FONT.center(g,"TO "+r.L.s,96,"#aab5c2","#05070b");
   for(var hh=0;hh<3;hh++)g.drawImage(SPR.heart,100+hh*20,104);FONT.center(g,"LIKES + "+r.likes,122,"#d6b247","#05070b");
   if(r.ups){FONT.center(g,"PORTER LEVEL UP!",134,((now*5)|0)%2?"#ffc070":"#ffffff","#05070b");FONT.center(g,"LV "+r.rpg.lvl+"  CARRY+10 END+10 BAL+1",146,"#9cf2ff","#05070b");}else FONT.center(g,"PORTER LV "+r.rpg.lvl,136,"#9cf2ff","#05070b");
-  if(r.nx.length)FONT.center(g,"NEW: "+r.nx.map(function(id){return "NO."+ORD[id].no+(ORD[id].side?" (SIDE)":"");}).join(" "),157,"#d6b247","#05070b");}
+  if(r.unlock)FONT.center(g,"UNLOCKED: HEMATIC GRENADES X4",157,"#ffc070","#05070b");else if(r.nx.length)FONT.center(g,"NEW: "+r.nx.map(function(id){return "NO."+ORD[id].no+(ORD[id].side?" (SIDE)":"");}).join(" "),157,"#d6b247","#05070b");}
 function drawCodec(g,now){var c=codec;g.drawImage(SPR.fade[1],0,0);UI.box(g,4,20,248,146,"#0b0f16");
   UI.box(g,10,28,58,58,"#0d3a52");g.drawImage(SPR.portraits.SAM,13,31,52,52);UI.box(g,188,28,58,58,c.who==="AMELIE"?"#2a1416":"#0d3a52");
   var pp=SPR.portraits[c.who]||SPR.portraits.SAM;if(c.who==="AMELIE"){g.globalAlpha=0.75+0.25*Math.sin(now*13);g.drawImage(pp,191,31,52,52);g.globalAlpha=1;for(var i=0;i<4;i++)R(g,"#9cf2ff",191+((now*40+i*13)|0)%46,31+((i*17+now*30)|0)%52,6,1);}else g.drawImage(pp,191,31,52,52);
