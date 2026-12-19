@@ -6,6 +6,7 @@ var G={};
 for(var i=0;i<DATA.length;i++){G[String.fromCharCode(32+i)]=DATA[i].split(" ").map(function(h){return parseInt(h,16);});}
 G["\u25BC"]=[3,7,15,7,3];
 G["\u25B6"]=[127,62,28,8,0];
+G["∞"]=[28,34,28,34,28];
 var cache={};
 function glyph(ch,color){
   if(!G[ch])ch="?";

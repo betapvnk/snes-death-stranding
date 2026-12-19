@@ -82,4 +82,6 @@ SND.radar=function(n){if(!ac)return;var t=ac.currentTime;for(var i=0;i<Math.min(
 SND.gthrow=function(){if(!ac)return;var t=ac.currentTime;noise(0.16,2400,0.12,"bandpass",t,1.5);tone(520,0.12,"square",0.05,sfxG,900,t);};
 SND.gburst=function(){if(!ac)return;var t=ac.currentTime;noise(0.32,900,0.5,"lowpass",t);tone(140,0.22,"sine",0.22,sfxG,50,t);noise(0.18,3200,0.16,"highpass",t+0.03);tone(620,0.3,"triangle",0.05,sfxG,180,t+0.05);};
 SND.dissolve=function(){if(!ac)return;var t=ac.currentTime;tone(880,0.5,"sine",0.05,sfxG,220,t);noise(0.5,1400,0.12,"bandpass",t,2);};
+SND.launch=function(){if(!ac)return;var t=ac.currentTime;tone(180,0.09,"square",0.16,sfxG,520);noise(0.08,3000,0.25,"highpass");tone(900,0.12,"triangle",0.06,sfxG,300,t+0.03);};
+SND.limpact=function(){if(!ac)return;var t=ac.currentTime;noise(0.34,1100,0.55,"lowpass");tone(120,0.22,"sine",0.3,sfxG,40);tone(1320,0.18,"triangle",0.06,sfxG,400,t+0.02);};
 })();

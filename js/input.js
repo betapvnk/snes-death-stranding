@@ -17,7 +17,7 @@ addEventListener("keydown",function(e){
   else if(e.code==="Tab"||e.code==="KeyP"){IN.ed.map=1;e.preventDefault();}
   else if(e.code==="KeyJ"){IN.ed.jog=1;}
   else if(e.code==="KeyL"){IN.ed.ladder=1;}
-  else if(e.code==="KeyG"){IN.ed.thr=1;}
+  else if(e.code==="KeyG"||e.code==="KeyF"){IN.ed.thr=1;}
   else if(e.code==="KeyM"){toggleMute();}
 });
 addEventListener("keyup",function(e){

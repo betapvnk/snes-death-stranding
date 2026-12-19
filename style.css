@@ -47,3 +47,9 @@ body.ep1 .sm{height:24px}
 body.gren .sm.gr{display:block}
 body.ep1 #mid{gap:3px}
 body.ep1 .sm{height:22px}
+
+/* Central Region 1 test scene: show MAP/JOG/TRIKE + LAUNCH buttons */
+body.c1 .sm.ep,body.c1 .sm.gr{display:block}
+body.c1 #mid{gap:3px}
+body.c1 .sm{height:22px}
+body.c1 .sm.gr{font-size:8px;width:64px}
