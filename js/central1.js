@@ -388,8 +388,10 @@ function mapInput(){
   if(IN.ed.up){mapSel=(mapSel+WARPS.length-1)%WARPS.length;SND.sel();}
   if(IN.ed.enter||IN.ed.grab){doWarp(WARPS[mapSel].id);return;}
   IN.taps.forEach(function(t){
-    for(var i=0;i<WARPS.length;i++){var ry=30+i*17;if(UI.hit(t,LISTX,ry,104,16)){mapSel=i;doWarp(WARPS[i].id);return;}}
-    if(UI.hit(t,LISTX,30+8*17+4,104,16)){mapOpen=false;SND.sel();return;}
+    if(UI.hit(t,LISTX,PING_Y1,104,PING_H)){sv.pingB=sv.pingB?0:1;SND.sel();save();return;}
+    if(UI.hit(t,LISTX,PING_Y2,104,PING_H)){sv.pingP=sv.pingP?0:1;SND.sel();save();return;}
+    for(var i=0;i<WARPS.length;i++){var ry=30+i*ROW;if(UI.hit(t,LISTX,ry,104,ROW-2)){mapSel=i;doWarp(WARPS[i].id);return;}}
+    if(UI.hit(t,LISTX,CLOSE_Y,104,15)){mapOpen=false;SND.sel();return;}
     // tap on map
     var wx=(t.x-6)/MAPS,wy=(t.y-24)/MAPS,best=null,bd=1e9;
     WARPS.forEach(function(w){var d=Math.hypot(w.x-wx,(w.y-wy));if(d<bd){bd=d;best=w;}});
@@ -448,12 +450,85 @@ function drawMap(g){var now=performance.now()/1000;if(!mapCv||mapDirty)buildMap(
   // list
   UI.box(g,LISTX-2,16,108,202,"#0b0f16");
   FONT.draw(g,"FRAGILE JUMP",LISTX+4,19,"#d6b247","#05070b");
-  WARPS.forEach(function(w,i){var ry=30+i*17;var nm=w.category==="facility"?w.name.replace(" - Private Room",""):w.name.replace("Safehouse: ","");nm=nm.replace("Safehouse: ","").replace("Ruined Shelter Edge","RUINED SHELTER").replace("Elder Hill Approach","ELDER APPROACH").replace("Distro South Flats","DISTRO SOUTH").replace("Mama's Lab South","MAMA LAB SOUTH").replace("Western Junction","WEST JUNCTION");
+  WARPS.forEach(function(w,i){var ry=30+i*ROW;var nm=w.category==="facility"?w.name.replace(" - Private Room",""):w.name.replace("Safehouse: ","");nm=nm.replace("Safehouse: ","").replace("Ruined Shelter Edge","RUINED SHELTER").replace("Elder Hill Approach","ELDER APPROACH").replace("Distro South Flats","DISTRO SOUTH").replace("Mama's Lab South","MAMA LAB SOUTH").replace("Western Junction","WEST JUNCTION");
     UI.button(g,nm.toUpperCase().slice(0,16),LISTX,ry,104,16,i===mapSel);
     R(g,w.category==="facility"?"#78b4dc":"#28d8f0",LISTX+2,ry+6,3,3);});
-  UI.button(g,"CLOSE",LISTX,30+8*17+4,104,16,false);
+  pingBtn(g,PING_Y1,"BLDG PING",sv.pingB,"#f4f8ff");
+  pingBtn(g,PING_Y2,"CARGO PING",sv.pingP,"#ffe048");
+  UI.button(g,"CLOSE",LISTX,CLOSE_Y,104,15,false);
   FONT.draw(g,"TAP A POINT TO JUMP",6,200,"#aab5c2","#05070b");
 }
+
+
+/* ================= v16: Cufflinks ping toggles + direction/distance pointers ================= */
+var ROW=14,PING_Y1=30+8*14+3,PING_H=16,PING_Y2=PING_Y1+18,CLOSE_Y=PING_Y2+19,M_PER_TILE=10;
+function pingBtn(g,y,label,on,col){
+  R(g,"#05070b",LISTX-1,y-1,106,PING_H+2);R(g,on?col:"#3a4658",LISTX,y,104,PING_H);R(g,on?"#1c2430":"#10151d",LISTX+1,y+1,102,PING_H-2);
+  R(g,"#05070b",LISTX+4,y+5,6,6);R(g,on?col:"#2a3340",LISTX+5,y+6,4,4);
+  FONT.draw(g,label,LISTX+14,y+5,on?col:"#8a97a8","#05070b");
+  var st=on?"ON":"OFF";FONT.draw(g,st,LISTX+102-st.length*6,y+5,on?col:"#6f7f95","#05070b");}
+var BLDG_SHORT={lake_knot:"LAKE KNOT",ruined:"RUINED",engineer:"ENGINEER",elder:"ELDER",craftsman:"CRAFTSMAN",lk_distro:"DISTRO",junk:"JUNK SHOP",mama:"MAMA LAB",south_knot:"SOUTH KNOT",
+  sh_ruined:"SAFEHOUSE",sh_west:"SAFEHOUSE",sh_elder:"SAFEHOUSE",sh_distro_s:"SAFEHOUSE",sh_mama:"SAFEHOUSE"};
+var BLDG_NEAR=7;
+function nearestBuilding(){var list=[],best=null,bd=1e9,alt=null,ad=1e9;
+  LMK.forEach(function(L){list.push({id:L.id,x:L.door[0]+0.5,y:L.door[1]+0.5});});
+  WARPS.forEach(function(w){if(w.category==="safehouse")list.push({id:w.id,x:w.x+0.5,y:w.y+0.5});});
+  list.forEach(function(b){var d=Math.hypot(b.x-sam.x,b.y-sam.y);if(d<bd){bd=d;best=b;}if(d>=BLDG_NEAR&&d<ad){ad=d;alt=b;}});
+  if(best&&bd<BLDG_NEAR&&alt)return {b:alt,d:ad};
+  return best?{b:best,d:bd}:null;}
+function nearestPkg(){var best=null,bd=1e9;for(var i=0;i<cargo.length;i++){var p=cargo[i],d=Math.hypot(p.x-sam.x,p.y-sam.y);if(d<bd){bd=d;best=p;}}return best?{p:best,d:bd}:null;}
+function scrAng(tx,ty){var dx=tx-sam.x,dy=ty-sam.y;return Math.atan2((dx+dy)*8,(dx-dy)*16);}
+function diffAng(a,b){var d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;}
+function triPix(g,col,tx,ty,ux,uy){ // filled pixel triangle tip at (tx,ty), pointing along (ux,uy)
+  var vx=-uy,vy=ux,bx=tx-ux*6,by=ty-uy*6;
+  var pts=[[tx,ty],[bx+vx*4,by+vy*4],[bx-vx*4,by-vy*4]];
+  var minx=Math.floor(Math.min(pts[0][0],pts[1][0],pts[2][0]))-1,maxx=Math.ceil(Math.max(pts[0][0],pts[1][0],pts[2][0]))+1;
+  var miny=Math.floor(Math.min(pts[0][1],pts[1][1],pts[2][1]))-1,maxy=Math.ceil(Math.max(pts[0][1],pts[1][1],pts[2][1]))+1;
+  function inside(px,py,q){function s(a,b,c){return (a[0]-c[0])*(b[1]-c[1])-(b[0]-c[0])*(a[1]-c[1]);}
+    var d1=s([px,py],q[0],q[1]),d2=s([px,py],q[1],q[2]),d3=s([px,py],q[2],q[0]);var neg=(d1<0)||(d2<0)||(d3<0),pos=(d1>0)||(d2>0)||(d3>0);return !(neg&&pos);}
+  var fill=[],outl=[];
+  for(var y=miny;y<=maxy;y++)for(var x=minx;x<=maxx;x++){if(inside(x+0.5,y+0.5,pts))fill.push([x,y]);}
+  var set={};fill.forEach(function(p){set[p[0]+","+p[1]]=1;});
+  for(var y2=miny;y2<=maxy;y2++)for(var x2=minx;x2<=maxx;x2++){if(set[x2+","+y2])continue;if(set[(x2+1)+","+y2]||set[(x2-1)+","+y2]||set[x2+","+(y2+1)]||set[x2+","+(y2-1)])outl.push([x2,y2]);}
+  g.fillStyle="#05070b";outl.forEach(function(p){g.fillRect(p[0],p[1],1,1);});
+  g.fillStyle=col;fill.forEach(function(p){g.fillRect(p[0],p[1],1,1);});}
+var pingBoxes=[];
+function drawPing(g,P,it){
+  var sp=P(sam.x,sam.y),cx=sp[0],cy=sp[1]-8,RX=54,RY=34;
+  var a=it.a,ux=Math.cos(a),uy=Math.sin(a);
+  var ex=cx+ux*RX,ey=cy+uy*RY;
+  triPix(g,it.col,Math.round(ex+ux*3),Math.round(ey+uy*3),ux,uy);
+  var lines=it.lines,w=0;lines.forEach(function(l){w=Math.max(w,l.length*6);});
+  var h=lines.length*8+1,bw=w+5,bh=h+2;
+  var gap=9,lx,ly;
+  if(ux>=0.35)lx=ex+gap; else if(ux<=-0.35)lx=ex-gap-bw; else lx=ex-bw/2;
+  if(uy>=0.35)ly=ey+gap; else if(uy<=-0.35)ly=ey-gap-bh; else ly=ey-bh/2;
+  if(Math.abs(ux)<0.35){ if(uy>=0)ly=ey+gap; else ly=ey-gap-bh; }
+  var box={x:Math.round(lx),y:Math.round(ly),w:bw,h:bh};
+  function clamp(b){if(b.x<3)b.x=3;if(b.x+b.w>253)b.x=253-b.w;if(b.y<37)b.y=37;if(b.y+b.h>189)b.y=189-b.h;}
+  clamp(box);
+  function hits(b,o){return b.x<o.x+o.w+1&&o.x<b.x+b.w+1&&b.y<o.y+o.h+1&&o.y<b.y+b.h+1;}
+  var avoid=pingBoxes.concat([{x:4,y:68,w:62,h:24},{x:cx-12,y:cy-22,w:24,h:30}]);
+  if(sv.carry&&sv.carry.length)avoid.push({x:4,y:92,w:90,h:9});
+  for(var pass=0;pass<8;pass++){var hit=null;for(var i=0;i<avoid.length;i++){if(hits(box,avoid[i])){hit=avoid[i];break;}}
+    if(!hit)break;
+    if(Math.abs(uy)>=0.3){box.y=uy>0?hit.y+hit.h+2:hit.y-box.h-2;}else{box.x=ux>0?hit.x+hit.w+2:hit.x-box.w-2;}
+    clamp(box);
+    if(avoid.some(function(o){return hits(box,o);})){box.y=hit.y+hit.h+2;clamp(box);if(avoid.some(function(o){return hits(box,o);})){box.y=hit.y-box.h-2;clamp(box);}}
+  }
+  pingBoxes.push(box);
+  R(g,"#05070b",box.x-1,box.y-1,box.w+2,box.h+2);R(g,"#0b0f16",box.x,box.y,box.w,box.h);
+  lines.forEach(function(l,i){FONT.draw(g,l,box.x+2+Math.round((w-l.length*6)/2),box.y+2+i*8,it.col,"#05070b");});
+  it.box=box;it.arrow=[Math.round(ex),Math.round(ey)];}
+function drawPings(g,P){if(mapOpen)return;pingBoxes=[];
+  var items=[];
+  if(sv.pingB){var nb=nearestBuilding();if(nb){var m=Math.round(nb.d*M_PER_TILE);items.push({k:"b",col:"#f4f8ff",a:scrAng(nb.b.x,nb.b.y),lines:[m+"M",BLDG_SHORT[nb.b.id]||"BUILDING"],id:nb.b.id,m:m});}}
+  if(sv.pingP){var np=nearestPkg();if(np){var m2=Math.round(np.d*M_PER_TILE);items.push({k:"p",col:"#ffe048",a:scrAng(np.p.x,np.p.y),lines:[m2+"M","PACKAGE"],m:m2});}
+    else items.push({k:"p",col:"#ffe048",a:-Math.PI/2,lines:["0 LEFT"],m:0,none:true});}
+  if(items.length===2&&!items[1].none){var d=diffAng(items[1].a,items[0].a);if(Math.abs(d)<0.42){var push=(0.42-Math.abs(d))/2+0.02,sg=d>=0?1:-1;items[1].a+=sg*push;items[0].a-=sg*push;}}
+  items.forEach(function(it){drawPing(g,P,it);});
+  lastPings=items;}
+var lastPings=[];
 
 /* ---------------- drawing ---------------- */
 function ringP(g,cx,cy,r,col,n){g.fillStyle=col;n=n||Math.max(24,Math.round(r*1.2));for(var a=0;a<n;a++){var an=a/n*Math.PI*2;g.fillRect(Math.round(cx+Math.cos(an)*r),Math.round(cy+Math.sin(an)*r*0.5),1,1);}}
@@ -584,6 +659,7 @@ C1.draw=function(g){
   if(tf>0){g.fillStyle="#9fb4c8";for(var r=0;r<rainP.length;r++){var rp=rainP[r];var rx=(rp.x-now*30)%280,ry=(rp.y+now*rp.s)%240;g.fillRect(Math.round((rx+280)%280-10),Math.round(ry),1,4);}
     g.fillStyle="rgba(60,70,90,0.18)";g.fillRect(0,0,256,224);}
   hud(g,now);
+  drawPings(g,function(x,y){var c0=[(cam.x-cam.y)*16,(cam.x+cam.y)*8];return [Math.round((x-y)*16+Math.round(128-c0[0])),Math.round((x+y)*8+Math.round(116-c0[1]))];});
   if(fade.t>0){var a2=fade.t<fade.dur?fade.t/fade.dur:Math.max(0,1-(fade.t-fade.dur)/fade.dur);UI.fade(g,a2);if(a2>0.6)FONT.center(g,"FRAGILE JUMP",108,"#9cf2ff","#05070b",2);}
 };
 function hud(g,now){var blink=((now*6)|0)%2;
@@ -616,7 +692,7 @@ function hud(g,now){var blink=((now*6)|0)%2;
 var BT_RESPAWN_MS=30*60*1000,SLOT=12,CRYSTAL_CG=50,PAVER_COST=150,CARGO_MAX=6,DELIVER_LIKES=120;
 var crystals=[],pops=[],cargo=[],pavers=[],pkPrompt=null;
 function initLoop(){sv.cg=sv.cg||0;sv.likes14=sv.likes14||0;sv.dlv=sv.dlv||0;sv.btcd=sv.btcd||{};sv.roads=sv.roads||{};sv.carry=sv.carry||[];sv.pk=sv.pk||{};sv.cry=sv.cry||[];
-  sv.scan=sv.scan||{};sv.wc=sv.wc||{};if(sv.ladN==null)sv.ladN=5;sv.lad=sv.lad||[];loadLadders();wildC={};ladNearT=0;scanTerr=0;
+  sv.pingB=sv.pingB?1:0;sv.pingP=sv.pingP?1:0;  sv.scan=sv.scan||{};sv.wc=sv.wc||{};if(sv.ladN==null)sv.ladN=5;sv.lad=sv.lad||[];loadLadders();wildC={};ladNearT=0;scanTerr=0;
   var now=Date.now();Object.keys(sv.btcd).forEach(function(k){if(!(sv.btcd[k]>now))delete sv.btcd[k];});
   crystals=sv.cry.map(function(c){return {x:c[0],y:c[1],t:0};});pops=[];
   buildSections();buildPavers();buildCargo();}
