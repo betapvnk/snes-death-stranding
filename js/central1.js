@@ -525,6 +525,7 @@ function drawPing(g,P,it){
   function hits(b,o){return b.x<o.x+o.w+1&&o.x<b.x+b.w+1&&b.y<o.y+o.h+1&&o.y<b.y+b.h+1;}
   var avoid=pingBoxes.concat([{x:4,y:68,w:62,h:24},{x:cx-12,y:cy-22,w:24,h:30}]);
   if(sv.carry&&sv.carry.length)avoid.push({x:4,y:92,w:90,h:9});
+  if(toasts.length)avoid.push({x:6,y:158,w:244,h:32});
   for(var pass=0;pass<8;pass++){var hit=null;for(var i=0;i<avoid.length;i++){if(hits(box,avoid[i])){hit=avoid[i];break;}}
     if(!hit)break;
     if(Math.abs(uy)>=0.3){box.y=uy>0?hit.y+hit.h+2:hit.y-box.h-2;}else{box.x=ux>0?hit.x+hit.w+2:hit.x-box.w-2;}
@@ -689,6 +690,7 @@ C1.draw=function(g){
   var cs=[inv(-40,-40),inv(296,-40),inv(-40,300),inv(296,300)],x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;cs.forEach(function(q){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);});
   x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(W-1,Math.ceil(x1));y1=Math.min(HH-1,Math.ceil(y1));
   for(var cy=y0>>4;cy<=y1>>4;cy++)for(var cx=x0>>4;cx<=x1>>4;cx++){var ci=cy*CW+cx,o=P(cx*16,cy*16);if(o[0]+256<-10||o[0]-256>266||o[1]>234||o[1]+256<-10)continue;g.drawImage(chunkCanvas(ci),o[0]-256,o[1]);}
+  if(GFX&&GFX.drawWaterShimmer)GFX.drawWaterShimmer(g,P,tileAt,T,x0,y0,x1,y1,now);
   drawScanTerrain(g,P,x0,y0,x1,y1,now);
   var sp=P(sam.x,sam.y),sk=sam.x+sam.y,ents=[];
   for(var ty=y0;ty<=y1;ty++)for(var tx=x0;tx<=x1;tx++){var t=tileAt(tx,ty);if(t!==T.FO&&t!==T.TG&&t!==T.RIM&&t!==T.CL&&t!==T.MT)continue;var q=P(tx+0.5,ty+0.5);if(q[0]<-24||q[0]>280||q[1]<-16||q[1]>270)continue;
@@ -757,7 +759,7 @@ function hud(g,now){var blink=((now*6)|0)%2;
   FONT.draw(g,tn,250-tn.length*6-6,197,"#aab5c2","#05070b");
   var lp2={cry:nearCrystal(2.4),pk:nearPkg(2.6),pv:nearPaver(),nt:nearTerm()};
   var zi2=nearZip(2.6),ex2={ch:nearChip(2.4),sp:nearSpring(2.8),zi:zi2,zt:zi2>=0?bestZipTarget(zi2):null};
-  var obj=zipRide?"ZIPLINE TRANSIT - FLYING OVER TERRAIN":(prompt&&prompt.kind==="trike"?(sam.mounted?"TRIKE / GRAB: DISMOUNT":"TRIKE / GRAB: RIDE"):(loopPrompt(lp2)||extraPrompt(ex2)||(lp2.nt?(lp2.nt.safe?"GRAB: OPEN FRAGILE JUMP":"GRAB: TERMINAL ORDERS"):"MAP: CUFFLINKS / Z: ZIPLINE")));
+  var obj=zipRide?"ZIPLINE TRANSIT - FLYING OVER TERRAIN":(prompt&&prompt.kind==="trike"?(sam.mounted?"TRIKE / GRAB: DISMOUNT":"TRIKE / GRAB: RIDE"):(loopPrompt(lp2)||extraPrompt(ex2)||(lp2.nt?(lp2.nt.safe?"GRAB: OPEN FRAGILE JUMP":"GRAB: TERMINAL ORDERS"):"MENU: CUFFLINKS / Z: ZIPLINE")));
   if(obj.length>39)obj=obj.slice(0,39);
   FONT.draw(g,obj,11,208,"#d6b247","#05070b");
   if(banner){var bw=Math.max(banner.text.length,banner.sub.length)*6+24;UI.box(g,128-bw/2,40,bw,26,"#0b0f16");FONT.center(g,banner.text,44,"#9cf2ff","#05070b");FONT.center(g,banner.sub,54,"#d6b247","#05070b");}
@@ -859,9 +861,9 @@ function cargoDef(i){var p=cargoAll[i];return p?[p.item,p.dest]:CARGO_DEF[i];}
 function destName(id){return LM[id]?LM[id].name:id;}
 function nearPkg(r){var best=null,bd=r;nearCargo(sam.x,sam.y,r).forEach(function(p){var d=Math.hypot(p.x-sam.x,p.y-sam.y);if(d<bd){bd=d;best=p;}});return best;}
 function pkgLabel(p){return (p.item+" - "+destName(p.dest)).toUpperCase();}
-function pickPkg(p){var cm=cargoMax();if(sv.carry.length>=cm){say("SAM","Cargo is full ("+cm+" packages). Deliver some first.",2.2);SND.blip(1);return;}
-  cargo.splice(cargo.indexOf(p),1);idxRemove(p);sv.pk[p.i]=1;delete sv.scan[p.i];sv.carry.push(p.i);SND.blip(7);pop(p.x,p.y,"CARGO +1","#9cf2ff");
-  say("SAM","Picked up "+pkgLabel(p)+".",2.4);saveLoop();}
+function pickPkg(p,auto){var cm=cargoMax();if(sv.carry.length>=cm){if(!auto){say("SAM","Cargo is full ("+cm+" packages). Deliver some first.",2.2);SND.blip(1);}return;}
+  var idx=cargo.indexOf(p);if(idx>=0)cargo.splice(idx,1);idxRemove(p);sv.pk[p.i]=1;delete sv.scan[p.i];sv.carry.push(p.i);SND.blip(7);pop(p.x,p.y,"+PKG ("+sv.carry.length+"/"+cm+")","#38f6ff");
+  if(!auto)say("SAM","Picked up "+pkgLabel(p)+".",2.0);saveLoop();}
 function deliverAt(L){var names=[],n=0;
   for(var j=sv.carry.length-1;j>=0;j--){if(cargoDef(sv.carry[j])[1]===L.id){names.push(cargoDef(sv.carry[j])[0]);sv.carry.splice(j,1);n++;}}
   if(!n)return false;sv.dlv+=n;sv.likes14+=DELIVER_LIKES*n;
@@ -873,6 +875,7 @@ function carryFor(L){if(!L||L.safe)return 0;var n=0;sv.carry.forEach(function(i)
 function loopUpdate(dt,grab){pkPrompt=null;
   for(var i=crystals.length-1;i>=0;i--){var c=crystals[i];c.t+=dt;if(Math.hypot(c.x-sam.x,c.y-sam.y)<(sam.mounted?1.8:1.3))pickCrystal(c);}
   var rr=sam.mounted?1.8:1.3;nearWild(sam.x,sam.y,rr).forEach(function(c){pickWild(c);});
+  if(sv.carry.length<cargoMax()){var npAuto=nearCargo(sam.x,sam.y,2.4);for(var pi=0;pi<npAuto.length&&sv.carry.length<cargoMax();pi++){if(Math.hypot(npAuto[pi].x-sam.x,npAuto[pi].y-sam.y)<2.4)pickPkg(npAuto[pi],true);}}
   if(scanTerr>0)scanTerr-=dt;updateRoute();
   for(var j=pops.length-1;j>=0;j--){pops[j].t+=dt;if(pops[j].t>1.4)pops.splice(j,1);}
   var cry=nearCrystal(2.4),pk=nearPkg(2.6),pv=nearPaver(),nt=nearTerm();
@@ -888,6 +891,7 @@ function loopUpdate(dt,grab){pkPrompt=null;
 function loopPrompt(st2){
   if(st2.cry&&!sam.mounted)return "GRAB: CHIRAL CRYSTALS +"+(st2.cry.cg||CRYSTAL_CG)+" CG";
   if(!sam.mounted&&!st2.pk){var lp3=ladderProbe();if(lp3)return "LADDER: BRIDGE THE "+(tileAt(lp3.tiles[0][0],lp3.tiles[0][1])===T.GAP?"RAVINE":"RIVER")+" (LAD "+sv.ladN+")";}
+  if(st2.pk&&sv.carry.length>=cargoMax())return "CARGO FULL ("+sv.carry.length+"/"+cargoMax()+")";
   if(st2.pk&&!sam.mounted)return "GRAB: "+pkgLabel(st2.pk);
   if(st2.pv)return sv.roads[st2.pv.id]?"AUTO-PAVER "+st2.pv.id.toUpperCase()+": POWERED":"GRAB: POWER ROAD "+st2.pv.id.toUpperCase()+" ("+PAVER_COST+" CG)";
   if(st2.nt&&(carryFor(st2.nt)||orderFor(st2.nt)))return "GRAB: DELIVER TO "+st2.nt.name.toUpperCase();
@@ -1074,7 +1078,7 @@ function drawLadTile(g,P,p,L){var c=P(p[0]+0.5,p[1]+0.5),hor=L.dx!==0&&L.dy===0,
 /* ================= v18: Exploration & Progression (Ziplines, 5-Star Perks, 12 Chips, Orders, Hot Springs, Signs) ================= */
 var subScreen="pause",termId=null,chipSel=0,zipRide=null,speedBuff=0,springBuff=0,chipPts=[],springPts=[],signCd={};
 function perks(){return X.perksOf(sv&&sv.facLikes);}
-function cargoMax(){return perks().rack?10:6;}
+function cargoMax(){return perks().rack?20:12;}
 function zipRange(){return perks().cable?75:50;}
 function maxStock(){return perks().pcc?8:5;}
 function initV18(){
@@ -1329,20 +1333,30 @@ function mClamp(){var s=mScale(),hw=MV.w/s/2,hh=MV.h/s/2;
   mcy=hh>=HH/2?HH/2:Math.max(hh,Math.min(HH-hh,mcy));}
 function mToScr(x,y){var s=mScale();return [MV.x+MV.w/2+(x-mcx)*s,MV.y+MV.h/2+(y-mcy)*s];}
 function mToWorld(sx,sy){var s=mScale();return [mcx+(sx-MV.x-MV.w/2)/s,mcy+(sy-MV.y-MV.h/2)/s];}
-function buildTerr(){var o=cv(W,HH),g=o[1];
-  var col={};col[T.VOID]="#05060a";col[T.CL]="#3a3f49";col[T.G]="#5f6a4e";col[T.TG]="#6a7550";col[T.RK]="#6d6a5e";col[T.FO]="#3d4a2a";col[T.TR]="#344024";col[T.SEA]="#2a5680";col[T.CR]="#2f5d86";col[T.RIM]="#9a9a86";
-  col[T.GATE]="#d6b247";col[T.HILL]="#8a7550";col[T.RAMP]="#c4a672";col[T.BT]="#7a5a96";col[T.PAD]="#27d8e8";col[T.DP]="#1f4f80";col[T.SH]="#4f86b0";col[T.GAP]="#101218";col[T.MT]="#4a4a48";col[T.SC]="#7a7464";col[T.SA]="#cbbf8a";
-  var img=g.createImageData(W,HH),d=img.data;
-  for(var y=0;y<HH;y++)for(var x=0;x<W;x++){var t=M.getTile(x,y);var c=col[t]||"#5f6a4e";
-    if(t===T.PA||t===T.BU)c=powered(x,y)?"#27d8f0":"#a08858";
-    if(t!==T.VOID&&t!==T.PA&&t!==T.BU&&M.inBT((x+0.5)/W,(y+0.5)/HH))c="#6e4f8c";
-    if(t!==T.VOID&&t!==T.PA&&M.inMule((x+0.5)/W,(y+0.5)/HH))c="#b08c34";
-    var ex=exGet((y>>3)*MX+(x>>3));
-    var r=parseInt(c.slice(1,3),16),gg=parseInt(c.slice(3,5),16),b=parseInt(c.slice(5,7),16);
-    if(!ex&&t!==T.VOID){r=r*0.28+6;gg=gg*0.28+8;b=b*0.28+12;}
-    var i=(y*W+x)*4;d[i]=r;d[i+1]=gg;d[i+2]=b;d[i+3]=255;}
-  g.putImageData(img,0,0);terrCv=o[0];}
-function openBigMap(){subScreen="map";bigMap=true;zmI=0;mcx=W/2;mcy=HH/2;mClamp();if(!terrCv||mapDirty){buildTerr();mapDirty=false;}SND.sel();IN.ptr.released=false;pDownMap=false;dragLast=null;}
+var TERR_S=6,TW=(W/TERR_S)|0,TH=(HH/TERR_S)|0,mapSkipUp=false;
+var TERR_RGB={};
+TERR_RGB[T.VOID]=[5,6,10];TERR_RGB[T.CL]=[58,63,73];TERR_RGB[T.G]=[78,96,62];TERR_RGB[T.TG]=[66,86,50];
+TERR_RGB[T.RK]=[104,102,92];TERR_RGB[T.FO]=[54,70,40];TERR_RGB[T.TR]=[48,62,36];TERR_RGB[T.SEA]=[34,78,118];
+TERR_RGB[T.CR]=[42,88,128];TERR_RGB[T.RIM]=[148,148,128];TERR_RGB[T.GATE]=[214,178,71];TERR_RGB[T.HILL]=[136,114,76];
+TERR_RGB[T.RAMP]=[196,166,114];TERR_RGB[T.BT]=[106,78,138];TERR_RGB[T.PAD]=[39,216,232];TERR_RGB[T.DP]=[26,74,122];
+TERR_RGB[T.SH]=[74,138,176];TERR_RGB[T.GAP]=[16,18,24];TERR_RGB[T.MT]=[74,78,82];TERR_RGB[T.SC]=[118,114,98];TERR_RGB[T.SA]=[198,186,136];
+function buildTerr(){
+  var o=cv(TW,TH),g=o[1],img=g.createImageData(TW,TH),d=img.data;
+  var def=[78,96,62],btC=[106,78,138],mlC=[176,140,52],rdC=[160,136,88],pwC=[39,216,240];
+  for(var py=0;py<TH;py++){
+    var wy=py*TERR_S+2,ny=wy/HH,ey=(wy>>3)*MX;
+    for(var px=0;px<TW;px++){
+      var wx=px*TERR_S+2,nx=wx/W,t=M.getTile(wx,wy),rgb=TERR_RGB[t]||def;
+      if(t===T.PA||t===T.BU)rgb=powered(wx,wy)?pwC:rdC;
+      else if(t!==T.VOID){if(M.inBT(nx,ny))rgb=btC;else if(M.inMule(nx,ny))rgb=mlC;}
+      var r=rgb[0],gg=rgb[1],b=rgb[2];
+      if(t!==T.VOID&&!exGet(ey+(wx>>3))){r=(r*0.35+8)|0;gg=(gg*0.35+10)|0;b=(b*0.35+14)|0;}
+      var i=(py*TW+px)*4;d[i]=r;d[i+1]=gg;d[i+2]=b;d[i+3]=255;
+    }
+  }
+  g.putImageData(img,0,0);terrCv=o[0];
+}
+function openBigMap(){subScreen="map";bigMap=true;zmI=0;mcx=W/2;mcy=HH/2;mClamp();if(!terrCv||mapDirty){buildTerr();mapDirty=false;}SND.sel();IN.taps.length=0;IN.ptr.released=false;mapSkipUp=!!IN.ptr.down;pDownMap=false;dragLast=null;}
 function openTerm(id){termId=id;subScreen="term";bigMap=false;mapOpen=true;SND.sel();}
 function pmBtn(g,label,x,y,w,h,kind,on,enabled){
   var border=kind==="open"?"#7ff6ea":kind==="gold"?"#ffe066":kind==="plot"?(on?"#ffb45a":"#3fa9a0"):kind==="white"?(on?"#f4f8ff":"#3a4658"):kind==="yellow"?(on?"#ffe048":"#3a4658"):"#4a5870";
@@ -1557,7 +1571,7 @@ function bigInput(dt){
   if(P.released){P.released=false;
     var wasDrag=P.dragged&&pDownMap;
     pDownMap=false;dragLast=null;
-    if(!wasDrag)bigTap({x:P.rx,y:P.ry});
+    if(mapSkipUp){mapSkipUp=false;}else if(!wasDrag)bigTap({x:P.rx,y:P.ry});
   }
   if(!P.down&&!P.released)pDownMap=false;
 }
@@ -1573,7 +1587,7 @@ function drawBigMap(g){var now=performance.now()/1000;if(!terrCv||mapDirty){buil
   var s=mScale();
   g.save();g.beginPath();g.rect(MV.x,MV.y,MV.w,MV.h);g.clip();g.imageSmoothingEnabled=false;
   var tl=mToWorld(MV.x,MV.y);
-  g.drawImage(terrCv,0,0,W,HH,Math.round(MV.x-tl[0]*s)===0?0:MV.x-tl[0]*s,MV.y-tl[1]*s,W*s,HH*s);
+  g.drawImage(terrCv,0,0,TW,TH,Math.round(MV.x-tl[0]*s),Math.round(MV.y-tl[1]*s),Math.round(W*s),Math.round(HH*s));
   function mp(x,y){return mToScr(x,y);}
   function vis(p,m){return p[0]>MV.x-m&&p[0]<MV.x+MV.w+m&&p[1]>MV.y-m&&p[1]<MV.y+MV.h+m;}
   // roads

@@ -52,7 +52,7 @@
     {
       id: 'rack',
       name: 'CARGO RACK+',
-      desc: 'CARRY CAP 6 -> 10 PACKAGES',
+      desc: 'CARRY CAP 12 -> 20 PACKAGES',
       req: '10* EARNED OR CRAFTSMAN 3*',
       check: function (fl, tot) { return tot >= 10 || starsFor(fl.craftsman) >= 3; }
     },

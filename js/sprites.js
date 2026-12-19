@@ -81,20 +81,16 @@ function block(h,top,left,right,ol){
   return c;
 }
 function noiseGrid(seed){var r=rng(seed),m=[];for(var i=0;i<32*40;i++)m.push(r());return function(x,y){return m[y*32+x];};}
-function grassTop(seed){var n=noiseGrid(seed);return function(x,y){
-  var v=n(x,y),k="n";var lf=Math.sin(x*0.35+seed)+Math.sin(y*0.8+seed*2);
-  if(lf>0.9&&((x+y)&1)===0)k="m";
-  if(v<0.12)k="m";else if(v>0.9)k="o";
-  if(n(x,y)>0.975||n(x,Math.min(39,y+1))>0.975)k=(v>0.975)?"O":"o";
-  if(v<0.012)k="S";
-  if(lf<-1.2&&((x+y)&1)===1)k="o";
-  return k;};}
-function rockTop(seed,pal){pal=pal||["D","d","s","S"];var n=noiseGrid(seed);return function(x,y){
-  var v=n(x,y),k=pal[0];if(v<0.22)k=pal[1];else if(v>0.86)k=pal[2];if(v>0.985)k=pal[3];
-  if(((x*3+y*5+seed)%23)===0&&v>0.4)k="k";return k;};}
-function waterTop(f){var n=noiseGrid(77);return function(x,y){
-  var w=Math.sin((x+f*7)*0.55+y*0.9),k="b";if(w>0.82)k="c";else if(w<-0.72)k="B";
-  if(n(x,y)>0.985)k="C";return k;};}
+function grassTop(seed){var n=noiseGrid(seed),B=[[0,2],[3,1]];return function(x,y){
+  var v=n(x,y)*0.7+n(x>>1,y>>1)*0.3+((16-x)*0.012+(8-y)*0.02)+(B[y&1][x&1]*0.07-0.1);
+  if(v<0.24)return "m";if(v<0.55)return "n";if(v<0.82)return "o";if(v<0.96)return "O";return "L";};}
+function rockTop(seed,pal){pal=pal||["d","D","s","S"];var n=noiseGrid(seed),B=[[0,2],[3,1]];return function(x,y){
+  var v=n(x,y)*0.65+n(x>>1,y>>1)*0.35+((16-x)*0.015+(8-y)*0.025)+(B[y&1][x&1]*0.07-0.1);
+  if(((x*3+y*5+seed)%19)===0&&v>0.38)return "k";
+  if(v<0.25)return pal[0];if(v<0.58)return pal[1];if(v<0.85)return pal[2];return pal[3];};}
+function waterTop(f){var n=noiseGrid(77),B=[[0,2],[3,1]];return function(x,y){
+  var w=Math.sin((x+f*6)*0.48+y*0.85)+(B[y&1][x&1]*0.12-0.18);
+  if(w>0.88)return "C";if(w>0.45)return "c";if(w<-0.55)return "B";return "b";};}
 function tarTop(f){var n=noiseGrid(91);return function(x,y){
   var k="k";var v=n(x,y);if(v>0.9)k="K";if(v<0.06)k="d";
   var dx=x-(10+f*9),dy=y-(6+f*2);if(dx*dx/20+dy*dy/6<1)k=((x+y)&1)?"D":"d";
@@ -167,7 +163,13 @@ function legs(g,f,leg,boot,w){
   var lo=[0,-1,0,1][f],ro=[0,1,0,-1][f];
   [[3+lo,0],[8+ro,0]].forEach(function(p){R(g,"K",p[0],18,5,7);R(g,leg,p[0]+1,18,3,6);R(g,"K",p[0]-1,24,7,2);R(g,boot,p[0],24,5,1);});
 }
-S.sam=[0,1,2,3].map(function(f){var o=cv(16,26),g=o[1];g.drawImage(art(SAM),0,0);legs(g,f,"d","D");return o[0];});
+S.sam=[0,1,2,3].map(function(f){var o=cv(16,26),g=o[1];g.drawImage(art(SAM),0,0);legs(g,f,"d","D");
+  /* v20 16-bit SNES detail pass for all chapters: Odradek arm, BB pod glow, shoulder highlights, cyan cufflinks */
+  R(g,"K",0,2,4,4);R(g,"L",1,3,2,2);Px(g,"C",2,3);Px(g,"S",3,5);
+  R(g,"s",3,9,3,2);Px(g,"w",4,9); /* NW shoulder bevel */
+  R(g,"K",6,12,4,3);R(g,"q",7,13,2,1);Px(g,"Q",7,13); /* warm BB pod */
+  Px(g,"C",12,14);Px(g,"c",12,15); /* cyan cufflinks */
+  return o[0];});
 var CRW=["....KKKKKK......","...KhhhhhhK.....","..KhhhhhhhhK....","..KhffffffhK....","..KfKffffKfK....","..KffffffffK....","..KFfFffFfFK....","...KFFrrFFK.....","..KKmKFFKmKK....",".KmmyyyyyymmK...",".KmmyKmmKymmK...",".KfKmmyymmKfK...","..KKmmyymmKK....","..KmmmmmmmmK....","..KmmyyyymmK....","..KKmmmmmmKK....","...KKKKKKKK....."]; /* Igor: unmasked, bare face, dark hair + stubble, CDT uniform */
 S.igor=[0,1,2,3].map(function(f){var o=cv(16,26),g=o[1];g.drawImage(art(CRW),0,0);legs(g,f,"m","D");return o[0];});
 S.crew=S.igor.map(function(c){return recolor(c,{m:"#2d3d45",y:"#c0662b",D:"#1b212c"});});

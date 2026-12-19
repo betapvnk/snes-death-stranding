@@ -73,9 +73,14 @@
       if (seed % 3 === 0) { // tiny basalt stone with highlight
         g.fillStyle = '#252a30'; g.fillRect(14, 8, 3, 2);
         g.fillStyle = '#6c7580'; g.fillRect(14, 8, 2, 1);
-      } else if (seed % 3 === 2) { // muted Icelandic heather dot
-        g.fillStyle = '#7e6c78'; g.fillRect(19, 6, 1, 1);
-        g.fillStyle = '#584a54'; g.fillRect(20, 7, 1, 1);
+      } else if (seed % 3 === 2) { // muted Icelandic heather & moss cluster
+        g.fillStyle = '#8b7688'; g.fillRect(18, 6, 2, 1);
+        g.fillStyle = '#584a54'; g.fillRect(19, 7, 2, 1);
+        g.fillStyle = '#7d9654'; g.fillRect(11, 5, 2, 1);
+      } else { // mossy pebble pair
+        g.fillStyle = '#2d343c'; g.fillRect(11, 9, 2, 2);
+        g.fillStyle = '#7a8694'; g.fillRect(11, 9, 1, 1);
+        g.fillStyle = '#7a9252'; g.fillRect(20, 8, 2, 1);
       }
     } else if (mode === 'dirt') {
       // unpaved road with wheel ruts & gravel flecks
@@ -777,6 +782,10 @@
       box3(g, P, x0 + 1, y0 + 1, x1 - 1, y1 - 1, 15, 10, '#627288', '#425064', '#2a3444');
       dome16(g, c[0], c[1] - 29, Math.min(30, h * 4), Math.min(20, h * 3), '#8ea2b8', '#d6e4f2', '#526278');
       R(g, '#58f0ff', c[0] - Math.min(30, h * 4), c[1] - 29, Math.min(60, h * 8), 2);
+      // Rooftop chiral collector panels + subtle cyan terminal bay ground light spill
+      R(g, '#0a1420', c[0] - 18, c[1] - 26, 8, 4); R(g, '#1e6e94', c[0] - 17, c[1] - 25, 6, 2); R(g, '#58e8ff', c[0] - 17, c[1] - 25, 2, 1);
+      R(g, '#0a1420', c[0] + 10, c[1] - 26, 8, 4); R(g, '#1e6e94', c[0] + 11, c[1] - 25, 6, 2); R(g, '#58e8ff', c[0] + 11, c[1] - 25, 2, 1);
+      poly(g, 'rgba(56, 235, 255, 0.14)', [[dd[0] - 11, dd[1] + 2], [dd[0] + 11, dd[1] + 8], [dd[0] + 5, dd[1] + 12], [dd[0] - 14, dd[1] + 5]]);
       mast16(g, c[0], c[1] - 49, 22, now, '#9cf2ff');
     } else if (L.kind === 'distro') {
       var f3 = box3(g, P, x0 - 0.5, y0, x1 + 0.5, y1, 0, 13, '#5e6e82', '#3f4c5e', '#283240');
@@ -826,6 +835,20 @@
   }
 
   /* ---- SNES Atmospheric Layer: BT Zone Mist & Timefall Rain Splashes ---- */
+  function drawWaterShimmer(g, P, tileAt, T, x0, y0, x1, y1, now) {
+    var ph = Math.floor(now * 3.5);
+    g.fillStyle = 'rgba(205, 248, 255, 0.55)';
+    for (var ty = y0; ty <= y1; ty += 2) {
+      for (var tx = x0; tx <= x1; tx += 2) {
+        var t = tileAt(tx, ty);
+        if (t !== T.DP && t !== T.SH && t !== T.SEA) continue;
+        if (((tx * 7 + ty * 13 + ph) % 11) !== 0) continue;
+        var q = P(tx + 0.5, ty + 0.5);
+        if (q[0] < -8 || q[0] > 264 || q[1] < 36 || q[1] > 192) continue;
+        g.fillRect(q[0] - 3 + ((tx + ph) % 4), q[1] - 1, 3, 1);
+      }
+    }
+  }
   function drawAtmosphere(g, P, sam, inBT, tf, now) {
     // 1. Subtle drifting translucent mist/fog wisps in BT zones
     if (inBT || tf > 0) {
@@ -873,6 +896,7 @@
     drawMule: drawMule16,
     drawLM: drawLM16,
     drawHotSpring: drawHotSpring16,
+    drawWaterShimmer: drawWaterShimmer,
     drawAtmosphere: drawAtmosphere
   };
 })(typeof window !== 'undefined' ? window : globalThis);
