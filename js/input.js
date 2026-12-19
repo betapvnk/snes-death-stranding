@@ -2,7 +2,7 @@
    and a thumb on the D-pad never interfere. Edge flags are cleared each frame by IN.endFrame(). */
 (function(){
 'use strict';
-var IN=window.IN={ed:{scan:0,grab:0,enter:0,skip:0,map:0,jog:0,ladder:0,lad:0,thr:0,wep:0,hol:0,up:0,down:0,left:0,right:0},held:{u:0,d:0,l:0,r:0,breath:0},taps:[],px:0,py:0,breathIds:{},dpadId:null};
+var IN=window.IN={ed:{scan:0,grab:0,enter:0,skip:0,map:0,jog:0,ladder:0,lad:0,thr:0,wep:0,hol:0,up:0,down:0,left:0,right:0},held:{u:0,d:0,l:0,r:0,breath:0},taps:[],ptr:{down:false,id:null,x:0,y:0,sx:0,sy:0,dragged:false,released:false,rx:0,ry:0},px:0,py:0,breathIds:{},dpadId:null};
 var KEY={ArrowUp:"u",KeyW:"u",ArrowDown:"d",KeyS:"d",ArrowLeft:"l",KeyA:"l",ArrowRight:"r",KeyD:"r"};
 function unlock(){if(window.SND)SND.unlock();}
 function cap(el,id){try{el.setPointerCapture&&el.setPointerCapture(id);}catch(e){}}
@@ -82,7 +82,12 @@ function init(){
     unlock();var r=cv.getBoundingClientRect(),s=Math.min(r.width/256,r.height/224),w=256*s,h=224*s;
     var x=(e.clientX-r.left-(r.width-w)/2)/s,y=(e.clientY-r.top-(r.height-h)/2)/s;
     IN.taps.push({x:x,y:y});
+    var P=IN.ptr;P.down=true;P.id=e.pointerId;P.x=P.sx=x;P.y=P.sy=y;P.dragged=false;P.released=false;
   });
+  function lg(e){var r=cv.getBoundingClientRect(),s=Math.min(r.width/256,r.height/224),w=256*s,h=224*s;return [(e.clientX-r.left-(r.width-w)/2)/s,(e.clientY-r.top-(r.height-h)/2)/s];}
+  window.addEventListener("pointermove",function(e){var P=IN.ptr;if(!P.down||e.pointerId!==P.id)return;var q=lg(e);P.x=q[0];P.y=q[1];if(Math.hypot(P.x-P.sx,P.y-P.sy)>6)P.dragged=true;});
+  function pup(e){var P=IN.ptr;if(!P.down||e.pointerId!==P.id)return;var q=lg(e);P.x=q[0];P.y=q[1];if(Math.hypot(P.x-P.sx,P.y-P.sy)>6)P.dragged=true;P.down=false;P.released=true;P.rx=q[0];P.ry=q[1];}
+  window.addEventListener("pointerup",pup);window.addEventListener("pointercancel",pup);
   ["gesturestart","contextmenu","dblclick"].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault();});});
   document.addEventListener("touchmove",function(e){e.preventDefault();},{passive:false});
 }
