@@ -258,7 +258,7 @@ function toggleTrike(){if(sam.mounted){var q=nearFree(trike.x+0.9,trike.y+0.9);s
 
 /* ---------------- warp ---------------- */
 function doWarp(id){var w=WARPS.filter(function(q){return q.id===id;})[0];if(!w)return;
-  mapOpen=false;bigMap=false;SND.surge?SND.surge():SND.chime();
+  mapOpen=false;bigMap=false;subScreen="pause";SND.surge?SND.surge():SND.chime();
   fade={t:0.01,dur:0.5,cb:function(){var p=nearFree(w.x+0.5,w.y+0.5);if(w.category==="facility")p=nearFree(w.x+0.5,w.y+0.5);
     sam.mounted=false;sam.x=p[0];sam.y=p[1];parkTrike();cam.x=sam.x;cam.y=sam.y;markExplored();warpFlash=1.2;setButtons();
     banner={text:"FRAGILE JUMP",sub:w.name.toUpperCase(),t:2.6};save();}};
@@ -1383,7 +1383,7 @@ function pauseInput(){
   if(IN.ed.up){mapSel=(mapSel+WARPS.length-2)%WARPS.length;SND.sel();}
   if(IN.ed.down){mapSel=(mapSel+2)%WARPS.length;SND.sel();}
   if(IN.ed.left||IN.ed.right){mapSel^=1;SND.sel();}
-  if(IN.ed.grab||IN.ed.enter){jumpTo(WARPS[mapSel]);return;}
+  if(IN.ed.grab||IN.ed.enter){doWarp(WARPS[mapSel].id);return;}
   IN.taps.forEach(function(t){
     if(UI.hit(t,PM.open[0],PM.open[1],PM.open[2],PM.open[3])){openBigMap();return;}
     if(UI.hit(t,PM.stars[0],PM.stars[1],PM.stars[2],PM.stars[3])){subScreen="stars";SND.sel();return;}
@@ -1393,7 +1393,7 @@ function pauseInput(){
     if(UI.hit(t,PM.signCyc[0],PM.signCyc[1],PM.signCyc[2],PM.signCyc[3])){sv.signIdx=(sv.signIdx+1)%X.SIGNS.length;save();SND.sel();return;}
     if(UI.hit(t,PM.signDrop[0],PM.signDrop[1],PM.signDrop[2],PM.signDrop[3])){mapOpen=false;dropSign();return;}
     if(UI.hit(t,PM.close[0],PM.close[1],PM.close[2],PM.close[3])){mapOpen=false;SND.sel();return;}
-    WARPS.forEach(function(w,i){var c=warpCell(i);if(UI.hit(t,c[0],c[1],c[2],c[3])){mapSel=i;jumpTo(w);}});
+    WARPS.forEach(function(w,i){var c=warpCell(i);if(UI.hit(t,c[0],c[1],c[2],c[3])){mapSel=i;doWarp(w.id);}});
   });
 }
 function drawPause(g){
@@ -1557,12 +1557,27 @@ function bigTap(t){
   if(plotMode&&inMapArea(t.x,t.y)){var w=mToWorld(t.x,t.y);
     if(w[0]>=0&&w[1]>=0&&w[0]<W&&w[1]<HH){if(sv.route.length<ROUTE_MAX){sv.route.push([+w[0].toFixed(1),+w[1].toFixed(1)]);SND.blip(6);save();}else SND.blip(1);}}
 }
+function bigBarTap(t){
+  for(var i=0;i<TB.length;i++){var b=TB[i];if(UI.hit(t,b[0],b[1],b[2],b[3])){if(i===0)zoomBy(-1);else if(i===1)zoomBy(1);else{mcx=sam.x;mcy=sam.y;mClamp();SND.sel();}return true;}}
+  for(var j=0;j<BB.length;j++){var c=BB[j];if(UI.hit(t,c[0],c[1],c[2],c[3])){
+    if(j===0){bigMap=false;subScreen="pause";plotMode=false;SND.sel();}
+    else if(j===1){plotMode=!plotMode;SND.sel();}
+    else if(j===2){if(sv.route.length){sv.route.pop();SND.sel();save();}else SND.blip(1);}
+    else if(j===3){if(sv.route.length){sv.route=[];SND.sel();save();}else SND.blip(1);}
+    else{bigMap=false;mapOpen=false;subScreen="pause";plotMode=false;SND.sel();}
+    return true;}}
+  return false;
+}
 function bigInput(dt){
   if(IN.ed.map||IN.ed.skip){bigMap=false;mapOpen=false;subScreen="pause";plotMode=false;SND.sel();IN.ptr.released=false;return;}
   var P=IN.ptr;
   var hx=(IN.held.r?1:0)-(IN.held.l?1:0),hy=(IN.held.d?1:0)-(IN.held.u?1:0);
   if(hx||hy){mcx+=hx*90/mScale()*dt*2;mcy+=hy*90/mScale()*dt*2;mClamp();}
   if(IN.ed.scan)zoomBy(1);
+  // Instant response on top/bottom bar buttons via pointerdown (IN.taps)
+  for(var ti=0;ti<IN.taps.length;ti++){
+    if(bigBarTap(IN.taps[ti])){mapSkipUp=true;pDownMap=false;dragLast=null;return;}
+  }
   if(P.down&&inMapArea(P.sx,P.sy)){
     if(!pDownMap){pDownMap=true;pIx=P.sx;pIy=P.sy;dragLast=[P.x,P.y];}
     if(P.dragged&&dragLast){var s=mScale();mcx-=(P.x-dragLast[0])/s;mcy-=(P.y-dragLast[1])/s;mClamp();}
@@ -1571,7 +1586,7 @@ function bigInput(dt){
   if(P.released){P.released=false;
     var wasDrag=P.dragged&&pDownMap;
     pDownMap=false;dragLast=null;
-    if(mapSkipUp){mapSkipUp=false;}else if(!wasDrag)bigTap({x:P.rx,y:P.ry});
+    if(mapSkipUp){mapSkipUp=false;}else if(!wasDrag&&inMapArea(P.rx,P.ry))bigTap({x:P.rx,y:P.ry});
   }
   if(!P.down&&!P.released)pDownMap=false;
 }

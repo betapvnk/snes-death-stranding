@@ -90,7 +90,7 @@ function menuInput(list,rects,onPick){
   IN.taps.forEach(function(t){for(var i=0;i<rects.length;i++){var r=rects[i];if(UI.hit(t,r[0],r[1],r[2],r[3])){sel=i;SND.sel();onPick(i);return;}}});
 }
 var last=performance.now();
-function frame(now){var dt=Math.min(0.05,(now-last)/1000);last=now;step(dt);requestAnimationFrame(frame);}
+function frame(now){requestAnimationFrame(frame);var dt=Math.min(0.05,(now-last)/1000);last=now;try{step(dt);}catch(e){console.error(e);IN.endFrame();}}
 window.__tick=function(dt){step(dt);};
 var lastLbl="";
 function setLabel(){var l=scene==="gameplay"?GP.label():scene==="ep1-gameplay"?E1.label():scene==="ep1-order2"?E2.label():scene==="ep1-incin-inside"?E3.label():scene==="ep1-incin-escape"?E4.label():scene==="ep2-open"?EP2.label():scene==="central1"?C1.label():"SELECT";if(l!==lastLbl){lastLbl=l;var el=document.getElementById("b-grab");if(el)el.textContent=l;}}
