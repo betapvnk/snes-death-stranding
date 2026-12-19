@@ -68,3 +68,8 @@ body.c1 .sm.gr.dim{opacity:.35}
 #btns .fb.breath{right:30.5%;bottom:0;font-size:9px}
 #btns .fb.fire.off{opacity:.32;filter:grayscale(.6)}
 #btns .fb.fire.ko{background:#6a5a1c;color:#fff0b0}
+
+/* v15: Central Region 1 ladder button (LAD n) in the center utility strip */
+.sm.ld{display:none;font-size:9px;width:60px;background:#3a3424;color:#e8d8a0}
+body.c1 .sm.ld{display:block}
+.sm.ld.empty{color:#c75a3a}

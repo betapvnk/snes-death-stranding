@@ -252,6 +252,89 @@
     return T.G;
   }
 
+
+  /* ================= v15: terrain obstacles (rivers, ravines, boulder fields, scree) ================= */
+  T.SC = 26; TNAME[T.SC] = 'SC';
+  SOLID[T.MT] = 1;
+  SPD[T.SC] = 0.72; SPD[T.RK] = 0.8;
+  var RIVERS = [
+    { id: 'north', w: 2.3, pts: [[0.00, 0.205], [0.10, 0.215], [0.22, 0.195], [0.34, 0.212], [0.46, 0.19], [0.58, 0.20], [0.66, 0.168]] },
+    { id: 'west_mid', w: 2.1, pts: [[0.00, 0.565], [0.08, 0.585], [0.16, 0.625], [0.24, 0.66], [0.31, 0.70], [0.37, 0.745]] },
+    { id: 'east_mid', w: 2.0, pts: [[0.86, 0.585], [0.80, 0.625], [0.78, 0.665], [0.83, 0.705], [0.90, 0.735]] },
+    { id: 'south', w: 2.4, pts: [[0.06, 0.835], [0.15, 0.85], [0.24, 0.875], [0.32, 0.90], [0.355, 0.935]] },
+    { id: 'se', w: 1.9, pts: [[0.62, 0.885], [0.70, 0.865], [0.79, 0.845], [0.86, 0.82]] }
+  ];
+  var RAVINES = [
+    { id: 'r1', pts: [[0.40, 0.255], [0.45, 0.275], [0.50, 0.27], [0.55, 0.29]] },
+    { id: 'r2', pts: [[0.16, 0.30], [0.19, 0.325], [0.20, 0.36]] },
+    { id: 'r3', pts: [[0.30, 0.585], [0.35, 0.60], [0.40, 0.625], [0.43, 0.66]] },
+    { id: 'r4', pts: [[0.70, 0.47], [0.74, 0.49], [0.78, 0.485], [0.81, 0.50]] },
+    { id: 'r5', pts: [[0.58, 0.80], [0.62, 0.815], [0.66, 0.81], [0.70, 0.825]] },
+    { id: 'r6', pts: [[0.40, 0.82], [0.43, 0.85], [0.42, 0.885]] }
+  ];
+  function tilesOf(list) { return list.map(function (r) { var p = toTiles(r.pts), L = 0, cum = [0];
+      for (var i = 1; i < p.length; i++) { L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); cum.push(L); }
+      return { id: r.id, w: r.w, pts: p, cum: cum, len: L }; }); }
+  var RIVER_T = tilesOf(RIVERS), RAVINE_T = tilesOf(RAVINES);
+  function nearPoly(x, y, pts, cum, maxD) {
+    var bd = 1e9, bs = 0;
+    for (var i = 1; i < pts.length; i++) {
+      var ax = pts[i - 1][0], ay = pts[i - 1][1], dx = pts[i][0] - ax, dy = pts[i][1] - ay, l2 = dx * dx + dy * dy;
+      var t = l2 ? ((x - ax) * dx + (y - ay) * dy) / l2 : 0; t = Math.max(0, Math.min(1, t));
+      var d = Math.hypot(x - ax - dx * t, y - ay - dy * t);
+      if (d < bd) { bd = d; bs = cum[i - 1] + Math.sqrt(l2) * t; }
+    }
+    return bd <= maxD ? [bd, bs] : null;
+  }
+  function roadish(x, y) {
+    for (var i = 0; i < ROAD_T.length; i++) if (nearLine(x + 0.5, y + 0.5, ROAD_T[i].pts, ROAD_HALF + 2)) return true;
+    for (var a = 0; a < ACCESS_T.length; a++) if (nearLine(x + 0.5, y + 0.5, ACCESS_T[a].pts, 4)) return true;
+    return false;
+  }
+  function prot(x, y) {
+    for (var i = 0; i < LANDMARKS.length; i++) { var l = LANDMARKS[i]; if (Math.abs(x - l.x) <= l.r + 4 && Math.abs(y - l.y) <= l.r + 5) return true; }
+    for (var j = 0; j < warpPoints.length; j++) { var w = warpPoints[j]; if (w.category === 'safehouse' && Math.abs(x - w.x) <= w.pad + 3 && Math.abs(y - w.y) <= w.pad + 3) return true; }
+    return roadish(x, y);
+  }
+  function riverAt(x, y) {
+    var px = x + 0.5, py = y + 0.5;
+    for (var i = 0; i < RIVER_T.length; i++) { var rv = RIVER_T[i];
+      var wob = (vn(px, py, 11) - 0.5) * 1.6;
+      var n = nearPoly(px, py, rv.pts, rv.cum, rv.w + 3.2); if (!n) continue;
+      var d = n[0] - wob, s = n[1];
+      var ford = ((s + h2(i, 5) * 70) % 64) < 7;
+      if (d < rv.w) return ford ? T.SH : T.DP;
+      if (d < rv.w + 1.3) return T.SH;
+    }
+    return -1;
+  }
+  function ravineAt(x, y) {
+    var px = x + 0.5, py = y + 0.5;
+    for (var i = 0; i < RAVINE_T.length; i++) { var rv = RAVINE_T[i];
+      var n = nearPoly(px, py, rv.pts, rv.cum, 2.2); if (!n) continue;
+      var d = n[0] - (vn(px + 300, py, 7) - 0.5) * 0.8;
+      if (d < 1.05) return T.GAP;
+    }
+    return -1;
+  }
+  function boulderAt(x, y) {
+    var f = vn(x, y, 34) * 0.7 + vn(x + 500, y + 200, 13) * 0.3;
+    if (f < 0.62) return -1;
+    var c = h2(x >> 1, (y >> 1) + 77);
+    if (f > 0.655 && c > 0.42) return T.MT;
+    if (c > 0.25) return T.SC;
+    return -1;
+  }
+  var baseTile = getTile;
+  getTile = function (x, y) {
+    var b = baseTile(x, y);
+    if (b === T.VOID || b === T.SEA || b === T.BU || b === T.PA || b === T.RAMP || b === T.GATE || b === T.CL || b === T.RIM || b === T.PAD) return b;
+    if (prot(x, y)) return b;
+    var r = riverAt(x, y); if (r >= 0) return r;
+    var v = ravineAt(x, y); if (v >= 0) return v;
+    var bo = boulderAt(x, y); if (bo >= 0) return bo;
+    return b;
+  };
   function generateChunk(cx, cy) {
     var t = new Uint8Array(CHUNK * CHUNK);
     for (var ly = 0; ly < CHUNK; ly++) for (var lx = 0; lx < CHUNK; lx++) t[ly * CHUNK + lx] = getTile(cx * CHUNK + lx, cy * CHUNK + ly);
@@ -266,7 +349,7 @@
     W: W, H: H, CHUNK: CHUNK, CW: CW, CH: CH, T: T, TNAME: TNAME, SOLID: SOLID, SPD: SPD,
     WALK_SPEED: WALK_SPEED, JOG_SPEED: JOG_SPEED,
     OUTLINE: OUTLINE, LAKE: LAKE, LANDMARKS: LANDMARKS, HILL: HILL, HILL_POLY: HILL_POLY, BT_ZONES: BT_ZONES, ROADS: ROADS, ACCESS: ACCESS, GATES: GATES,
-    MULE_CAMPS: MULE_CAMPS, warpPoints: warpPoints,
+    MULE_CAMPS: MULE_CAMPS, RIVERS: RIVERS, RAVINES: RAVINES, prot: prot, warpPoints: warpPoints,
     ROAD_HALF: ROAD_HALF,
     getTile: getTile, generateChunk: generateChunk, isWalkable: isWalkable, speedAt: speedAt,
     insideNorm: insideNorm, inBT: inBT, inMule: inMule, inHill: inHill, polylineLength: polylineLength
