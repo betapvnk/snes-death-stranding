@@ -303,8 +303,9 @@ function updGren(dt){if(throwCd>0)throwCd-=dt;
   mules.forEach(function(m){if(m.stun>0)m.stun-=dt;});
   /* dissolved BTs come back once Sam has left their zone */
   ZONES.forEach(function(z,zi){var inside=Math.hypot(sam.x-z.x,sam.y-z.y)<z.r+6;if(zoneIn[zi]&&!inside)bts.forEach(function(b){if(b.z===zi&&b.gone){b.gone=false;b.diss=0;b.state="patrol";b.x=b.hx;b.y=b.hy;}});zoneIn[zi]=inside;});
-  var lbl=sv.grU?"THROW "+sv.grN:"";if(lbl!==grLbl){grLbl=lbl;var el=document.getElementById("b-throw");if(el)el.textContent=lbl;}
+  var lbl=sv.grU?"THROW "+sv.grN:"\u2014";if(lbl!==grLbl){grLbl=lbl;var el=document.getElementById("b-throw");if(el){el.textContent=lbl;el.classList.toggle("off",!sv.grU);}}
   document.body.classList.toggle("gren",!!sv.grU);}
+EP2.resetFire=function(){grLbl="";var el=document.getElementById("b-throw");if(el){el.textContent="\u2014";el.classList.add("off");}};
 function drawGren(g,P,p){var u=Math.min(1,p.t/p.dur),q=P(p.x,p.y),z=Math.round(Math.sin(u*Math.PI)*p.h)+6;var s=P(p.x,p.y);g.fillStyle="#07090e";g.fillRect(s[0]-2,s[1],5,2);g.save();g.translate(q[0],q[1]-z);g.rotate(Math.round(u*8)*0.785);g.scale(1.5,1.5);g.drawImage(GSPR,-3,-4);g.restore();}
 function drawBurst(g,P,bu){var q=P(bu.x,bu.y),t=bu.t,fr=Math.floor(t*15);
   ringP(g,q[0],q[1],Math.round(6+t*70),"#c75a3a");if(t<0.25)ringP(g,q[0],q[1],Math.round(3+t*50),"#e08a6a");

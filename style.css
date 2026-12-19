@@ -58,3 +58,13 @@ body.c1 .sm{height:20px}
 .sm.wp{display:none;font-size:8px;width:64px;background:#1d3a4a;color:#9cf2ff}
 body.c1 .sm.wp{display:block}
 body.c1 .sm.gr.dim{opacity:.35}
+
+/* v13: classic 4-button diamond (SNES Y/X/B/A). Left SCAN, Top GRAB, Right SHOOT/LAUNCH/THROW, Bottom BREATH */
+#btns{width:min(42vw,156px);aspect-ratio:1}
+#btns .fb{width:42%;font-size:10px;line-height:1}
+#btns .fb.scan{left:0;top:29%}
+#btns .fb.grab{right:29%;left:auto;top:0}
+#btns .fb.fire{right:0;top:29%;background:#5a2420;color:#ffcfc4;font-size:9px}
+#btns .fb.breath{right:29%;bottom:0;font-size:9px}
+#btns .fb.fire.off{opacity:.32;filter:grayscale(.6)}
+#btns .fb.fire.ko{background:#6a5a1c;color:#fff0b0}

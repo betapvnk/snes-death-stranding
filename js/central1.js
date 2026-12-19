@@ -177,10 +177,10 @@ C1.frameTimes=frameTimes;
 
 function setButtons(){var l=document.getElementById("b-ladder"),t=document.getElementById("b-throw");
   if(l){var lab=sam&&sam.mounted?"EXIT":"TRIKE";if(l.textContent!==lab)l.textContent=lab;}
-  var ft=wep==="off"?"HOLSTERED":wep==="ko"?"FIRE \u221E":"LAUNCH \u221E";if(t&&t.textContent!==ft)t.textContent=ft;
-  if(t)t.classList.toggle("dim",wep==="off");
+  var ft=wep==="off"?"OFF":wep==="ko"?"SHOOT":"LAUNCH";if(t&&t.textContent!==ft)t.textContent=ft;if(t){t.classList.toggle("ko",wep==="ko");t.classList.toggle("off",wep==="off");}
+  
   var w=document.getElementById("b-wep");if(w){var wt="WEP: "+wep.toUpperCase();if(w.textContent!==wt)w.textContent=wt;}}
-function restoreButtons(){var l=document.getElementById("b-ladder"),t=document.getElementById("b-throw");if(l)l.textContent="LADDER";if(t){t.textContent="THROW";t.classList.remove("dim");}}
+function restoreButtons(){var l=document.getElementById("b-ladder"),t=document.getElementById("b-throw");if(l)l.textContent="LADDER";if(t){t.textContent="THROW";t.classList.remove("dim");t.classList.remove("ko");t.classList.remove("off");}}
 
 function parkTrike(){var best=null,bd=1e9;
   for(var rr=2;rr<9&&!best;rr+=0.7)for(var a=0;a<20;a++){var an=a/20*6.283,px=sam.x+Math.cos(an)*rr,py=sam.y+Math.sin(an)*rr+0.5;
