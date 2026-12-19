@@ -73,3 +73,10 @@ body.c1 .sm.gr.dim{opacity:.35}
 .sm.ld{display:none;font-size:9px;width:60px;background:#3a3424;color:#e8d8a0}
 body.c1 .sm.ld{display:block}
 .sm.ld.empty{color:#c75a3a}
+
+/* v18: side-by-side LAD / ZIP gear pills in Central Region 1 center strip */
+.gear-row{display:none;gap:2px;width:64px}
+body.c1 .gear-row{display:flex}
+body.c1 .gear-row .sm{flex:1 1 0;width:auto;min-width:0;padding:0 2px;font-size:7px;letter-spacing:0}
+.sm.zp{background:#122a36;color:#7ff6ea;border-color:#2d6a7c}
+.sm.zp.empty{opacity:.42}

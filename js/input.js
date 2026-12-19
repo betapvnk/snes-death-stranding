@@ -2,7 +2,7 @@
    and a thumb on the D-pad never interfere. Edge flags are cleared each frame by IN.endFrame(). */
 (function(){
 'use strict';
-var IN=window.IN={ed:{scan:0,grab:0,enter:0,skip:0,map:0,jog:0,ladder:0,lad:0,thr:0,wep:0,hol:0,up:0,down:0,left:0,right:0},held:{u:0,d:0,l:0,r:0,breath:0},taps:[],ptr:{down:false,id:null,x:0,y:0,sx:0,sy:0,dragged:false,released:false,rx:0,ry:0},px:0,py:0,breathIds:{},dpadId:null};
+var IN=window.IN={ed:{scan:0,grab:0,enter:0,skip:0,map:0,jog:0,ladder:0,lad:0,zip:0,sign:0,thr:0,wep:0,hol:0,up:0,down:0,left:0,right:0},held:{u:0,d:0,l:0,r:0,breath:0},taps:[],ptr:{down:false,id:null,x:0,y:0,sx:0,sy:0,dragged:false,released:false,rx:0,ry:0},px:0,py:0,breathIds:{},dpadId:null};
 var KEY={ArrowUp:"u",KeyW:"u",ArrowDown:"d",KeyS:"d",ArrowLeft:"l",KeyA:"l",ArrowRight:"r",KeyD:"r"};
 function unlock(){if(window.SND)SND.unlock();}
 function cap(el,id){try{el.setPointerCapture&&el.setPointerCapture(id);}catch(e){}}
@@ -22,6 +22,8 @@ addEventListener("keydown",function(e){
   else if(e.code==="KeyT"&&document.body.classList.contains("c1")){IN.ed.ladder=1;}
   else if(e.code==="KeyG"||e.code==="KeyF"){IN.ed.thr=1;}
   else if(e.code==="KeyH"){IN.ed.hol=1;}
+  else if(e.code==="KeyZ"&&document.body.classList.contains("c1")){IN.ed.zip=1;}
+  else if(e.code==="KeyK"&&document.body.classList.contains("c1")){IN.ed.sign=1;}
   else if(e.code==="KeyM"){toggleMute();}
 });
 addEventListener("keyup",function(e){
@@ -56,6 +58,7 @@ function init(){
   press("b-throw",function(){IN.ed.thr=1;});
   press("b-wep",function(){IN.ed.wep=1;});
   press("b-lad",function(){IN.ed.lad=1;});
+  press("b-zip",function(){IN.ed.zip=1;});
   /* BREATH: hold while ANY pointer that started on the button is down */
   var bb=document.getElementById("b-breath");
   bb.addEventListener("pointerdown",function(e){e.preventDefault();unlock();cap(bb,e.pointerId);IN.breathIds[e.pointerId]=1;syncBreath();});
