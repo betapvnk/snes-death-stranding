@@ -53,3 +53,8 @@ body.c1 .sm.ep,body.c1 .sm.gr{display:block}
 body.c1 #mid{gap:3px}
 body.c1 .sm{height:22px}
 body.c1 .sm.gr{font-size:8px;width:64px}
+body.c1 #mid{gap:2px}
+body.c1 .sm{height:20px}
+.sm.wp{display:none;font-size:8px;width:64px;background:#1d3a4a;color:#9cf2ff}
+body.c1 .sm.wp{display:block}
+body.c1 .sm.gr.dim{opacity:.35}
