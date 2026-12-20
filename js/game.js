@@ -10,6 +10,7 @@ var SEL_R=[["EP1: DEADMAN LAB","ep1-deadman"],["EP1: ORDER 2 CITY","ep1-order2"]
 var SELECT=SEL_L.concat(SEL_R),SELR=SEL_L.map(function(m,i){return [4,30+i*17,112,15];}).concat(SEL_R.map(function(m,i){return [120,30+i*17,134,15];}));
 var SCENES=["title","select","intro","fragile","gameplay","mama","higgs","complete","ep1-deadman","ep1-order2","ep1-ward","ep1-bridget","ep1-bb","ep1-gameplay","ep1-incin-inside","ep1-incin-escape","ep1-incinerator","ep1-amelie","ep1-complete","ep2-title","ep2-open","ep2-complete","central1"];
 function go(name,opt){
+  if(scene==="central1"&&name!=="central1"&&window.C1&&C1.stop)C1.stop();
   scene=name;sT=0;sel=0;fadeIn=1;opt=opt||{};
   if(["ep1-gameplay","ep1-incin-inside","ep1-incin-escape","ep1-incinerator","ep1-amelie","ep1-complete"].indexOf(name)>=0)BBL.unlock();
   document.body.classList.toggle("cut",!!CUT.acts[name]);
@@ -129,4 +130,5 @@ function boot(){
   requestAnimationFrame(frame);
 }
 window.addEventListener("load",boot);
+window.GAME={go:function(name,opt){go(name,opt);},scene:function(){return scene;}};
 })();

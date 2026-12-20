@@ -12,6 +12,10 @@ var SPD=[];SPD[T.SH]=0.6;SPD[T.RK]=0.85;SPD[T.TA]=0.55;SPD[T.TG]=0.85;SPD[T.FO]=
 var MCOL=["#3f4e2c","#566273","#27b4e0","#17607c","#8e9aa8","#2c3622","#24301c","#5d6d3b","#8e6a4c","#aab5c2","#e8eef4","#3a1c2e","#0d3a52","#262e3b","#05070b","#d6b247","#6a5a44","#10141c","#7b8797"];
 var LS={get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 var SK="dsd16_ep2_v1";
+/* v28: shared global progression flag - new porter gear (Speed Skeleton, PCC, RPG gear, Chiralium items) unlocks at Waystation West of Capital Knot */
+function wsUnlocked(){try{var v=localStorage.getItem("ds_waystation_unlocked");if(v==="true"||v==="1")return true;}catch(e){}return false;}
+function syncWSGear(){try{var e2=JSON.parse(localStorage.getItem("dsd16_ep2_v1")||"null");if(e2&&((e2.disc&&e2.disc.WS)||(e2.done&&e2.done.O4))&&localStorage.getItem("ds_waystation_unlocked")!=="true")localStorage.setItem("ds_waystation_unlocked","true");}catch(e){}}
+function unlockWSGear(){if(wsUnlocked())return false;try{localStorage.setItem("ds_waystation_unlocked","true");}catch(e){}if(SND.levelup)SND.levelup();gearBanner={t:4.2};return true;}
 function h2(x,y){return MAP.h2(x,y);}
 function vn(x,y,s,sd){var fx=x/s,fy=y/s,ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy;tx=tx*tx*(3-2*tx);ty=ty*ty*(3-2*ty);var ox=sd*131,oy=-sd*71;
   var a=h2(ix+ox,iy+oy),b=h2(ix+1+ox,iy+oy),c=h2(ix+ox,iy+1+oy),d=h2(ix+1+ox,iy+1+oy);return a+(b-a)*tx+(c-a)*ty+(a-b-c+d)*tx*ty;}
@@ -119,7 +123,7 @@ function treeSpr(v){var o=cv(22,36),g=o[1];R(g,"K",9,26,4,9);R(g,"#4a4030",10,27
 var TREES=[treeSpr(0),treeSpr(1)];
 var TUFT=(function(){var o=cv(28,14),g=o[1];for(var i=0;i<13;i++){var x=1+i*2,h=5+((i*7)%6);R(g,"K",x,14-h-1,2,h+1);R(g,i%3?"#5d6d3b":"#7d8c4f",x,14-h,1,h);R(g,"#3f4e2c",x+1,14-h+2,1,h-2);}return o[0];})();
 /* ---------------- state ---------------- */
-var EP2=window.EP2={},sv,sam,cam,mules,bts,carry,drops,toasts,codecQ,codec,codecDelay,mapOpen,mapTer=null,mapImg=null,res,banner,prompt,pulse,blips,blipT,hint,fade,fin,jog,lastJog,wps,st,btnLbl,rainP,tf,rpg,lmIn,said,exTimer,saveTimer,explored,mood,camp1;
+var EP2=window.EP2={},sv,sam,cam,mules,bts,carry,drops,toasts,codecQ,codec,codecDelay,mapOpen,mapTer=null,mapImg=null,res,banner,prompt,pulse,blips,blipT,hint,fade,fin,jog,lastJog,wps,st,btnLbl,rainP,tf,rpg,lmIn,said,gearBanner,exTimer,saveTimer,explored,mood,camp1;
 function save(){sv.carry=carry.concat(drops.map(function(d){return d.id;}));sv.ex=Array.prototype.join.call(explored,"");sv.ladders=st.ladders;sv.time=st.time;LS.set(SK,sv);}
 function free(x,y){return !SOLID[tileAt(Math.floor(x),Math.floor(y))];}
 function blocked(x,y,r){r=r||0.22;return !free(x-r,y-r)||!free(x+r,y-r)||!free(x-r,y+r)||!free(x+r,y+r);}
@@ -129,6 +133,7 @@ function call(who,text){codecQ.push({who:who,text:text,t:0});}
 function spawnAt(L){return nearFree(L.term[0]+0.5,L.term[1]+1.45);}
 EP2.start=function(o){o=o||{};
   if(o.reset){try{localStorage.removeItem(SK);}catch(e){}}
+  syncWSGear();
   sv=LS.get(SK,null);var fresh=!sv;if(!sv)sv={carry:["O4"],done:{},disc:{CK:1},lad:{},ex:"",save:"CK",time:0,likes:0,catches:0,ladders:2,alerts:0,said:{}};
   sv.said=sv.said||{};if(sv.grU==null){sv.grU=sv.done&&sv.done.O4?1:0;sv.grN=sv.grU?4:0;}sv.grN=sv.grN||0;grens=[];bursts=[];throwCd=0;grLbl="";document.body.classList.toggle("gren",!!sv.grU);ladSet={};for(var k in sv.lad)sv.lad[k].forEach(function(id){ladSet[id]=1;});
   tileC={};cvC={};cvOrder=[];builds=0;mapImg=null;
@@ -141,12 +146,14 @@ EP2.start=function(o){o=o||{};
   rainP=[];for(i=0;i<150;i++)rainP.push({x:(i*37)%300,y:(i*91)%240,s:150+(i%5)*22});
   mules=[];CAMPS.forEach(function(c){c.rads.forEach(function(rad,j){var a=j*2.1+0.4,q=nearFree(c.x+0.5+Math.cos(a)*rad,c.y+0.5+Math.sin(a)*rad);mules.push({x:q[0],y:q[1],cx:c.x+0.5,cy:c.y+0.5,camp:c,rad:rad,a:a,dir:j%2?-1:1,state:"patrol",st:0,pt:0.6+j*0.9,pr:0,fa:0,face:1,anim:0,lose:0,i:mules.length});});});
   bts=[];ZONES.forEach(function(z,zi){for(var j=0;j<z.n;j++){var a=j*2.4+zi,rr=z.r*(0.3+0.55*h2(j+3,zi+9)),q=nearFree(z.x+Math.cos(a)*rr,z.y+Math.sin(a)*rr);bts.push({x:q[0],y:q[1],hx:q[0],hy:q[1],r:1.2,state:"patrol",tx:q[0],ty:q[1],wt:0,rev:0,cool:0,face:1,lose:0,i:bts.length,z:zi});}});
+  gearBanner=null;
+  if((sv.disc&&sv.disc.WS)||(sv.done&&sv.done.O4)){try{if(localStorage.getItem("ds_waystation_unlocked")!=="true")localStorage.setItem("ds_waystation_unlocked","true");}catch(e){}}
   markExplored();SND.setMood("calm");SND.rain(0);
   if(!o.at)say("SAM",fresh?"Capital Knot at my back. Waystation is northwest, around the mountain.":"Back on the road.",3.5);
 };
 EP2.done=function(){return fin;};
 EP2.label=function(){return mapOpen||codec||res||(prompt&&prompt.kind!=="grab"&&prompt.kind!=="ladder")?"SELECT":"GRAB";};
-EP2.debug=function(){return {grens:grens,bursts:bursts,sam:sam,mules:mules,bts:bts,carry:carry,drops:drops,codec:codec,codecQ:codecQ,mapOpen:mapOpen,res:res,st:st,sv:sv,blips:blips,wps:wps,fin:fin,prompt:prompt,builds:builds,cached:cvOrder.slice(),tile:tileAt(Math.floor(sam.x),Math.floor(sam.y)),banner:banner,fade:fade};};
+EP2.debug=function(){return {grens:grens,bursts:bursts,sam:sam,mules:mules,bts:bts,carry:carry,drops:drops,codec:codec,codecQ:codecQ,mapOpen:mapOpen,res:res,st:st,sv:sv,blips:blips,wps:wps,fin:fin,prompt:prompt,builds:builds,cached:cvOrder.slice(),tile:tileAt(Math.floor(sam.x),Math.floor(sam.y)),banner:banner,fade:fade,gearBanner:gearBanner};};
 EP2.stats=function(){var s=sv||LS.get(SK,{done:{}}),n=0;s.done=s.done||{};for(var k in s.done)n++;return {time:st?st.time:(s.time||0),likes:st?st.likes:(s.likes||0),delivered:n,side:!!s.done.O9,catches:st?st.catches:(s.catches||0),alerts:st?st.alerts:(s.alerts||0),rpg:RPG.load()};};
 EP2.tileAt=tileAt;EP2.T=T;
 function markExplored(){var cx=Math.floor(sam.x)>>3,cy=Math.floor(sam.y)>>3;for(var y=cy-1;y<=cy+1;y++)for(var x=cx-1;x<=cx+1;x++)if(x>=0&&y>=0&&x<20&&y<16&&!explored[y*20+x]){explored[y*20+x]=1;mapImg=null;}}
@@ -208,7 +215,7 @@ function doScan(){if(sam.scanCd>0)return;sam.scanCd=1.8;pulse={r:0};SND.ping();b
   bts.forEach(function(b){if(Math.hypot(b.x-sam.x,b.y-sam.y)<14)blips.push({x:b.x,y:b.y,k:"B"});});
   blipT=4;hint={t:3.2,x:sam.x,y:sam.y};if(blips.length)setTimeout(function(){if(window.SND&&SND.radar)SND.radar(blips.length);},250);}
 function landmarks(){LMK.forEach(function(L){var rr=L.r?L.r+2:(L.h>=0?L.h+L.pad+3:3),d=Math.hypot(sam.x-L.x-0.5,sam.y-L.y-0.5),inside=d<rr;
-    if(inside&&!lmIn[L.k]){lmIn[L.k]=1;var first=!sv.disc[L.k];sv.disc[L.k]=1;banner={L:L,t:first?3:2,first:first};if(first){SND.chime();mapImg=null;save();}}
+    if(inside&&!lmIn[L.k]){lmIn[L.k]=1;var first=!sv.disc[L.k];sv.disc[L.k]=1;banner={L:L,t:first?3:2,first:first};if(first){SND.chime();mapImg=null;save();}if(L.k==="WS")unlockWSGear();}
     else if(!inside&&d>rr+3)lmIn[L.k]=0;});
   CAMPS.forEach(function(c){if(!said.mule&&Math.hypot(sam.x-c.x,sam.y-c.y)<c.r+5){said.mule=1;call("DEADMAN","Those orange poles are MULE sensors. Their pings sweep the ground and the cone shows where they look. Hold CROUCH in tall grass and they walk right past you.");call("DEADMAN","If they catch you they'll knock your cargo loose. GRAB it back and keep moving - a jog outruns them. SCAN shows where they are.");}});
   if(!said.bt&&tf>0.2){said.bt=1;call("DEADMAN","Timefall, and your BB is twitching. BTs ahead. Hold BREATH as you pass them and SCAN often - the pulse lights them up.");}
@@ -227,12 +234,13 @@ function interact(){prompt=null;if(sam.stun>0)return;
   if(prompt.kind==="grab"){drops.splice(drops.indexOf(dp),1);carry.push(dp.id);SND.pickup();say("SAM","Got it back. "+ORD[dp.id].name+" secured.",2.2);}
   else if(prompt.kind==="ladder")placeLadder(G);
   else if(prompt.kind==="deliver")deliver(L,prompt.dl);
-  else if(prompt.kind==="term"){sv.save=L.k;st.ladders=2;var rs=restockGr(L);save();SND.chime();say("SAM",(L.k==="LF"||L.k==="MU"?"Prepper isn't answering. Terminal still works: ladders restocked, progress saved.":"Terminal synced. Ladders restocked, progress saved.")+(rs?" Hematic grenades restocked: "+sv.grN+".":""),3.4);}}
+  else if(prompt.kind==="term"){if(L.k==="WS")unlockWSGear();sv.save=L.k;st.ladders=2;var rs=restockGr(L);save();SND.chime();say("SAM",(L.k==="LF"||L.k==="MU"?"Prepper isn't answering. Terminal still works: ladders restocked, progress saved.":"Terminal synced. Ladders restocked, progress saved.")+(rs?" Hematic grenades restocked: "+sv.grN+".":""),3.4);}}
 function placeLadder(G){if(st.ladders<=0){say("SAM","Out of ladders. Any terminal will restock me.",2.2);return;}
   st.ladders--;ladSet[G.id]=1;var ci=(Math.floor(G.ay)>>4)*CW+(Math.floor(G.ax)>>4);(sv.lad[ci]=sv.lad[ci]||[]).push(G.id);
   for(var y=G.y0;y<=G.y1;y++)for(var x=G.x0;x<=G.x1;x++)dropChunk(x,y);mapImg=null;SND.ladder();save();say("SAM","Ladder across the ravine. It'll stay put for the next porter.",2.6);}
 function deliver(L,ids){var likes=0,names=[];ids.forEach(function(id){carry.splice(carry.indexOf(id),1);sv.done[id]=1;likes+=1100+ORD[id].kg*20;names.push(id);});
   if(st.legCatch===0)likes+=300;var a=RPG.award(likes);rpg=a.s;st.likes+=likes;sv.likes=st.likes;st.legCatch=0;sv.save=L.k;st.ladders=2;
+  if(L.k==="WS")unlockWSGear();
   var nx=[],last=false;ids.forEach(function(id){ORD[id].next.forEach(function(n){if(!sv.done[n]&&carry.indexOf(n)<0)nx.push(n);});if(ORD[id].last)last=true;});
   nx.forEach(function(n){carry.push(n);});var unlock=false;if(ids.indexOf("O4")>=0&&!sv.grU){sv.grU=1;sv.grN=4;unlock=true;document.body.classList.add("gren");}else restockGr(L);save();SND.chime();if(a.ups)setTimeout(function(){SND.levelup();},700);
   res={t:0,L:L,ids:names,likes:likes,ups:a.ups,rpg:a.s,last:last,nx:nx,unlock:unlock,after:function(){
@@ -315,7 +323,7 @@ function drawBurst(g,P,bu){var q=P(bu.x,bu.y),t=bu.t,fr=Math.floor(t*15);
 function drawDiss(g,P,b,now){var q=P(b.x,b.y),k=Math.max(0,b.diss/0.9),fr=b.i%2;g.globalAlpha=k;g.drawImage(SPR.btCyan[fr],q[0]-10,q[1]-34-(1-k)*6);g.globalAlpha=1;
   var n=Math.round((1-k)*26);for(var i=0;i<n;i++){var px=q[0]-9+Math.round(h2(i,b.i+1)*18),py=q[1]-4-Math.round(h2(i+5,b.i)*30*(1-k)*1.3)-Math.round((1-k)*10);R(g,i%3===0?"#9cf2ff":i%3===1?"#27b4e0":"#05070b",px,py,i%4===0?2:1,i%4===0?2:1);}}
 /* ---------------- Cufflinks map ---------------- */
-var MX0=115,MY0=36,S1=0.82,S2=0.41,mapZoom=1,mapKey="",MB={clear:[8,198,72,18],zoom:[92,198,72,18],close:[176,198,72,18]};
+var MX0=115,MY0=36,S1=0.82,S2=0.41,mapZoom=1,mapKey="",MB={clear:[6,198,52,18],zoom:[62,198,52,18],title:[118,198,80,18],close:[202,198,48,18]};
 function mapView(){if(mapZoom){S1=1.64;S2=0.82;var px=(sam.x-sam.y)*S1,py=(sam.x+sam.y)*S2;MX0=Math.round(128-px);MY0=Math.round(96-py);MX0=Math.min(MX0,6+128*S1);MX0=Math.max(MX0,250-160*S1);MY0=Math.min(MY0,32);MY0=Math.max(MY0,158-288*S2);}else{S1=0.82;S2=0.41;MX0=115;MY0=36;}var k=MX0+","+MY0+","+S1;if(k!==mapKey){mapKey=k;mapTer=null;mapImg=null;}}
 function m2(x,y){return [MX0+(x-y)*S1,MY0+(x+y)*S2];}
 function m2w(mx,my){var u=(mx-MX0)/S1,v=(my-MY0)/S2;return [(u+v)/2,(v-u)/2];}
@@ -330,6 +338,7 @@ function buildMap(){mapView();
   g2.putImageData(id,0,0);mapImg=o2[0];}
 function mapInput(){if(IN.ed.map||IN.ed.skip){mapOpen=false;SND.sel();return;}
   IN.taps.forEach(function(t){if(UI.hit(t,MB.close[0],MB.close[1],MB.close[2],MB.close[3])){mapOpen=false;SND.sel();return;}
+    if(UI.hit(t,MB.title[0],MB.title[1],MB.title[2],MB.title[3])){save();mapOpen=false;SND.sel();if(window.GAME&&window.GAME.go)window.GAME.go("title");return;}
     if(UI.hit(t,MB.clear[0],MB.clear[1],MB.clear[2],MB.clear[3])){wps=[];SND.sel();return;}
     if(UI.hit(t,MB.zoom[0],MB.zoom[1],MB.zoom[2],MB.zoom[3])){mapZoom=1-mapZoom;SND.sel();return;}
     if(t.y>28&&t.y<166){var w=m2w(t.x,t.y);if(w[0]>=3&&w[1]>=3&&w[0]<W-3&&w[1]<HH-3){if(wps.length>=6)wps.shift();wps.push({x:w[0],y:w[1]});SND.blip(5);}}});
@@ -352,7 +361,7 @@ function drawMap(g){var now=performance.now()/1000;mapView();if(!mapImg)buildMap
   var ex=0;for(var i=0;i<320;i++)ex+=explored[i];
   g.restore();R(g,"#0b0f16",3,166,250,2);R(g,"#0b0f16",3,3,250,25);FONT.center(g,"CUFFLINKS - EASTERN REGION",9,"#9cf2ff","#05070b");line(g,"#aab5c2",226,22,236,17);R(g,"#aab5c2",233,16,4,2);FONT.draw(g,"N",240,12,"#aab5c2","#05070b");FONT.draw(g,mo?"ORDER NO."+ORD[mo].no+" TO "+LM[dest].s:"ALL ORDERS DONE",8,170,"#d6b247","#05070b");FONT.draw(g,Math.round(ex/3.2)+"%",226,170,"#78838f","#05070b");
   FONT.draw(g,"TAP MAP: WAYPOINT ("+wps.length+"/6)",8,182,"#78838f","#05070b");
-  UI.button(g,"CLEAR",MB.clear[0],MB.clear[1],MB.clear[2],MB.clear[3],false);UI.button(g,mapZoom?"REGION":"ZOOM",MB.zoom[0],MB.zoom[1],MB.zoom[2],MB.zoom[3],false);UI.button(g,"CLOSE",MB.close[0],MB.close[1],MB.close[2],MB.close[3],true);}
+  UI.button(g,"CLEAR",MB.clear[0],MB.clear[1],MB.clear[2],MB.clear[3],false);UI.button(g,mapZoom?"REGION":"ZOOM",MB.zoom[0],MB.zoom[1],MB.zoom[2],MB.zoom[3],false);UI.button(g,"TITLE",MB.title[0],MB.title[1],MB.title[2],MB.title[3],false);UI.button(g,"CLOSE",MB.close[0],MB.close[1],MB.close[2],MB.close[3],true);}
 /* ---------------- drawing helpers ---------------- */
 function ringP(g,cx,cy,r,col,n){g.fillStyle=col;n=n||Math.max(24,Math.round(r*1.2));for(var a=0;a<n;a++){var an=a/n*Math.PI*2;g.fillRect(Math.round(cx+Math.cos(an)*r),Math.round(cy+Math.sin(an)*r*0.5),1,1);}}
 function box3(g,P,x0,y0,x1,y1,z0,h,top,lf,rt){var a=P(x0,y0),b=P(x1,y0),c=P(x1,y1),d=P(x0,y1);function u(p,z){return [p[0],p[1]-z];}
@@ -459,6 +468,7 @@ EP2.draw=function(g){
   if(blipT>0)radar(g,now);
   if(banner&&!codec&&!res){banner.t-=1/60;var L=banner.L;if(banner.t<=0)banner=null;else{var bh=banner.first?26:16;UI.box(g,4,36,248,bh,"#0d3a52");FONT.center(g,L.n,40,"#e8eef4","#05070b");if(banner.first)FONT.center(g,"DISCOVERED - "+L.sub,50,"#d6b247","#05070b");}}
   alerts.forEach(function(a){var x=a[0],y=a[1];R(g,"#05070b",x-8,y-1,17,19);R(g,"#c75a3a",x-7,y,15,17);R(g,"#7a2a1c",x-7,y+14,15,3);poly(g,"#05070b",[[x-3,y+17],[x+3,y+17],[x,y+22]]);FONT.draw(g,"!",x-2,y+5,((a[2]*8)|0)%2?"#ffc070":"#ffffff","#05070b");});
+  if(gearBanner){if(!res&&!codec)gearBanner.t-=1/60;if(gearBanner.t<=0)gearBanner=null;else if(!res&&!codec){UI.box(g,4,66,248,26,"#0b0f16");FONT.center(g,"NEW PORTER GEAR UNLOCKED",70,"#ffe89a","#05070b");FONT.center(g,"AT WAYSTATION WEST OF CAPITAL KNOT!",80,"#7ff6ea","#05070b");}}
   if(prompt&&!res&&!codec){var pp=P(prompt.x,prompt.y),w=prompt.t.length*6+8,bx=Math.max(2,Math.min(256-w-2,pp[0]-w/2)),by=Math.max(banner?66:38,pp[1]-58);UI.box(g,bx,by,w,16);FONT.draw(g,prompt.t,bx+4,by+4,"#9cf2ff");}
   if(toasts.length&&!codec&&!res){var ts=toasts[0],tl=FONT.wrap((UI.names[ts.who]||ts.who)+": "+ts.text,39).slice(0,3),th=tl.length*10+8;UI.box(g,4,190-th,248,th,"#0b0f16");tl.forEach(function(s,i){FONT.draw(g,s,10,194-th+i*10,i===0?"#e8eef4":"#e8eef4","#05070b");});var nm=(UI.names[ts.who]||ts.who)+":";FONT.draw(g,nm,10,194-th,UI.colors[ts.who]||"#9cf2ff","#05070b");}
   if(res)drawRes(g,now);

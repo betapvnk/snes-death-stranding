@@ -4,6 +4,7 @@
    Original 16-bit pixel-art assets & dialogue. */
 (function (root) {
   'use strict';
+  function wsGearUnlocked(){try{var v=localStorage.getItem('ds_waystation_unlocked');if(v==='true'||v==='1')return true;}catch(e){}return false;}
 
   var H = root.SPR.helpers;
   var cv = H.cv, R = H.R, Px = H.Px, poly = H.poly, line = H.line;
@@ -718,7 +719,7 @@
         id: 'mech_distro', name: 'MECHANIC RIKO', role: 'engineer', x: 13.8, y: 11.8, homeX: 13.8, homeY: 11.8, wander: false,
         lines: function (ctx) {
           return [
-            'THAT BRIDGES CARGO TRUCK CAN HAUL 40 PACKAGES AND SHRUG OFF TIMEFALL RAIN.',
+            'THAT BRIDGES CARGO TRUCK CAN HAUL 50 PACKAGES AND SHRUG OFF TIMEFALL RAIN.',
             ctx.hasTurbo
               ? 'YOUR TURBO CELL IS TUNED TO PERFECTION! TRY HITTING JUMP OVER THE CREEK BEDS.'
               : 'GRAB A TURBO CELL AT THE SHOP IF YOU WANT MORE KICK ON YOUR TRIKE OR TRUCK.'
@@ -1061,6 +1062,12 @@
   function buyShopItem(idx, ctx) {
     var it = SHOP_ITEMS[idx];
     if (!it || !ctx) return false;
+    if (!wsGearUnlocked()) {
+      shopMsg = 'LOCKED: UNLOCK AT WAYSTATION WEST';
+      shopMsgT = 2.4;
+      if (root.SND && root.SND.blip) root.SND.blip(1);
+      return false;
+    }
     var up = ctx.getUpgrades();
     var lv = up[it.id] || 0;
     if (it.maxLv > 0 && lv >= it.maxLv) {
@@ -1315,9 +1322,12 @@
         var cLines = FONT.wrap(sCraft.desc, 38).slice(0, 2);
         for (var cli = 0; cli < cLines.length; cli++) FONT.draw(g, cLines[cli], 12, 176 + cli * 10, '#a8e8ff', '#05070b');
       }
+      var gearOK = wsGearUnlocked();
+      if (!gearOK && shopMsgT <= 0) { FONT.center(g, 'CRAFT LOCKED - UNLOCK AT WAYSTATION WEST', 181, '#ffb45a', '#05070b'); }
       var sOwned = !!svR.owned[sCraft.key];
       var sCan = sOwned || (ctx.cg >= sCraft.cg && svR.mats.core >= sCraft.core && svR.mats.alloy >= sCraft.alloy);
-      var cBtnLbl = sOwned ? 'EQUIP GEAR' : 'CRAFT & EQUIP';
+      if (!gearOK) sCan = false;
+      var cBtnLbl = !gearOK ? 'LOCKED' : sOwned ? 'EQUIP GEAR' : 'CRAFT & EQUIP';
       R(g, '#05070b', 7, 202, 148, 19);
       R(g, sCan ? '#ffe066' : '#3a4658', 8, 203, 146, 17);
       R(g, sCan ? '#2a2410' : '#131922', 9, 204, 144, 15);
@@ -1368,8 +1378,9 @@
     // Bottom buttons
     var selUp = up[selItem.id] || 0;
     var selMax = selItem.maxLv > 0 && selUp >= selItem.maxLv && !(selItem.id === 'blood' && ctx.blood < ctx.maxBlood);
-    var buyLabel = selMax ? 'OWNED' : ('BUY (' + selItem.cost + ' CG)');
-    var afford = !selMax && ctx.cg >= selItem.cost;
+    var buyOK = wsGearUnlocked();
+    var buyLabel = !buyOK ? 'LOCKED' : selMax ? 'OWNED' : ('BUY (' + selItem.cost + ' CG)');
+    var afford = buyOK && !selMax && ctx.cg >= selItem.cost;
 
     // BUY button
     R(g, '#05070b', 7, 202, 148, 19);

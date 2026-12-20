@@ -7,6 +7,7 @@
    5. 6 Wandering Trail Porters & Dynamic Timefall Squall Weather */
 (function (root) {
   'use strict';
+  function wsUnlocked(){try{var v=localStorage.getItem("ds_waystation_unlocked");if(v==="true"||v==="1")return true;}catch(e){}return false;}
 
   var STAT_KEYS = ['haul', 'trav', 'dooms', 'comb', 'link'];
   var STAT_META = {
@@ -364,7 +365,8 @@
     }
     var r = sv.rpg;
     var eq = r.eq || { skel: 'speed', boots: 'standard', pack: 'none' };
-    var skelOn = sv.skelOn !== 0;
+    var gearOK = wsUnlocked();
+    var skelOn = gearOK && sv.skelOn !== 0;
     var hLv = getStatLv(sv, 'haul') - 1;
     var tLv = getStatLv(sv, 'trav') - 1;
     var dLv = getStatLv(sv, 'dooms') - 1;
@@ -372,17 +374,17 @@
     var lLv = getStatLv(sv, 'link') - 1;
 
     var carryBonus = hLv * 2 + (skelOn && eq.skel === 'power' ? 12 : 0);
-    var speedMult = (1 + tLv * 0.04) * (eq.boots === 'chiral' ? 1.12 : 1);
-    var stamDrainMult = Math.max(0.45, (1 - tLv * 0.04) * (eq.boots === 'chiral' ? 0.65 : 1));
-    var stamRegenMult = (1 + tLv * 0.04) * (eq.boots === 'bridges' ? 1.15 : 1) * (eq.pack === 'battery' ? 1.20 : 1);
+    var speedMult = (1 + tLv * 0.04) * (gearOK && eq.boots === 'chiral' ? 1.12 : 1);
+    var stamDrainMult = Math.max(0.45, (1 - tLv * 0.04) * (gearOK && eq.boots === 'chiral' ? 0.65 : 1));
+    var stamRegenMult = (1 + tLv * 0.04) * (gearOK && eq.boots === 'bridges' ? 1.15 : 1) * (gearOK && eq.pack === 'battery' ? 1.20 : 1);
     var doomsScan = dLv * 1.5;
     var btDmgMult = Math.max(0.40, 1 - dLv * 0.06);
-    var wepDmgMult = (1 + cLv * 0.10) * (eq.pack === 'ammo' ? 1.40 : 1);
-    var wepCdMult = Math.max(0.50, (1 - cLv * 0.04) * (eq.pack === 'ammo' ? 0.78 : 1));
+    var wepDmgMult = (1 + cLv * 0.10) * (gearOK && eq.pack === 'ammo' ? 1.40 : 1);
+    var wepCdMult = Math.max(0.50, (1 - cLv * 0.04) * (gearOK && eq.pack === 'ammo' ? 0.78 : 1));
     var likesMult = 1 + lLv * 0.10;
     var cgMult = 1 + lLv * 0.10;
-    var vehSpeedMult = (eq.pack === 'battery' ? 1.25 : 1);
-    var jumpMult = (skelOn && eq.skel === 'power' ? 1.12 : 1) * (eq.pack === 'stabilizer' ? 1.22 : 1);
+    var vehSpeedMult = (gearOK && eq.pack === 'battery' ? 1.25 : 1);
+    var jumpMult = (skelOn && eq.skel === 'power' ? 1.12 : 1) * (gearOK && eq.pack === 'stabilizer' ? 1.22 : 1);
 
     return {
       carryBonus: carryBonus,
@@ -398,7 +400,7 @@
       vehSpeedMult: vehSpeedMult,
       jumpMult: jumpMult,
       ignoreTerrain: skelOn && eq.skel === 'terrain',
-      noDrop: eq.pack === 'stabilizer',
+      noDrop: gearOK && eq.pack === 'stabilizer',
       skelKind: skelOn ? eq.skel : 'off'
     };
   }
@@ -1196,6 +1198,7 @@
   /* ---- Equipment Cycling & Crafting Helpers ---- */
   function cycleEquip(sv, slot) {
     if (!sv || !sv.rpg || !GEAR[slot]) return null;
+    if (!wsUnlocked()) return { name: 'LOCKED', desc: 'UNLOCK AT WAYSTATION WEST' };
     var list = GEAR[slot];
     var curId = sv.rpg.eq[slot];
     var owned = [];
@@ -1213,6 +1216,7 @@
   function craftItem(sv, idx) {
     var it = CRAFT_ITEMS[idx];
     if (!it || !sv || !sv.rpg) return { ok: false, msg: 'INVALID ITEM' };
+    if (!wsUnlocked()) return { ok: false, msg: 'LOCKED: UNLOCK AT WAYSTATION WEST' };
     if (sv.rpg.owned[it.key]) {
       sv.rpg.eq[it.slot] = it.id;
       if (it.slot === 'skel') sv.skelOn = 1;
@@ -1265,7 +1269,8 @@
 
     // Swappable Gear Loadout (3 tap rows)
     UI.box(g, 6, 112, 244, 88, '#0c121d');
-    FONT.draw(g, 'EQUIPMENT LOADOUT (TAP TO SWAP)', 12, 116, '#7ff6ea', '#05070b');
+    var gearOK = wsUnlocked();
+    FONT.draw(g, gearOK ? 'EQUIPMENT LOADOUT (TAP TO SWAP)' : 'LOADOUT - UNLOCK AT WAYSTATION WEST', 12, 116, gearOK ? '#7ff6ea' : '#ffb45a', '#05070b');
     var slots = [
       { slot: 'skel',  label: 'SKEL ', y: 129 },
       { slot: 'boots', label: 'BOOTS', y: 152 },
@@ -1276,8 +1281,13 @@
       R(g, '#05070b', 11, sl.y - 1, 234, 20);
       R(g, gi.col, 12, sl.y, 232, 18);
       R(g, '#101824', 13, sl.y + 1, 230, 16);
-      FONT.draw(g, sl.label + ': < ' + gi.short + ' >', 17, sl.y + 2, gi.col, '#05070b');
-      FONT.draw(g, gi.desc.slice(0, 36), 17, sl.y + 10, '#c8d8e8', '#05070b');
+      if (!gearOK) {
+        FONT.draw(g, sl.label + ': < LOCKED >', 17, sl.y + 2, '#8a97a8', '#05070b');
+        FONT.draw(g, 'UNLOCK AT WAYSTATION WEST (EPISODE 2)', 17, sl.y + 10, '#ffb45a', '#05070b');
+      } else {
+        FONT.draw(g, sl.label + ': < ' + gi.short + ' >', 17, sl.y + 2, gi.col, '#05070b');
+        FONT.draw(g, gi.desc.slice(0, 36), 17, sl.y + 10, '#c8d8e8', '#05070b');
+      }
     }
 
     pmBtn(g, 'BACK', 8, 204, 70, 15, 'plain');

@@ -1257,7 +1257,7 @@
     // Status strip above buttons
     R(g, '#0a0f18', 8, 154, 240, 14);
     R(g, '#26384e', 8, 154, 240, 1);
-    var stLine = 'SKEL:' + (room.skelOn ? 'ON' : 'OFF') + '  PCC:' + room.pccN + '  VEH:' + (room.vehKind === 'truck' ? 'TRUCK' : 'TRIKE');
+    var stLine = room.gearLocked ? 'GEAR: UNLOCK AT WAYSTATION WEST' : 'SKEL:' + (room.skelOn ? 'ON' : 'OFF') + '  PCC:' + room.pccN + '  VEH:' + (room.vehKind === 'truck' ? 'TRUCK' : room.truckLocked ? 'TRUCK: LAKE KNOT' : 'TRIKE');
     FONT.draw(g, stLine, 14, 158, '#d6e8f8', '#05070b');
     if (room.msg && room.msgT > 0) {
       UI.box(g, 18, 134, 220, 18, '#0b1824');
