@@ -2,28 +2,32 @@
    and a thumb on the D-pad never interfere. Edge flags are cleared each frame by IN.endFrame(). */
 (function(){
 'use strict';
-var IN=window.IN={ed:{scan:0,grab:0,enter:0,skip:0,map:0,jog:0,ladder:0,lad:0,zip:0,sign:0,thr:0,wep:0,hol:0,up:0,down:0,left:0,right:0},held:{u:0,d:0,l:0,r:0,breath:0},taps:[],ptr:{down:false,id:null,x:0,y:0,sx:0,sy:0,dragged:false,released:false,rx:0,ry:0},px:0,py:0,breathIds:{},dpadId:null};
+var IN=window.IN={ed:{scan:0,grab:0,enter:0,skip:0,map:0,menu:0,jump:0,pcc:0,jog:0,ladder:0,lad:0,zip:0,sign:0,thr:0,wep:0,hol:0,up:0,down:0,left:0,right:0},held:{u:0,d:0,l:0,r:0,breath:0},taps:[],ptr:{down:false,id:null,x:0,y:0,sx:0,sy:0,dragged:false,released:false,rx:0,ry:0},px:0,py:0,breathIds:{},dpadId:null};
 var KEY={ArrowUp:"u",KeyW:"u",ArrowDown:"d",KeyS:"d",ArrowLeft:"l",KeyA:"l",ArrowRight:"r",KeyD:"r"};
 function unlock(){if(window.SND)SND.unlock();}
 function cap(el,id){try{el.setPointerCapture&&el.setPointerCapture(id);}catch(e){}}
 addEventListener("keydown",function(e){
   unlock();var k=KEY[e.code];
   if(k){if(!IN.held[k]){IN.ed[{u:"up",d:"down",l:"left",r:"right"}[k]]=1;}IN.held[k]=1;e.preventDefault();return;}
-  if(e.code==="Space"){IN.ed.scan=1;IN.ed.enter=1;e.preventDefault();}
+  var isC1=document.body.classList.contains("c1");
+  if(e.code==="Space"){if(isC1){IN.ed.jump=1;}else{IN.ed.scan=1;IN.ed.enter=1;}e.preventDefault();}
+  else if(e.code==="KeyX"||e.code==="KeyC"){IN.ed.scan=1;}
   else if(e.code==="KeyE"){IN.ed.grab=1;IN.ed.enter=1;}
   else if(e.code==="Enter"){IN.ed.enter=1;IN.ed.grab=1;e.preventDefault();}
-  else if(e.code==="KeyQ"&&document.body.classList.contains("c1")){IN.ed.wep=1;}
+  else if(e.code==="KeyQ"&&isC1){IN.ed.wep=1;}
   else if(e.code==="ShiftLeft"||e.code==="ShiftRight"||e.code==="KeyQ"){IN.held.breath=1;IN.kbBreath=1;}
   else if(e.code==="Escape"){IN.ed.skip=1;}
-  else if(e.code==="Tab"&&document.body.classList.contains("c1")){IN.ed.wep=1;e.preventDefault();}
-  else if(e.code==="Tab"||e.code==="KeyP"){IN.ed.map=1;e.preventDefault();}
+  else if(e.code==="Tab"&&isC1){IN.ed.wep=1;e.preventDefault();}
+  else if(e.code==="KeyP"){if(isC1)IN.ed.menu=1;else IN.ed.map=1;e.preventDefault();}
+  else if(e.code==="Tab"||e.code==="KeyO"){IN.ed.map=1;e.preventDefault();}
+  else if(e.code==="KeyB"&&isC1){IN.ed.pcc=1;}
   else if(e.code==="KeyJ"){IN.ed.jog=1;}
-  else if(e.code==="KeyL"){if(document.body.classList.contains("c1"))IN.ed.lad=1;else IN.ed.ladder=1;}
-  else if(e.code==="KeyT"&&document.body.classList.contains("c1")){IN.ed.ladder=1;}
+  else if(e.code==="KeyL"){if(isC1)IN.ed.lad=1;else IN.ed.ladder=1;}
+  else if(e.code==="KeyT"&&isC1){IN.ed.ladder=1;}
   else if(e.code==="KeyG"||e.code==="KeyF"){IN.ed.thr=1;}
   else if(e.code==="KeyH"){IN.ed.hol=1;}
-  else if(e.code==="KeyZ"&&document.body.classList.contains("c1")){IN.ed.zip=1;}
-  else if(e.code==="KeyK"&&document.body.classList.contains("c1")){IN.ed.sign=1;}
+  else if(e.code==="KeyZ"&&isC1){IN.ed.zip=1;}
+  else if(e.code==="KeyK"&&isC1){IN.ed.sign=1;}
   else if(e.code==="KeyM"){toggleMute();}
 });
 addEventListener("keyup",function(e){
@@ -53,6 +57,9 @@ function init(){
   press("b-skip",function(){IN.ed.skip=1;});
   press("b-mute",toggleMute);
   press("b-map",function(){IN.ed.map=1;});
+  press("b-menu",function(){IN.ed.menu=1;});
+  press("b-jump",function(){IN.ed.jump=1;});
+  press("b-pcc",function(){IN.ed.pcc=1;});
   press("b-jog",function(){IN.ed.jog=1;});
   press("b-ladder",function(){IN.ed.ladder=1;});
   press("b-throw",function(){IN.ed.thr=1;});

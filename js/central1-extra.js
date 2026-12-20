@@ -59,7 +59,7 @@
     {
       id: 'cable',
       name: 'CHIRAL CABLE+',
-      desc: 'ZIPLINE LINK RANGE 500M -> 750M',
+      desc: 'ZIPLINE LINK RANGE 550M -> 750M',
       req: '15* EARNED OR MAMA LAB 3*',
       check: function (fl, tot) { return tot >= 15 || starsFor(fl.mama) >= 3; }
     },
@@ -179,7 +179,75 @@
     return out;
   }
 
+
+  /* v23: Complete pre-built map-wide zipline trail connecting all 9 facilities & key safehouses.
+     Relay pylons are spaced <= 38 tiles apart (well inside 55-tile base cable range). */
+  var ZIP_CORRIDORS = [
+    ['lake_knot', 'engineer'],
+    ['engineer',  'elder'],
+    ['elder',     'lk_distro'],
+    ['engineer',  'sh_ruined', 'ruined'],
+    ['ruined',    'craftsman'],
+    ['craftsman', 'lk_distro'],
+    ['lk_distro', 'sh_distro_s', 'junk'],
+    ['junk',      'mama'],
+    ['mama',      'sh_mama', 'south_knot'],
+    ['craftsman', 'mama']
+  ];
+
+  function buildMasterZiplines(LM, WARPS, nearFree) {
+    var nodes = {};
+    Object.keys(LM).forEach(function (id) {
+      var L = LM[id];
+      var q = nearFree(L.door[0] + 1.5, L.door[1] + 2.5);
+      nodes[id] = { x: +q[0].toFixed(1), y: +q[1].toFixed(1), fac: id };
+    });
+    (WARPS || []).forEach(function (w) {
+      if (w.category === 'safehouse') {
+        var q = nearFree(w.x + 2.5, w.y + 2.5);
+        nodes[w.id] = { x: +q[0].toFixed(1), y: +q[1].toFixed(1), sh: w.id };
+      }
+    });
+    var pts = [];
+    function addPt(x, y, meta) {
+      for (var i = 0; i < pts.length; i++) {
+        if (Math.hypot(pts[i].x - x, pts[i].y - y) < 8) return pts[i];
+      }
+      var obj = { x: +x.toFixed(1), y: +y.toFixed(1), starter: 1 };
+      if (meta && meta.fac) obj.fac = meta.fac;
+      if (meta && meta.sh) obj.sh = meta.sh;
+      pts.push(obj);
+      return obj;
+    }
+    // Add all facility hubs first so every facility has an exact pylon right outside its door
+    FAC_IDS.forEach(function (id) { if (nodes[id]) addPt(nodes[id].x, nodes[id].y, nodes[id]); });
+    // Build relay pylons along every corridor
+    ZIP_CORRIDORS.forEach(function (chain) {
+      for (var c = 0; c < chain.length - 1; c++) {
+        var A = nodes[chain[c]], B = nodes[chain[c + 1]];
+        if (!A || !B) continue;
+        addPt(A.x, A.y, A);
+        var d = Math.hypot(B.x - A.x, B.y - A.y);
+        var steps = Math.max(1, Math.ceil(d / 38));
+        var prev = A;
+        for (var k = 1; k < steps; k++) {
+          var t = k / steps;
+          var rx = A.x + (B.x - A.x) * t, ry = A.y + (B.y - A.y) * t;
+          var q = nearFree(rx, ry);
+          // If nearFree shifted it far, fall back to raw walkable-enough anchor so link never breaks
+          if (Math.hypot(q[0] - prev.x, q[1] - prev.y) > 50) q = [rx, ry];
+          var added = addPt(q[0], q[1]);
+          prev = added;
+        }
+        addPt(B.x, B.y, B);
+      }
+    });
+    return pts;
+  }
+
   var api = {
+    ZIP_CORRIDORS: ZIP_CORRIDORS,
+    buildMasterZiplines: buildMasterZiplines,
     STAR_THRESH: STAR_THRESH,
     FAC_IDS: FAC_IDS,
     FAC_SHORT: FAC_SHORT,

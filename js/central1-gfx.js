@@ -278,32 +278,181 @@
     return o[0];
   }
 
-  // BT Gazer: 24x42 eerie dark tar/indigo hovering silhouette with ghostly inner glow & umbilical cord
-  function makeBT(frame, rev) {
-    var o = mk(24, 42), g = o[1];
-    var sway = frame ? 1 : -1;
-    // Vertical umbilical cord rising to the top
-    for (var uy = 0; uy < 14; uy++) {
-      var ux = 12 + Math.round(Math.sin(uy * 0.45 + frame * 1.5) * 1.3);
-      R(g, rev ? '#58e8ff' : '#261e36', ux - 1, uy, 3, 1);
-      R(g, rev ? '#c8ffff' : '#6c5a90', ux, uy, 1, 1);
+  // Bridges Cargo Truck: 56x38 detailed 16-bit isometric armored Bridges van (4 dirs x 2 frames)
+  function makeTruck(dir, frame) {
+    var o = mk(56, 38), g = o[1];
+    var flip = (dir === 1 || dir === 3);
+    var up = (dir === 2 || dir === 3);
+    var wBob = frame ? 1 : 0;
+    g.save();
+    if (flip) { g.translate(56, 0); g.scale(-1, 1); }
+
+    // Rear & front heavy armored tires
+    R(g, '#05070b', 10, 24, 12, 11);
+    R(g, '#181e28', 11, 25, 10, 9);
+    R(g, '#364152', 13, 27, 6, 5);
+    R(g, frame ? '#788ea8' : '#4a586e', 14, 28, 4, 3);
+
+    R(g, '#05070b', 34, 25, 12, 11);
+    R(g, '#181e28', 35, 26, 10, 9);
+    R(g, '#364152', 37, 28, 6, 5);
+    R(g, frame ? '#788ea8' : '#4a586e', 38, 29, 4, 3);
+
+    // Armored dark slate/navy Bridges van hull (boxy with chamfered nose)
+    poly(g, '#05070b', [[6, 25], [6, 11 + wBob], [14, 5 + wBob], [38, 5 + wBob], [48, 12 + wBob], [50, 22 + wBob], [46, 29], [10, 29]]);
+    // Main side body (navy slate)
+    poly(g, '#232f42', [[7, 25], [7, 12 + wBob], [14, 6 + wBob], [37, 6 + wBob], [47, 13 + wBob], [48, 22 + wBob], [45, 28], [11, 28]]);
+    // Upper roof bevel (metallic highlight)
+    poly(g, '#4b6180', [[14, 6 + wBob], [37, 6 + wBob], [43, 10 + wBob], [11, 10 + wBob]]);
+    line(g, '#8ba6c4', 15, 6 + wBob, 37, 6 + wBob);
+    // Mid-panel bevel & cargo ribs
+    R(g, '#32435c', 11, 11 + wBob, 25, 10);
+    for (var rb = 0; rb < 4; rb++) {
+      R(g, '#1a2332', 14 + rb * 5, 12 + wBob, 1, 9);
+      R(g, '#5a7292', 15 + rb * 5, 12 + wBob, 1, 9);
     }
-    // Ghostly dark silhouette head & torso
-    R(g, '#090710', 8, 13, 8, 7);
-    R(g, rev ? '#285670' : '#221a34', 9, 14, 6, 5);
-    R(g, rev ? '#7ff6ea' : '#584478', 10, 15, 4, 3);
-    // Flowing tar torso & reaching hands
-    poly(g, '#090710', [[7, 20], [17, 20], [19 + sway, 30], [15, 36], [9, 36], [5 + sway, 30]]);
-    poly(g, rev ? '#1d465c' : '#1c152c', [[8, 21], [16, 21], [17 + sway, 29], [14, 34], [10, 34], [7 + sway, 29]]);
-    // Pale eerie inner core glow
-    R(g, rev ? '#9cf2ff' : '#7a62a8', 10, 22, 4, 6);
-    R(g, rev ? '#ffffff' : '#b8a0e0', 11, 23, 2, 3);
-    // Outstretched shadowy arms
-    R(g, '#0b0814', 3, 22 + sway, 5, 3);
-    R(g, '#0b0814', 16, 22 - sway, 5, 3);
-    // Dripping tar wisps at bottom
-    R(g, '#090710', 9, 36, 2, 4);
-    R(g, '#090710', 13, 36, 2, 3);
+
+    // Iconic Bridges amber/yellow + cyan chiral side stripes
+    R(g, '#05070b', 10, 21 + wBob, 27, 4);
+    R(g, '#e0b038', 11, 22 + wBob, 16, 2);
+    R(g, '#28d8f0', 28, 22 + wBob, 8, 2);
+    R(g, '#c8ffff', 30, 22 + wBob, 4, 1);
+
+    // Chamfered front cab windshield with cyan HUD glow (or rear cargo rack if facing away)
+    if (!up) {
+      poly(g, '#05070b', [[36, 9 + wBob], [44, 12 + wBob], [46, 18 + wBob], [37, 18 + wBob]]);
+      poly(g, '#102436', [[37, 10 + wBob], [43, 13 + wBob], [45, 17 + wBob], [38, 17 + wBob]]);
+      // Cyan HUD console reflection
+      R(g, '#38e8ff', 39, 14 + wBob, 4, 1);
+      R(g, '#b8ffff', 40, 13 + wBob, 2, 1);
+      // Dual headlights
+      R(g, '#fff6c8', 46, 19 + wBob, 3, 2);
+      R(g, '#ffe088', 45, 22 + wBob, 3, 2);
+      // Rear tail bar
+      R(g, '#c74434', 7, 18 + wBob, 2, 4);
+    } else {
+      // Rear cargo hatch + chiral load indicator bars
+      R(g, '#05070b', 8, 11 + wBob, 9, 13);
+      R(g, '#182230', 9, 12 + wBob, 7, 11);
+      R(g, '#e04838', 8, 19 + wBob, 2, 3);
+      R(g, '#e04838', 15, 19 + wBob, 2, 3);
+      R(g, '#58f0ff', 10, 13 + wBob, 5, 1);
+      R(g, '#58f0ff', 10, 15 + wBob, 5, 1);
+      R(g, '#ffe066', 10, 17 + wBob, 5, 1);
+    }
+
+    // Roof chiral antenna pod
+    R(g, '#05070b', 22, 3 + wBob, 8, 3);
+    R(g, '#6c84a0', 23, 4 + wBob, 6, 1);
+    R(g, '#58f0ff', 25, 3 + wBob, 2, 1);
+
+    g.restore();
+    return o[0];
+  }
+
+  // PCC Chiral Generator: 22x30 glowing energy pylon
+  function makeGen() {
+    var o = mk(22, 30), g = o[1];
+    R(g, '#05070b', 5, 23, 12, 6);
+    R(g, '#2e3c4e', 6, 24, 10, 4);
+    R(g, '#58f0ff', 7, 25, 8, 1);
+    R(g, '#05070b', 7, 8, 8, 16);
+    R(g, '#394b62', 8, 9, 6, 14);
+    R(g, '#6c86a4', 8, 9, 2, 14);
+    // Chiral induction coils
+    R(g, '#05070b', 4, 11, 14, 3);
+    R(g, '#28d8f0', 5, 12, 12, 1);
+    R(g, '#05070b', 5, 16, 12, 3);
+    R(g, '#28d8f0', 6, 17, 10, 1);
+    // Top emitter crystal
+    R(g, '#05070b', 8, 3, 6, 5);
+    R(g, '#58f0ff', 9, 4, 4, 3);
+    R(g, '#ffffff', 10, 4, 2, 1);
+    return o[0];
+  }
+
+  // PCC Timefall Shelter: 34x32 iconic chiral umbrella dome
+  function makeTfShelter() {
+    var o = mk(34, 32), g = o[1];
+    // Central support shaft & base
+    R(g, '#05070b', 11, 25, 12, 5);
+    R(g, '#36465c', 12, 26, 10, 3);
+    R(g, '#58f0ff', 13, 27, 8, 1);
+    R(g, '#05070b', 15, 12, 4, 14);
+    R(g, '#6c829c', 16, 12, 2, 14);
+    // Umbrella canopy (chiral translucent cyan-slate dome)
+    poly(g, '#05070b', [[17, 3], [32, 11], [30, 15], [17, 17], [4, 15], [2, 11]]);
+    poly(g, '#1f4e68', [[17, 4], [30, 11], [28, 14], [17, 16], [6, 14], [4, 11]]);
+    poly(g, '#3890b4', [[17, 5], [26, 10], [17, 13], [8, 10]]);
+    // Glowing cyan ribs
+    line(g, '#7ff6ff', 17, 4, 5, 12);
+    line(g, '#7ff6ff', 17, 4, 29, 12);
+    line(g, '#b8ffff', 17, 4, 17, 15);
+    R(g, '#ffffff', 16, 3, 2, 2);
+    return o[0];
+  }
+
+  // BT Gazer (v23): 28x52 authentic Death Stranding hovering humanoid silhouette
+  // Tilted dark-ink head, hunched torso with 16-bit Bayer dithering, elongated dangling arms, wispy legless lower body
+  function makeBT(frame, rev) {
+    var o = mk(28, 52), g = o[1];
+    var sw = frame ? 1 : -1;
+    var cOut = '#06040a';
+    var cDark = rev ? '#143044' : '#110c1c';
+    var cMid  = rev ? '#28607e' : '#231936';
+    var cRim  = rev ? '#68ecff' : '#4a3868';
+    var cHi   = rev ? '#d8ffff' : '#8068a8';
+
+    // Tilted humanoid head (drooping slightly right/down like iconic DS Gazers)
+    poly(g, cOut, [[11, 5], [17, 4], [19, 8], [18, 13], [12, 13], [10, 9]]);
+    poly(g, cDark, [[12, 6], [16, 5], [18, 8], [17, 12], [13, 12], [11, 9]]);
+    // Hollow dark eye sockets & eerie rim highlight
+    R(g, cMid, 12, 6, 4, 5);
+    R(g, cRim, 12, 6, 2, 2);
+    if (rev) R(g, cHi, 12, 6, 1, 1);
+    R(g, '#040208', 13, 9, 1, 2);
+    R(g, '#040208', 16, 9, 1, 2);
+
+    // Hunched neck & emaciated ribcage/torso
+    poly(g, cOut, [[9, 14], [19, 14], [21, 20], [18, 30], [15, 36], [11, 35], [8, 28], [7, 19]]);
+    poly(g, cDark, [[10, 15], [18, 15], [20, 20], [17, 29], [14, 34], [12, 34], [9, 27], [8, 19]]);
+    // 16-bit 2x2 Bayer pixel dithering on torso for haunting tar/obsidian depth
+    for (var py = 15; py < 33; py++) {
+      for (var px = 10; px < 19; px++) {
+        if (Math.abs(px - 14) + Math.abs(py - 22) * 0.45 > 5.2) continue;
+        var b = BAYER[py & 1][px & 1] / 4;
+        if (b < 0.35) R(g, cMid, px, py, 1, 1);
+        else if (b < 0.65 && (px <= 12 || rev)) R(g, cRim, px, py, 1, 1);
+      }
+    }
+    // Subtle gaunt rib/chest specular pixels + navel cord anchor
+    R(g, cRim, 11, 16, 6, 1);
+    R(g, cMid, 12, 19, 4, 1);
+    R(g, cMid, 12, 22, 4, 1);
+    R(g, rev ? '#c8ffff' : '#6c5690', 13, 25, 2, 2);
+
+    // Elongated dangling left & right arms with wispy splayed fingers
+    poly(g, cOut, [[8, 16], [10, 17], [8 + sw, 29], [6 + sw, 35], [4 + sw, 34], [6, 26]]);
+    poly(g, cDark, [[8, 17], [9, 17], [7 + sw, 29], [5 + sw, 33], [6, 26]]);
+    R(g, cRim, 8, 17, 1, 6);
+    // Left hand dangling fingers
+    R(g, cOut, 4 + sw, 34, 1, 4); R(g, cOut, 6 + sw, 35, 1, 4);
+
+    poly(g, cOut, [[18, 16], [20, 16], [22 - sw, 26], [23 - sw, 34], [20 - sw, 35], [19 - sw, 28]]);
+    poly(g, cDark, [[19, 17], [20, 17], [21 - sw, 27], [21 - sw, 33], [20 - sw, 28]]);
+    R(g, cRim, 20, 17, 1, 5);
+    // Right hand dangling fingers
+    R(g, cOut, 20 - sw, 35, 1, 4); R(g, cOut, 22 - sw, 34, 1, 4);
+
+    // Trailing wispy legless lower body (tapering tar tendrils)
+    R(g, cOut, 11, 35, 6, 5);
+    R(g, cDark, 12, 35, 4, 4);
+    R(g, cOut, 10 + sw, 39, 2, 6);
+    R(g, cOut, 13, 39, 3, 9);
+    R(g, cDark, 14, 39, 1, 7);
+    R(g, cOut, 16 - sw, 39, 2, 5);
+    R(g, cMid, 13, 45, 1, 4);
+    R(g, cOut, 14 + sw, 47, 1, 4);
     return o[0];
   }
 
@@ -521,6 +670,14 @@
     paver: [makePaver(0), makePaver(1)],
     pkg: makePkg(false),
     pkgSmall: makePkg(true),
+    truck: [
+      [makeTruck(0, 0), makeTruck(0, 1)],
+      [makeTruck(1, 0), makeTruck(1, 1)],
+      [makeTruck(2, 0), makeTruck(2, 1)],
+      [makeTruck(3, 0), makeTruck(3, 1)]
+    ],
+    gen: makeGen(),
+    tfShelter: makeTfShelter(),
     shelter: makeShelter()
   };
 
@@ -592,13 +749,15 @@
     g.fillRect(Math.round(cx - rx + 2), Math.round(cy - ry), Math.round(rx * 2 - 4), Math.max(2, Math.round(ry * 2 + 1)));
   }
 
-  function drawSam16(g, P, sam, trike, zipRide, carryCount, btNear, now) {
+  function drawSam16(g, P, sam, trike, zipRide, carryCount, btNear, now, opts) {
+    opts = opts || {};
     var p = P(sam.x, sam.y);
+    var zPx = Math.round((sam.z || 0) * 14);
+    var shScale = Math.max(0.55, 1 - (sam.z || 0) * 0.22);
     var fr = sam.moving && !sam.mounted ? Math.floor(sam.anim) % 4 : 0;
-    var bob = sam.moving && (fr & 1) ? -1 : 0;
+    var bob = (sam.moving && (fr & 1) && zPx === 0) ? -1 : 0;
 
     if (zipRide) {
-      // Glowing chiral zipline trolley overhead
       R(g, '#05070b', p[0] - 6, p[1] - 43, 13, 6);
       R(g, '#28c8f0', p[0] - 5, p[1] - 42, 11, 4);
       R(g, '#b8ffff', p[0] - 3, p[1] - 41, 7, 2);
@@ -606,34 +765,50 @@
       drawShadow(g, p[0], p[1] + 2, 5, 1.5);
       p = [p[0], p[1] - 15];
       bob = 0;
+      zPx = 0;
+    }
+
+    if (sam.mounted && sam.veh === 'truck') {
+      p = P(trike.x, trike.y);
+      var tks = spr.truck[trike.dir][Math.floor(trike.anim) % 2];
+      var hlx = trike.dir === 0 ? 30 : trike.dir === 1 ? -30 : trike.dir === 2 ? 20 : -20;
+      var hly = trike.dir >= 2 ? -10 : 10;
+      poly(g, 'rgba(160, 240, 255, 0.16)', [[p[0] + hlx * 0.45, p[1] - 4 - zPx], [p[0] + hlx * 1.45, p[1] + hly - 8], [p[0] + hlx * 1.45, p[1] + hly + 8]]);
+      drawShadow(g, p[0], p[1] + 2, 22 * shScale, 4 * shScale);
+      g.drawImage(tks, p[0] - 28, p[1] - 33 - zPx);
+      // Rear chiral cargo load indicator lights (1..5 glowing cyan bars for 0..40 packages)
+      var bars = Math.min(5, Math.ceil((carryCount || 0) / 8));
+      for (var bi = 0; bi < bars; bi++) {
+        R(g, bi >= 4 ? '#ffe066' : '#58f0ff', p[0] - 10 + bi * 4, p[1] - 27 - zPx, 3, 2);
+      }
+      return;
     }
 
     if (sam.mounted) {
       p = P(trike.x, trike.y);
       var ts = spr.trike[trike.dir][Math.floor(trike.anim) % 2];
-      // Subtle translucent cyan-warm headlight cone on ground
-      var hlx = trike.dir === 0 ? 22 : trike.dir === 1 ? -22 : trike.dir === 2 ? 14 : -14;
-      var hly = trike.dir >= 2 ? -8 : 8;
-      g.fillStyle = 'rgba(130, 235, 255, 0.14)';
-      poly(g, 'rgba(140, 235, 255, 0.15)', [[p[0] + hlx * 0.4, p[1] - 3], [p[0] + hlx * 1.4, p[1] + hly - 6], [p[0] + hlx * 1.4, p[1] + hly + 6]]);
-      drawShadow(g, p[0], p[1] + 1, 15, 2.5);
-      g.drawImage(ts, p[0] - 22, p[1] - 26);
+      var hlx2 = trike.dir === 0 ? 22 : trike.dir === 1 ? -22 : trike.dir === 2 ? 14 : -14;
+      var hly2 = trike.dir >= 2 ? -8 : 8;
+      poly(g, 'rgba(140, 235, 255, 0.15)', [[p[0] + hlx2 * 0.4, p[1] - 3 - zPx], [p[0] + hlx2 * 1.4, p[1] + hly2 - 6], [p[0] + hlx2 * 1.4, p[1] + hly2 + 6]]);
+      drawShadow(g, p[0], p[1] + 1, 15 * shScale, 2.5 * shScale);
+      g.drawImage(ts, p[0] - 22, p[1] - 26 - zPx);
       var sxp = p[0] + (trike.dir === 0 ? -2 : trike.dir === 1 ? 2 : trike.dir === 2 ? 2 : -2);
       g.save();
-      if (sam.face < 0) { g.translate(sxp, 0); g.scale(-1, 1); g.drawImage(spr.sam[0], -11, p[1] - 36); }
-      else g.drawImage(spr.sam[0], sxp - 11, p[1] - 36);
+      if (sam.face < 0) { g.translate(sxp, 0); g.scale(-1, 1); g.drawImage(spr.sam[0], -11, p[1] - 36 - zPx); }
+      else g.drawImage(spr.sam[0], sxp - 11, p[1] - 36 - zPx);
       g.restore();
       return;
     }
 
-    drawShadow(g, p[0], p[1] + 1, 7, 2);
+    drawShadow(g, p[0], p[1] + 1, 7 * shScale, 2 * shScale);
+    var py = p[1] - zPx;
 
-    // Dynamic stacked cargo cases on Sam's back (up to 5 visible stacked cases!)
+    // Dynamic stacked cargo cases on Sam's back
     var stackN = Math.min(5, carryCount || 0);
     if (stackN > 0) {
       var backX = sam.face < 0 ? p[0] + 2 : p[0] - 10;
       for (var s = 0; s < stackN; s++) {
-        var sy = p[1] - 16 - s * 4 + bob + (sam.crouch ? 4 : 0);
+        var sy = py - 16 - s * 4 + bob + (sam.crouch ? 4 : 0);
         R(g, '#05070b', backX, sy, 8, 5);
         R(g, s % 2 ? '#687a90' : '#506074', backX + 1, sy + 1, 6, 3);
         R(g, '#b8cde2', backX + 1, sy + 1, 6, 1);
@@ -644,14 +819,28 @@
     var sp = sam.crouch ? spr.samCrouch : spr.sam[fr];
     if (sam.face < 0) {
       g.save(); g.translate(p[0], 0); g.scale(-1, 1);
-      g.drawImage(sp, -11, p[1] - 30 + bob);
+      g.drawImage(sp, -11, py - 30 + bob);
       g.restore();
     } else {
-      g.drawImage(sp, p[0] - 11, p[1] - 30 + bob);
+      g.drawImage(sp, p[0] - 11, py - 30 + bob);
+    }
+
+    // v23: Speed Skeleton 16-bit silver/cyan leg exoskeleton struts & glowing knee servos
+    if (opts.skelOn && !sam.crouch) {
+      var legY = py - 9 + bob;
+      var lOff = fr === 1 ? -2 : fr === 3 ? 2 : 0;
+      var rOff = -lOff;
+      // Outer silver frame struts on both legs
+      R(g, '#b8d0e8', p[0] - 4 + lOff, legY, 1, 7);
+      R(g, '#58f0ff', p[0] - 4 + lOff, legY + 2, 2, 2); // glowing knee servo
+      R(g, '#b8d0e8', p[0] + 4 + rOff, legY, 1, 7);
+      R(g, '#58f0ff', p[0] + 3 + rOff, legY + 2, 2, 2);
+      // Hip actuator ring
+      R(g, '#88a8c8', p[0] - 4, legY - 1, 9, 1);
     }
 
     // Live Odradek scanner pulse (cyan normal, urgent orange when BTs nearby)
-    var ox = p[0] + (sam.face < 0 ? 6 : -6), oy = p[1] - 25 + bob + (sam.crouch ? 5 : 0);
+    var ox = p[0] + (sam.face < 0 ? 6 : -6), oy = py - 25 + bob + (sam.crouch ? 5 : 0);
     if (btNear) {
       var blink = ((now * 8) | 0) % 2;
       R(g, blink ? '#ff8830' : '#ffe066', ox - 1, oy - 1, 3, 3);
@@ -660,36 +849,91 @@
       R(g, '#9cf8ff', ox, oy, 2, 1);
     }
 
-    if (sam.stun > 0) FONT.draw(g, '!', p[0] - 2, p[1] - 40, '#c75a3a', '#05070b');
+    if (sam.stun > 0) FONT.draw(g, '!', p[0] - 2, py - 40, '#c75a3a', '#05070b');
   }
 
   function drawTrikeParked16(g, P, trike, isNear) {
     var p = P(trike.x, trike.y);
-    drawShadow(g, p[0], p[1] + 1, 15, 2.5);
-    g.drawImage(spr.trike[trike.dir][0], p[0] - 22, p[1] - 26);
-    if (isNear) FONT.draw(g, 'TRIKE', p[0] - 15, p[1] - 36, '#9cf2ff', '#05070b');
+    if (trike.kind === 'truck') {
+      drawShadow(g, p[0], p[1] + 2, 22, 4);
+      g.drawImage(spr.truck[trike.dir][0], p[0] - 28, p[1] - 33);
+      if (isNear) FONT.draw(g, 'TRUCK', p[0] - 15, p[1] - 42, '#9cf2ff', '#05070b');
+    } else {
+      drawShadow(g, p[0], p[1] + 1, 15, 2.5);
+      g.drawImage(spr.trike[trike.dir][0], p[0] - 22, p[1] - 26);
+      if (isNear) FONT.draw(g, 'TRIKE', p[0] - 15, p[1] - 36, '#9cf2ff', '#05070b');
+    }
+  }
+
+  // Helper: 16-bit dark-tar ground handprint (palm + 5 splayed pixel fingers)
+  function drawTarHand(g, x, y, alpha, rev) {
+    g.save();
+    g.globalAlpha = alpha;
+    var c = rev ? '#2888a8' : '#0b0714';
+    var hi = rev ? '#7ff6ff' : '#32244a';
+    R(g, c, x - 2, y, 5, 3);
+    R(g, hi, x - 1, y + 1, 3, 1);
+    // 5 fingers splayed outward
+    R(g, c, x - 3, y - 2, 1, 2);
+    R(g, c, x - 1, y - 3, 1, 3);
+    R(g, c, x + 1, y - 3, 1, 3);
+    R(g, c, x + 3, y - 2, 1, 2);
+    R(g, c, x + 4, y + 1, 2, 1);
+    g.restore();
   }
 
   function drawBT16(g, P, b, sam, tf, now) {
     var p = P(b.x, b.y);
-    var bob = Math.round(Math.sin(now * 2.2 + b.i) * 2.5);
+    var bob = Math.round(Math.sin(now * 2.1 + b.i) * 2.5);
     var fr = Math.floor(now * 2.4 + b.i) % 2;
     var rev = b.rev > 0;
-    // Eerie dark tar ripple ring on ground beneath BT
-    var rr = 7 + ((Math.floor(now * 4 + b.i) % 3));
-    g.fillStyle = rev ? 'rgba(88,240,255,0.28)' : 'rgba(12,8,20,0.58)';
+    var dist = Math.hypot(b.x - sam.x, b.y - sam.y);
+
+    // 1. Eerie dark tar ripple ring on ground beneath BT
+    var rr = 7 + (Math.floor(now * 4 + b.i) % 3);
+    g.fillStyle = rev ? 'rgba(88,240,255,0.28)' : 'rgba(10,7,18,0.62)';
     g.fillRect(p[0] - rr, p[1], rr * 2, 3);
-    g.fillStyle = rev ? 'rgba(180,255,255,0.45)' : 'rgba(72,48,110,0.40)';
+    g.fillStyle = rev ? 'rgba(180,255,255,0.45)' : 'rgba(72,48,110,0.42)';
     g.fillRect(p[0] - rr + 2, p[1] + 1, rr * 2 - 4, 1);
 
+    // 2. Animated tar handprints on ground around nearby BTs!
+    if (dist < 16 || rev) {
+      var stepPh = (now * 2.2 + b.i) % 3;
+      for (var hi = 0; hi < 3; hi++) {
+        var age = (stepPh - hi + 3) % 3;
+        var a = Math.max(0, 0.78 - age * 0.26);
+        if (a <= 0.05) continue;
+        var ang = Math.atan2(sam.y - b.y, sam.x - b.x) + (hi - 1) * 0.65;
+        var hx = p[0] + Math.round(Math.cos(ang) * (8 + hi * 5));
+        var hy = p[1] + Math.round(Math.sin(ang) * (4 + hi * 2.5));
+        drawTarHand(g, hx, hy, a, rev);
+      }
+    }
+
+    // 3. Animated rising umbilical cord stretching cleanly upward from BT torso into sky/mist
+    var cordTop = p[1] - 88 + bob;
+    var cordBot = p[1] - 28 + bob;
+    for (var uy = cordBot; uy >= cordTop; uy--) {
+      var progress = (cordBot - uy) / 60;
+      var ux = p[0] + Math.round(Math.sin(now * 2.4 + uy * 0.16 + b.i) * (1.2 + progress * 2.2));
+      var ca = Math.max(0.12, (rev ? 0.9 : 0.75) * (1 - progress * 0.72));
+      g.fillStyle = rev ? 'rgba(88,240,255,' + ca.toFixed(2) + ')' : 'rgba(14,10,24,' + ca.toFixed(2) + ')';
+      g.fillRect(ux - 1, uy, 2, 1);
+      if (uy % 2 === 0) {
+        g.fillStyle = rev ? 'rgba(200,255,255,' + ca.toFixed(2) + ')' : 'rgba(92,72,130,' + (ca * 0.75).toFixed(2) + ')';
+        g.fillRect(ux, uy, 1, 1);
+      }
+    }
+
+    // 4. Detailed hovering humanoid BT Gazer sprite
     g.save();
-    g.globalAlpha = rev ? 0.94 : (tf > 0 ? 0.84 : 0.76);
+    g.globalAlpha = rev ? 0.95 : (tf > 0 ? 0.88 : 0.80);
     var im = rev ? spr.btRev[fr] : spr.bt[fr];
-    if (b.face < 0) { g.translate(p[0], 0); g.scale(-1, 1); g.drawImage(im, -12, p[1] - 40 + bob); }
-    else g.drawImage(im, p[0] - 12, p[1] - 40 + bob);
+    if (b.face < 0) { g.translate(p[0], 0); g.scale(-1, 1); g.drawImage(im, -14, p[1] - 54 + bob); }
+    else g.drawImage(im, p[0] - 14, p[1] - 54 + bob);
     g.restore();
 
-    if (b.state === 'chase') FONT.draw(g, '!', p[0] - 2, p[1] - 48 + bob, '#ff6848', '#05070b');
+    if (b.state === 'chase') FONT.draw(g, '!', p[0] - 2, p[1] - 62 + bob, '#ff6848', '#05070b');
   }
 
   function drawMule16(g, P, m, now, alerts) {
@@ -885,7 +1129,144 @@
     }
   }
 
+
+  /* ---- v23: 16-Bit SNES Private Room Interior (256x224) ---- */
+  function drawPrivateRoom16(g, room, now) {
+    // Deep Bridges slate backdrop
+    R(g, '#070a10', 0, 0, 256, 224);
+
+    // Back wall (armored Bridges steel panels)
+    R(g, '#121a26', 8, 18, 240, 96);
+    for (var px = 8; px < 248; px += 24) {
+      R(g, '#0a0f18', px, 18, 1, 96);
+      R(g, '#1d293b', px + 1, 19, 22, 94);
+      R(g, '#283850', px + 2, 20, 20, 1);
+    }
+    // Iconic horizontal cyan Bridges LED trim strip along ceiling & wainscoting
+    R(g, '#05070b', 8, 24, 240, 4);
+    R(g, '#20a8cc', 10, 25, 236, 2);
+    R(g, '#9cf8ff', 16, 25, 224, 1);
+    R(g, '#0d141e', 8, 108, 240, 6);
+    R(g, '#1f7c9c', 10, 110, 236, 2);
+
+    // Floor: 16-bit tiled metallic Bridges deck
+    R(g, '#161e2b', 8, 114, 240, 56);
+    for (var fy = 114; fy < 170; fy += 8) {
+      R(g, '#0c111a', 8, fy, 240, 1);
+      for (var fx = 8 + ((fy / 8) % 2) * 16; fx < 248; fx += 32) {
+        R(g, '#1e293a', fx, fy + 1, 15, 6);
+      }
+    }
+
+    // 1. Back-left: Shower / Decon Pod
+    R(g, '#05070b', 14, 34, 34, 78);
+    R(g, '#1a2e40', 16, 36, 30, 74);
+    R(g, '#2a5672', 18, 38, 26, 68);
+    R(g, '#7ff6ff', 20, 40, 2, 60); // glass highlight
+    R(g, '#58f0ff', 26, 37, 10, 2); // shower head glow
+    FONT.draw(g, 'SHWR', 19, 101, '#9cf2ff', '#05070b');
+
+    // 2. Left-foreground: Sam's Bridges Bunk Bed (with Sam sitting/resting!)
+    R(g, '#05070b', 14, 116, 70, 34);
+    R(g, '#2a3648', 16, 118, 66, 30);
+    R(g, '#1d2d44', 18, 120, 58, 20); // navy blanket
+    R(g, '#324c70', 18, 120, 58, 6);  // top fold
+    R(g, '#d8e4f0', 19, 122, 14, 9);  // pillow
+    R(g, '#96aec8', 20, 128, 12, 2);
+    // Sam sitting on the bunk!
+    var sBob = Math.round(Math.sin(now * 2) * 0.6);
+    g.drawImage(spr.sam[0], 38, 97 + sBob);
+    if (room.skelOn) {
+      R(g, '#58f0ff', 44, 120 + sBob, 2, 2);
+      R(g, '#58f0ff', 50, 120 + sBob, 2, 2);
+    }
+
+    // 3. Center: Table with Energy Drink cans & Chiral Canteen
+    R(g, '#05070b', 94, 124, 58, 24);
+    R(g, '#344256', 96, 126, 54, 14);
+    R(g, '#526884', 96, 126, 54, 3);
+    R(g, '#1b2330', 98, 140, 6, 8);
+    R(g, '#1b2330', 142, 140, 6, 8);
+    // 3 glowing energy drink cans + chiral canteen
+    for (var ci = 0; ci < 3; ci++) {
+      R(g, '#05070b', 102 + ci * 10, 119, 7, 9);
+      R(g, '#286884', 103 + ci * 10, 120, 5, 7);
+      R(g, '#ffe066', 103 + ci * 10, 122, 5, 2);
+      R(g, '#9cf8ff', 104 + ci * 10, 120, 2, 1);
+    }
+    R(g, '#05070b', 134, 118, 10, 10);
+    R(g, '#4a6078', 135, 119, 8, 8);
+    R(g, '#58f0ff', 137, 121, 4, 3);
+
+    // 4. Back-center: BB Pod on stand (glowing amber!)
+    R(g, '#05070b', 106, 58, 28, 52);
+    R(g, '#263244', 108, 92, 24, 16); // stand
+    R(g, '#4a5e78', 110, 94, 20, 3);
+    // Amber glass pod
+    R(g, '#05070b', 110, 62, 20, 30);
+    R(g, '#9c5c18', 112, 64, 16, 26);
+    R(g, '#d89028', 113, 66, 14, 22);
+    R(g, '#ffe078', 115, 68, 4, 14); // glass gleam
+    // Tiny floating BB silhouette inside
+    var bbY = 74 + Math.round(Math.sin(now * 2.5) * 1.5);
+    R(g, '#6a3810', 118, bbY, 5, 5);
+    R(g, '#884a18', 119, bbY + 5, 4, 5);
+    // Floating pixel hearts when BB was soothed!
+    if (room.bbHeart > 0) {
+      for (var hi = 0; hi < 3; hi++) {
+        var hy = 58 - Math.round((1.8 - room.bbHeart) * 14) - hi * 7;
+        var hx = 112 + hi * 7 + Math.round(Math.sin(now * 6 + hi) * 2);
+        R(g, '#ff6888', hx, hy, 2, 2); R(g, '#ff6888', hx + 3, hy, 2, 2);
+        R(g, '#ff98b0', hx + 1, hy + 1, 3, 2); R(g, '#ff6888', hx + 2, hy + 3, 1, 1);
+      }
+    }
+    FONT.draw(g, 'BB POD', 103, 49, '#ffe078', '#05070b');
+
+    // 5. Back-right: Gear & Speed Skeleton Rack + Wall Terminal
+    R(g, '#05070b', 148, 36, 46, 74);
+    R(g, '#162030', 150, 38, 42, 70);
+    // Speed Skeleton frame hanging on rack
+    R(g, room.skelOn ? '#58f0ff' : '#4a5a70', 156, 46, 12, 2);
+    R(g, room.skelOn ? '#b8d4ee' : '#58687c', 157, 48, 2, 22);
+    R(g, room.skelOn ? '#b8d4ee' : '#58687c', 165, 48, 2, 22);
+    R(g, room.skelOn ? '#58f0ff' : '#3a4a5e', 156, 57, 4, 3);
+    R(g, room.skelOn ? '#58f0ff' : '#3a4a5e', 164, 57, 4, 3);
+    // Wall terminal screen
+    R(g, '#05070b', 173, 46, 16, 14);
+    R(g, '#0d3648', 174, 47, 14, 12);
+    R(g, '#58f0ff', 176, 49, 10, 2);
+    R(g, '#9cf2ff', 176, 53, 7, 1);
+    R(g, '#ffe066', 176, 56, 8, 1);
+    FONT.draw(g, 'GEAR', 158, 99, '#9cf2ff', '#05070b');
+
+    // 6. Far right: Armored Bulkhead Door to Surface
+    R(g, '#05070b', 202, 34, 40, 78);
+    R(g, '#222f42', 204, 36, 36, 74);
+    R(g, '#344760', 208, 40, 28, 66);
+    R(g, '#0a0f18', 221, 40, 2, 66);
+    R(g, '#28d8f0', 214, 44, 16, 3);
+    FONT.draw(g, 'EXIT', 210, 52, '#9cf2ff', '#05070b');
+
+    // Header bar
+    R(g, '#0b0f16', 0, 0, 256, 16);
+    R(g, '#28d8f0', 0, 15, 256, 1);
+    var title = (room.name || 'PRIVATE ROOM').toUpperCase();
+    if (title.length > 34) title = title.slice(0, 34);
+    FONT.center(g, title, 4, '#9cf2ff', '#05070b');
+
+    // Status strip above buttons
+    R(g, '#0a0f18', 8, 154, 240, 14);
+    R(g, '#26384e', 8, 154, 240, 1);
+    var stLine = 'SKEL:' + (room.skelOn ? 'ON' : 'OFF') + '  PCC:' + room.pccN + '  VEH:' + (room.vehKind === 'truck' ? 'TRUCK' : 'TRIKE');
+    FONT.draw(g, stLine, 14, 158, '#d6e8f8', '#05070b');
+    if (room.msg && room.msgT > 0) {
+      UI.box(g, 18, 134, 220, 18, '#0b1824');
+      FONT.center(g, room.msg, 139, '#ffe89a', '#05070b');
+    }
+  }
+
   root.CR1GFX = {
+    drawPrivateRoom: drawPrivateRoom16,
     tiles: tiles,
     spr: spr,
     paintTile: paintTile,
