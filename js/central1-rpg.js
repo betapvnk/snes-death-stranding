@@ -630,17 +630,32 @@
   }
 
   /* ---- World Entity Initialization ---- */
+  function snapWalkable(M, x, y) {
+    x = Math.max(4, Math.min(M.W - 5, Math.round(x)));
+    y = Math.max(4, Math.min(M.H - 5, Math.round(y)));
+    if (M.isWalkable && M.isWalkable(x, y)) return [x, y];
+    for (var r = 1; r <= 14; r++) {
+      for (var a = 0; a < 16; a++) {
+        var tx = Math.round(x + Math.cos(a / 16 * 6.283) * r);
+        var ty = Math.round(y + Math.sin(a / 16 * 6.283) * r);
+        if (tx >= 4 && ty >= 4 && tx < M.W - 4 && ty < M.H - 4 && M.isWalkable && M.isWalkable(tx, ty)) return [tx, ty];
+      }
+    }
+    return [x, y];
+  }
   function initWorld(sv, M) {
     ensureSave(sv);
     var W = M.W, H = M.H;
-    relicPos = { x: Math.round(0.34 * W), y: Math.round(0.34 * H) };
+    var rp = snapWalkable(M, 0.34 * W, 0.34 * H);
+    relicPos = { x: rp[0], y: rp[1] };
     bosses = BOSS_DEFS.map(function (d) {
       var cd = sv.rpg.bossCd[d.id] || 0;
       var alive = Date.now() >= cd;
+      var bp = snapWalkable(M, d.nx * W, d.ny * H);
       return {
         def: d, id: d.id, name: d.name,
-        homeX: Math.round(d.nx * W), homeY: Math.round(d.ny * H),
-        x: Math.round(d.nx * W), y: Math.round(d.ny * H),
+        homeX: bp[0], homeY: bp[1],
+        x: bp[0], y: bp[1],
         hp: d.maxHp, maxHp: d.maxHp,
         alive: alive, diss: 0, flash: 0, anim: 0,
         state: 'idle', atkT: 2.0, windup: 0, ringX: 0, ringY: 0, ringR: 0

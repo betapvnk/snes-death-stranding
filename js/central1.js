@@ -1,5 +1,5 @@
 /* Central Region 1 - playable test scene (sandbox).
-   Uses the 960x1984 tile world from js/central1-map.js, streamed as 16x16 chunks with a capped LRU canvas cache.
+   Uses the 752x1552 tile world from js/central1-map.js, streamed as 16x16 chunks with a capped LRU canvas cache.
    Sandbox gear: infinite-ammo Hematic Grenade Launcher with auto-lock aiming, regenerating blood, rideable Reverse Trike,
    and Fragile Jump fast travel from the Cufflinks map. Original 16-bit designs. */
 (function(){
@@ -120,6 +120,54 @@ var C1=window.C1={},sv,sam,cam,trike,mules,bts,shots,bursts,toasts,banner,mapOpe
 
 function blocked(x,y,r){r=r||0.22;return !free(x-r,y-r)||!free(x+r,y-r)||!free(x-r,y+r)||!free(x+r,y+r);}
 function nearFree(x,y){if(!blocked(x,y))return [x,y];for(var rr=1;rr<16;rr++)for(var a=0;a<16;a++){var px=x+Math.cos(a/16*6.283)*rr*0.5,py=y+Math.sin(a/16*6.283)*rr*0.5;if(!blocked(px,py))return [px,py];}return [x,y];}
+function safeWalkable(x,y){
+  var cx=Math.max(8,Math.min(W-9,isFinite(x)?x:LM.lake_knot.x+0.5));
+  var cy=Math.max(8,Math.min(HH-9,isFinite(y)?y:LM.lake_knot.y+LM.lake_knot.r+2.5));
+  if(!blocked(cx,cy))return [cx,cy];
+  for(var rr=1;rr<=48;rr++)for(var a=0;a<16;a++){var px=cx+Math.cos(a/16*6.283)*rr*0.5,py=cy+Math.sin(a/16*6.283)*rr*0.5;if(px>=6&&py>=6&&px<W-6&&py<HH-6&&!blocked(px,py))return [px,py];}
+  var lk=LM.lake_knot;return nearFree(lk.x+0.5,lk.y+lk.r+2.5);
+}
+function migrateSaveV27(s){
+  if(!s)return;
+  if(s.mapVer>=27){s.mapW=W;s.mapH=HH;return;}
+  var hasData=(s.x!=null||s.px!=null||s.tx!=null||s.cg||s.likes14||s.rpg||(Array.isArray(s.zips)&&s.zips.length)||(Array.isArray(s.route)&&s.route.length));
+  if(!hasData){s.mapVer=27;s.mapW=W;s.mapH=HH;return;}
+  var oldW=s.mapW||960,oldH=s.mapH||1984;
+  var sx=W/oldW,sy=HH/oldH;
+  function clX(v){return +Math.max(4,Math.min(W-5,v*sx)).toFixed(1);}
+  function clY(v){return +Math.max(4,Math.min(HH-5,v*sy)).toFixed(1);}
+  var ox=(s.x!=null?s.x:s.px),oy=(s.y!=null?s.y:s.py);
+  if(isFinite(ox)&&isFinite(oy)){var sp=safeWalkable(ox*sx,oy*sy);s.x=+sp[0].toFixed(2);s.y=+sp[1].toFixed(2);if(s.px!=null)s.px=s.x;if(s.py!=null)s.py=s.y;}
+  if(isFinite(s.tx)&&isFinite(s.ty)){var tp=safeWalkable(s.tx*sx,s.ty*sy);s.tx=+tp[0].toFixed(2);s.ty=+tp[1].toFixed(2);}
+  if(Array.isArray(s.route)){s.route=s.route.filter(function(p){return Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1]);}).map(function(p){return [clX(p[0]),clY(p[1])];});}
+  if(Array.isArray(s.cry)){s.cry=s.cry.filter(function(c){return Array.isArray(c)&&isFinite(c[0])&&isFinite(c[1]);}).map(function(c){return [clX(c[0]),clY(c[1])];});}
+  ['signs','gens','shlts'].forEach(function(k){if(Array.isArray(s[k]))s[k]=s[k].map(function(o){if(o&&isFinite(o.x)&&isFinite(o.y)){o.x=clX(o.x);o.y=clY(o.y);}return o;});});
+  if(Array.isArray(s.lad)){s.lad=s.lad.map(function(L){if(L&&Array.isArray(L.tiles)){L.tiles=L.tiles.map(function(t){return [Math.max(2,Math.min(W-3,Math.round(t[0]*sx))),Math.max(2,Math.min(HH-3,Math.round(t[1]*sy)))];});}return L;});}
+  if(Array.isArray(s.zips)){
+    s.zips=s.zips.filter(function(z){return z&&!z.starter&&!z.builtin&&!z.fac&&!z.sh&&isFinite(z.x)&&isFinite(z.y);}).map(function(z){
+      var zp=safeWalkable(z.x*sx,z.y*sy);return {x:+zp[0].toFixed(1),y:+zp[1].toFixed(1)};
+    });
+  }
+  s.v23Zips=0;s.v27Zips=0;
+  if(s.ex&&oldW!==W){
+    try{
+      var oldMX=Math.ceil(oldW/8),oldMY=Math.ceil(oldH/8),ob=atob(s.ex);
+      var newEx=new Uint8Array(Math.ceil(MX*MY/8));
+      for(var ey=0;ey<oldMY;ey++)for(var ex=0;ex<oldMX;ex++){
+        var oi=ey*oldMX+ex;if((oi>>3)>=ob.length)continue;
+        if((ob.charCodeAt(oi>>3)>>(oi&7))&1){
+          var nx=Math.min(MX-1,Math.floor(ex*sx)),ny=Math.min(MY-1,Math.floor(ey*sy));
+          var ni=ny*MX+nx;newEx[ni>>3]|=1<<(ni&7);
+        }
+      }
+      var es="";for(var ei=0;ei<newEx.length;ei+=3){var n=(newEx[ei]<<16)|((newEx[ei+1]||0)<<8)|(newEx[ei+2]||0);es+=btoa(String.fromCharCode((n>>16)&255,(n>>8)&255,n&255));}
+      s.ex=es;
+    }catch(e){s.ex="";}
+  }
+  s.wc={};s.btcd={};
+  s.mapVer=27;s.mapW=W;s.mapH=HH;
+  LS.set(SK,s);
+}
 function say(who,text,t){toasts.length=0;toasts.push({who:who,text:text,t:t||3.2});}
 function save(){if(!sv)return;sv.x=sam.x;sv.y=sam.y;sv.tx=trike.x;sv.ty=trike.y;sv.ex=exEncode();sv.time=st.time;sv.vis=lmIn;LS.set(SK,sv);}
 function btZoneAt(x,y){return M.inBT((x)/W,(y)/HH);}
@@ -160,9 +208,11 @@ C1.start=function(o){o=o||{};
   sv=LS.get(SK,null)||{ex:"",vis:{},time:0};
   sv.vis=sv.vis||{};
   tileC={};tileOrder=[];cvC={};cvOrder=[];builds=0;mapCv=null;mapDirty=true;
+  migrateSaveV27(sv);
   exDecode(sv.ex);
   var lk=LM.lake_knot,p=nearFree(lk.x+0.5,lk.y+lk.r+2.5);
-  if(sv.x&&!o.reset)p=nearFree(sv.x,sv.y);
+  var svX=(sv.x!=null?sv.x:sv.px),svY=(sv.y!=null?sv.y:sv.py);
+  if(isFinite(svX)&&isFinite(svY)&&!o.reset)p=safeWalkable(svX,svY);
   if(o.at&&isFinite(o.at[0])&&isFinite(o.at[1]))p=nearFree(o.at[0]+0.5,o.at[1]+0.5);
   sam={x:p[0],y:p[1],z:0,vz:0,face:-1,fx:0,fy:1,anim:0,stun:0,blood:100,stam:100,moving:false,jogging:false,crouch:false,silent:false,hidden:false,mounted:false,veh:"foot",tile:0,nearBT:99};
   var tp=(sv.tx&&!o.reset&&!o.at)?[sv.tx,sv.ty]:null;
@@ -1266,13 +1316,16 @@ function initV18(){
   if(sv.signIdx==null)sv.signIdx=0;
   if(sv.zipN==null)sv.zipN=maxStock();
   if(!Array.isArray(sv.zips))sv.zips=[];
-  if(!sv.v23Zips&&X.buildMasterZiplines){
+  if((!sv.v27Zips||!sv.v23Zips)&&X.buildMasterZiplines){
+    sv.zips=sv.zips.filter(function(z){return z&&!z.starter&&!z.builtin&&!z.fac&&!z.sh;});
     var master=X.buildMasterZiplines(LM,WARPS,nearFree);
     master.forEach(function(mz){
-      var dup=sv.zips.some(function(ez){return Math.hypot(ez.x-mz.x,ez.y-mz.y)<8;});
+      var dup=null;
+      for(var zi=0;zi<sv.zips.length;zi++){if(Math.hypot(sv.zips[zi].x-mz.x,sv.zips[zi].y-mz.y)<8){dup=sv.zips[zi];break;}}
       if(!dup)sv.zips.push(mz);
+      else{if(mz.fac)dup.fac=mz.fac;if(mz.sh)dup.sh=mz.sh;}
     });
-    sv.v23Zips=1;
+    sv.v23Zips=1;sv.v27Zips=1;
   }
   chipPts=X.CHIPS.map(function(c){var q=nearFree(c.nx*W+0.5,c.ny*HH+0.5);return {id:c.id,title:c.title,hint:c.hint,lore:c.lore,x:+q[0].toFixed(1),y:+q[1].toFixed(1)};});
   springPts=X.SPRINGS.map(function(sp){var q=nearFree(sp.nx*W+0.5,sp.ny*HH+0.5);return {id:sp.id,name:sp.name,x:+q[0].toFixed(1),y:+q[1].toFixed(1)};});

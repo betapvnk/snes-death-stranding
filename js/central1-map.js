@@ -6,8 +6,8 @@
 (function (root) {
   'use strict';
 
-  var W = 960, H = 1984;          // portrait, W/H = 0.484 (source image 1500x3099)
-  var CHUNK = 16, CW = W / CHUNK, CH = H / CHUNK;   // 60 x 124 chunks
+  var W = 752, H = 1552;          // portrait, W/H = 0.4845 (v27: ~22% tighter than 960x1984)
+  var CHUNK = 16, CW = W / CHUNK, CH = H / CHUNK;   // 47 x 97 chunks
   var WALK_SPEED = 2.6;           // tiles/s, Sam normal walk in js/ep2.js
   var JOG_SPEED = 4.3;
 

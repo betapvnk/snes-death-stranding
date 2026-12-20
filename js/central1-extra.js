@@ -117,9 +117,9 @@
 
   /* Starter zipline pylons along Lake Knot -> Engineer corridor (spaced ~46 tiles apart, inside 50-tile base range) */
   var STARTER_ZIPS = [
-    { x: 733, y: 543, starter: 1 },
-    { x: 706, y: 581, starter: 1 },
-    { x: 678, y: 619, starter: 1 }
+    { x: 574, y: 425, starter: 1 },
+    { x: 553, y: 455, starter: 1 },
+    { x: 531, y: 484, starter: 1 }
   ];
 
   /* Hologram Sign definitions */
