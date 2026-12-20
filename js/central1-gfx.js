@@ -825,17 +825,17 @@
       g.drawImage(sp, p[0] - 11, py - 30 + bob);
     }
 
-    // v23: Speed Skeleton 16-bit silver/cyan leg exoskeleton struts & glowing knee servos
+    // v26: Swappable Skeleton 16-bit leg exoskeleton struts (Cyan=Speed, Gold=Power, Emerald=All-Terrain)
     if (opts.skelOn && !sam.crouch) {
       var legY = py - 9 + bob;
       var lOff = fr === 1 ? -2 : fr === 3 ? 2 : 0;
       var rOff = -lOff;
-      // Outer silver frame struts on both legs
-      R(g, '#b8d0e8', p[0] - 4 + lOff, legY, 1, 7);
-      R(g, '#58f0ff', p[0] - 4 + lOff, legY + 2, 2, 2); // glowing knee servo
-      R(g, '#b8d0e8', p[0] + 4 + rOff, legY, 1, 7);
-      R(g, '#58f0ff', p[0] + 3 + rOff, legY + 2, 2, 2);
-      // Hip actuator ring
+      var skCol = opts.skelKind === 'power' ? '#ffe066' : opts.skelKind === 'terrain' ? '#48f098' : '#58f0ff';
+      var skFrame = opts.skelKind === 'power' ? '#e8d498' : opts.skelKind === 'terrain' ? '#98e0b8' : '#b8d0e8';
+      R(g, skFrame, p[0] - 4 + lOff, legY, 1, 7);
+      R(g, skCol, p[0] - 4 + lOff, legY + 2, 2, 2); // glowing knee servo
+      R(g, skFrame, p[0] + 4 + rOff, legY, 1, 7);
+      R(g, skCol, p[0] + 3 + rOff, legY + 2, 2, 2);
       R(g, '#88a8c8', p[0] - 4, legY - 1, 9, 1);
     }
 

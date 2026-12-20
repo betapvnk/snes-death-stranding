@@ -953,6 +953,7 @@
   var motes = [];
   var dlg = null;   // { npc, pages, page, chars }
   var shopOpen = false;
+  var shopTab = 'buy'; // 'buy' | 'craft'
   var shopSel = 0;
   var shopMsg = '';
   var shopMsgT = 0;
@@ -980,6 +981,7 @@
     cam = { x: player.x, y: player.y };
     dlg = null;
     shopOpen = false;
+    shopTab = 'buy';
     shopSel = 0;
     shopMsg = '';
     shopMsgT = 0;
@@ -1050,7 +1052,8 @@
   function openNpcDialogue(npc, ctx) {
     if (!npc) return;
     npc.face = player.x < npc.x ? -1 : 1;
-    var pages = typeof npc.lines === 'function' ? npc.lines(ctx) : (npc.lines || ['KEEP ON KEEPING ON, SAM!']);
+    var qPages = (root.C1RPG && ctx && ctx.sv) ? root.C1RPG.handleNpcQuestTalk(ctx.sv, npc.id, ctx) : null;
+    var pages = qPages || (typeof npc.lines === 'function' ? npc.lines(ctx) : (npc.lines || ['KEEP ON KEEPING ON, SAM!']));
     dlg = { npc: npc, pages: pages, page: 0, chars: 0 };
     if (root.SND && root.SND.sel) root.SND.sel();
   }
@@ -1089,33 +1092,51 @@
     var IN = root.IN, UI = root.UI, SND = root.SND;
     if (shopMsgT > 0) shopMsgT = Math.max(0, shopMsgT - dt);
 
-    // 1. Shop UI active
+    // 1. Shop & Crafting UI active
     if (shopOpen) {
+      var isCraft = shopTab === 'craft' && !!root.C1RPG;
+      var listLen = isCraft ? root.C1RPG.CRAFT_ITEMS.length : SHOP_ITEMS.length;
+      function doCraft(idx) {
+        if (!root.C1RPG || !ctx || !ctx.sv) return false;
+        var res = root.C1RPG.craftItem(ctx.sv, idx);
+        shopMsg = res.msg; shopMsgT = 2.6;
+        if (res.ok) { if (ctx.save) ctx.save(); if (SND && SND.chime) SND.chime(); }
+        else if (SND && SND.blip) SND.blip(1);
+        return res.ok;
+      }
       if (IN.ed.skip || IN.ed.menu || IN.ed.map) {
         shopOpen = false;
         if (SND && SND.sel) SND.sel();
         return;
       }
-      if (IN.ed.up) { shopSel = (shopSel + SHOP_ITEMS.length - 1) % SHOP_ITEMS.length; if (SND && SND.sel) SND.sel(); }
-      if (IN.ed.down) { shopSel = (shopSel + 1) % SHOP_ITEMS.length; if (SND && SND.sel) SND.sel(); }
-      if (IN.ed.grab || IN.ed.enter) { buyShopItem(shopSel, ctx); return; }
+      if (IN.ed.left || IN.ed.right) {
+        shopTab = shopTab === 'buy' ? 'craft' : 'buy';
+        shopSel = 0; shopMsgT = 0;
+        if (SND && SND.sel) SND.sel();
+      }
+      if (IN.ed.up) { shopSel = (shopSel + listLen - 1) % listLen; if (SND && SND.sel) SND.sel(); }
+      if (IN.ed.down) { shopSel = (shopSel + 1) % listLen; if (SND && SND.sel) SND.sel(); }
+      if (IN.ed.grab || IN.ed.enter) { if (isCraft) doCraft(shopSel); else buyShopItem(shopSel, ctx); return; }
       if (IN.taps && IN.taps.length) {
         for (var ti = 0; ti < IN.taps.length; ti++) {
           var t = IN.taps[ti];
+          // BUY / CRAFT header tabs
+          if (UI.hit(t, 4, 2, 46, 15)) { shopTab = 'buy'; shopSel = 0; shopMsgT = 0; if (SND && SND.sel) SND.sel(); continue; }
+          if (UI.hit(t, 53, 2, 54, 15)) { shopTab = 'craft'; shopSel = 0; shopMsgT = 0; if (SND && SND.sel) SND.sel(); continue; }
           // Item rows: y = 22 + i * 21, h = 19
           var handled = false;
-          for (var si = 0; si < SHOP_ITEMS.length; si++) {
+          for (var si = 0; si < listLen; si++) {
             var ry = 22 + si * 21;
             if (UI.hit(t, 6, ry, 244, 19)) {
-              if (shopSel === si) buyShopItem(si, ctx);
+              if (shopSel === si) { if (isCraft) doCraft(si); else buyShopItem(si, ctx); }
               else { shopSel = si; if (SND && SND.sel) SND.sel(); }
               handled = true;
               break;
             }
           }
           if (handled) continue;
-          // BUY button
-          if (UI.hit(t, 8, 203, 146, 17)) { buyShopItem(shopSel, ctx); continue; }
+          // BUY / CRAFT button
+          if (UI.hit(t, 8, 203, 146, 17)) { if (isCraft) doCraft(shopSel); else buyShopItem(shopSel, ctx); continue; }
           // CLOSE button
           if (UI.hit(t, 160, 203, 88, 17)) { shopOpen = false; if (SND && SND.sel) SND.sel(); continue; }
         }
@@ -1251,13 +1272,62 @@
   /* ---------------- 16-bit Isometric Renderer ---------------- */
   function drawShopUI(g, ctx) {
     var UI = root.UI, FONT = root.FONT;
+    var isCraft = shopTab === 'craft' && !!root.C1RPG && !!ctx.sv && !!ctx.sv.rpg;
     R(g, '#070a10', 0, 0, 256, 224);
-    // Header
+    // Header with BUY | CRAFT tabs + CG / Mats
     R(g, '#0e1624', 0, 0, 256, 19);
     R(g, '#3a5470', 0, 19, 256, 1);
-    FONT.draw(g, 'CHIRALIUM EXCHANGE', 6, 6, '#58f0ff', '#05070b');
-    var cgTxt = 'CG: ' + ctx.cg;
-    FONT.draw(g, cgTxt, 250 - cgTxt.length * 6, 6, '#ffe89a', '#05070b');
+    R(g, '#05070b', 3, 1, 48, 17);
+    R(g, !isCraft ? '#58f0ff' : '#2e4054', 4, 2, 46, 15);
+    R(g, !isCraft ? '#103042' : '#0b121c', 5, 3, 44, 13);
+    FONT.draw(g, 'BUY', 18, 6, !isCraft ? '#d8ffff' : '#7f93a8', '#05070b');
+    R(g, '#05070b', 52, 1, 56, 17);
+    R(g, isCraft ? '#ffe066' : '#2e4054', 53, 2, 54, 15);
+    R(g, isCraft ? '#2c220c' : '#0b121c', 54, 3, 52, 13);
+    FONT.draw(g, 'CRAFT', 65, 6, isCraft ? '#ffe89a' : '#7f93a8', '#05070b');
+    var cgTxt = isCraft
+      ? (ctx.cg + 'CG ' + ctx.sv.rpg.mats.core + 'CR ' + ctx.sv.rpg.mats.alloy + 'AL')
+      : ('CG: ' + ctx.cg);
+    FONT.draw(g, cgTxt, 252 - cgTxt.length * 6, 6, '#ffe89a', '#05070b');
+
+    if (isCraft) {
+      var list = root.C1RPG.CRAFT_ITEMS;
+      var svR = ctx.sv.rpg;
+      for (var ci = 0; ci < list.length; ci++) {
+        var cIt = list[ci], cry = 22 + ci * 21, cSel = ci === shopSel;
+        var owned = !!svR.owned[cIt.key];
+        var eqp = svR.eq[cIt.slot] === cIt.id;
+        var canC = !owned && ctx.cg >= cIt.cg && svR.mats.core >= cIt.core && svR.mats.alloy >= cIt.alloy;
+        R(g, '#05070b', 5, cry - 1, 246, 20);
+        R(g, cSel ? '#ffe066' : '#2a3a4e', 6, cry, 244, 18);
+        R(g, cSel ? '#182838' : '#101824', 7, cry + 1, 242, 16);
+        var cBadge = eqp ? ' (EQP)' : (owned ? ' (OWN)' : '');
+        FONT.draw(g, (cSel ? '>' : ' ') + cIt.name + cBadge, 10, cry + 5, cSel ? '#ffffff' : (owned ? '#78d898' : '#c8d8e8'), '#05070b');
+        var costStr = owned ? (eqp ? 'ACTIVE' : 'EQUIP') : (cIt.cg + 'G' + (cIt.core ? ' ' + cIt.core + 'C' : '') + (cIt.alloy ? ' ' + cIt.alloy + 'A' : ''));
+        var costCol = owned ? '#58e898' : (canC ? '#ffe89a' : '#ff7868');
+        FONT.draw(g, costStr, 246 - costStr.length * 6, cry + 5, costCol, '#05070b');
+      }
+      var sCraft = list[shopSel];
+      UI.box(g, 6, 171, 244, 29, shopMsgT > 0 ? '#142a20' : '#0d1420');
+      if (shopMsgT > 0) {
+        FONT.center(g, shopMsg.slice(0, 39), 181, '#ffe89a', '#05070b');
+      } else if (sCraft) {
+        var cLines = FONT.wrap(sCraft.desc, 38).slice(0, 2);
+        for (var cli = 0; cli < cLines.length; cli++) FONT.draw(g, cLines[cli], 12, 176 + cli * 10, '#a8e8ff', '#05070b');
+      }
+      var sOwned = !!svR.owned[sCraft.key];
+      var sCan = sOwned || (ctx.cg >= sCraft.cg && svR.mats.core >= sCraft.core && svR.mats.alloy >= sCraft.alloy);
+      var cBtnLbl = sOwned ? 'EQUIP GEAR' : 'CRAFT & EQUIP';
+      R(g, '#05070b', 7, 202, 148, 19);
+      R(g, sCan ? '#ffe066' : '#3a4658', 8, 203, 146, 17);
+      R(g, sCan ? '#2a2410' : '#131922', 9, 204, 144, 15);
+      FONT.draw(g, cBtnLbl, 8 + Math.round((146 - cBtnLbl.length * 6) / 2), 208, sCan ? '#ffe89a' : '#6c7a8c', '#05070b');
+      R(g, '#05070b', 159, 202, 90, 19);
+      R(g, '#58f0ff', 160, 203, 88, 17);
+      R(g, '#102430', 161, 204, 86, 15);
+      FONT.draw(g, 'CLOSE', 160 + Math.round((88 - 30) / 2), 208, '#c8fff8', '#05070b');
+      return;
+    }
 
     var up = ctx.getUpgrades();
     for (var i = 0; i < SHOP_ITEMS.length; i++) {
@@ -1273,7 +1343,7 @@
       R(g, sel ? '#182838' : '#101824', 7, ry + 1, 242, 16);
 
       var badge = '';
-      if (it.maxLv === 1) badge = lv >= 1 ? ' [ON]' : '';
+      if (it.maxLv === 1) badge = lv >= 1 ? ' (ON)' : '';
       else if (it.maxLv > 1) badge = ' LV' + lv + '/' + it.maxLv;
 
       FONT.draw(g, (sel ? '>' : ' ') + it.name + badge, 10, ry + 5, sel ? '#ffffff' : (isMax ? '#78d898' : '#c8d8e8'), '#05070b');
@@ -1453,8 +1523,18 @@
             g.drawImage(spr, np[0] - 9, np[1] - 25);
           }
           g.restore();
+          // v26 RPG Quest marker ([!] avail gold, [?] ready cyan)
+          var qSt = (root.C1RPG && ctx && ctx.sv) ? root.C1RPG.getNpcQuestStatus(ctx.sv, n.id) : null;
+          if (qSt && (qSt.kind === 'avail' || qSt.kind === 'ready')) {
+            var qy = np[1] - 37 + Math.round(Math.sin(now * 6) * 1.5);
+            var qCol = qSt.kind === 'ready' ? '#58f0ff' : '#ffe066';
+            R(g, '#05070b', np[0] - 6, qy - 1, 13, 11);
+            R(g, qCol, np[0] - 5, qy, 11, 9);
+            R(g, '#101824', np[0] - 4, qy + 1, 9, 7);
+            FONT.draw(g, qSt.kind === 'ready' ? '?' : '!', np[0] - 2, qy + 1, qCol, '#05070b');
+          }
           // Speech bubble indicator when nearby
-          if (nearTarget && nearTarget.obj === n) {
+          if (nearTarget && nearTarget.obj === n && !(qSt && (qSt.kind === 'avail' || qSt.kind === 'ready'))) {
             var by = np[1] - 35 + Math.round(Math.sin(now * 6));
             R(g, '#05070b', np[0] - 8, by, 16, 9);
             R(g, '#ffe89a', np[0] - 7, by + 1, 14, 7);
@@ -1477,7 +1557,7 @@
           mounted: false, veh: 'foot', crouch: false, silent: false
         };
         if (GFX && GFX.drawSam) {
-          GFX.drawSam(g, P, samProxy, null, null, ctx.carryCount || 0, false, now, { skelOn: ctx.skelOn });
+          GFX.drawSam(g, P, samProxy, null, null, ctx.carryCount || 0, false, now, { skelOn: ctx.skelOn, skelKind: ctx.skelKind });
         }
       }
     });
@@ -1529,7 +1609,7 @@
     isActive: function () { return active; },
     update: update,
     render: render,
-    openShop: function () { if (active) { dlg = null; shopOpen = true; shopSel = 0; } },
+    openShop: function (tab) { if (active) { dlg = null; shopOpen = true; shopTab = (tab === 'craft') ? 'craft' : 'buy'; shopSel = 0; } },
     closeShop: function () { shopOpen = false; },
     buyItem: buyShopItem,
     talkTo: function (idx, ctx) {
@@ -1549,6 +1629,7 @@
         npcCount: cur ? cur.npcs.length : 0,
         propCount: cur ? cur.props.length : 0,
         shopOpen: shopOpen,
+        shopTab: shopTab,
         shopSel: shopSel,
         dlgOpen: !!dlg,
         dlgSpeaker: dlg && dlg.npc ? dlg.npc.name : null,
