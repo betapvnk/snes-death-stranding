@@ -58,7 +58,6 @@ function init(){
   press("b-mute",toggleMute);
   press("b-map",function(){IN.ed.map=1;});
   press("b-menu",function(){IN.ed.menu=1;});
-  press("b-jump",function(){IN.ed.jump=1;});
   press("b-pcc",function(){IN.ed.pcc=1;});
   press("b-jog",function(){IN.ed.jog=1;});
   press("b-ladder",function(){IN.ed.ladder=1;});
@@ -68,8 +67,8 @@ function init(){
   press("b-zip",function(){IN.ed.zip=1;});
   /* BREATH: hold while ANY pointer that started on the button is down */
   var bb=document.getElementById("b-breath");
-  bb.addEventListener("pointerdown",function(e){e.preventDefault();unlock();cap(bb,e.pointerId);IN.breathIds[e.pointerId]=1;syncBreath();});
-  function bUp(e){if(IN.breathIds[e.pointerId]){delete IN.breathIds[e.pointerId];syncBreath();}}
+  bb.addEventListener("pointerdown",function(e){e.preventDefault();unlock();cap(bb,e.pointerId);if(document.body.classList.contains("c1")){IN.ed.jump=1;bb.classList.add("on");return;}IN.breathIds[e.pointerId]=1;syncBreath();});
+  function bUp(e){if(document.body.classList.contains("c1"))bb.classList.remove("on");if(IN.breathIds[e.pointerId]){delete IN.breathIds[e.pointerId];syncBreath();}}
   window.addEventListener("pointerup",bUp);window.addEventListener("pointercancel",bUp);
   bb.addEventListener("lostpointercapture",bUp);
   /* D-pad: follows only the pointer that touched it */

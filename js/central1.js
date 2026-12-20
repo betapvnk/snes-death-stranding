@@ -177,7 +177,7 @@ C1.start=function(o){o=o||{};
   document.body.classList.add("c1");setButtons();
   say("DIE-HARDMAN","Roads paved, zipline trail live & Speed Skeleton on. Tap RIDE for Trike/Truck!",4.2);
 };
-C1.stop=function(){document.body.classList.remove("c1");saveLoop();};
+C1.stop=function(){document.body.classList.remove("c1");restoreButtons();saveLoop();};
 C1.label=function(){return mapOpen?"SELECT":prompt&&prompt.kind==="trike"?(sam.mounted?"EXIT":"RIDE"):"GRAB";};
 C1.debug=function(){return {cargoAll:cargoAll,hubStats:hubStats,zoneStats:zoneStats,ladList:ladList,wildC:wildC,chunkWild:chunkWild,sv:sv,crystals:crystals,cargo:cargo,pavers:pavers,sects:SECTS,sam:sam,cam:cam,trike:trike,mules:mules,bts:bts,shots:shots,bursts:bursts,aim:aim,st:st,mapOpen:mapOpen,mapSel:mapSel,banner:banner,tile:tileAt(sam.x,sam.y),builds:builds,cached:cvOrder.length,tileCached:tileOrder.length,lmIn:lmIn,toasts:toasts,tf:tf,prompt:prompt,launchCd:launchCd,dmgT:dmgT,fade:fade,zipRide:zipRide,subScreen:subScreen,chipPts:chipPts,springPts:springPts,perks:perks(),speedBuff:speedBuff,springBuff:springBuff,termId:termId,wep:wep,pccMenu:pccMenu,roomState:roomState,zipRange:zipRange()};};
 C1.tileAt=tileAt;C1.warp=function(id){doWarp(id);};
@@ -187,8 +187,9 @@ function setButtons(){var l=document.getElementById("b-ladder"),t=document.getEl
   if(l&&sam){var lab=sam.veh==="foot"?"TRIKE":sam.veh==="trike"?"TRUCK":"EXIT";if(l.textContent!==lab)l.textContent=lab;}
   var ft=wep==="off"?"OFF":wep==="ko"?"SHOOT":"LAUNCH";if(t&&t.textContent!==ft)t.textContent=ft;if(t){t.classList.toggle("ko",wep==="ko");t.classList.toggle("off",wep==="off");}
   var pb=document.getElementById("b-pcc");if(pb&&sv){var pt="PCC "+(sv.pccN!=null?sv.pccN:8);if(pb.textContent!==pt)pb.textContent=pt;pb.classList.toggle("lit",!!pccMenu);}
-  var w=document.getElementById("b-wep");if(w){var wn=wep==="ko"?"RIFLE":wep.toUpperCase();var wt="WEP: "+wn;if(w.textContent!==wt)w.textContent=wt;w.classList.toggle("off",wep==="off");}}
-function restoreButtons(){var l=document.getElementById("b-ladder"),t=document.getElementById("b-throw");if(l)l.textContent="LADDER";if(t){t.textContent="THROW";t.classList.remove("dim");t.classList.remove("ko");t.classList.remove("off");}}
+  var w=document.getElementById("b-wep");if(w){var wn=wep==="ko"?"RIFLE":wep.toUpperCase();var wt="WEP: "+wn;if(w.textContent!==wt)w.textContent=wt;w.classList.toggle("off",wep==="off");}
+  var bb=document.getElementById("b-breath");if(bb&&bb.textContent!=="JUMP")bb.textContent="JUMP";}
+function restoreButtons(){var l=document.getElementById("b-ladder"),t=document.getElementById("b-throw"),bb=document.getElementById("b-breath");if(l)l.textContent="LADDER";if(t){t.textContent="THROW";t.classList.remove("dim");t.classList.remove("ko");t.classList.remove("off");}if(bb){bb.textContent="BREATH";bb.classList.remove("on");}}
 
 function parkTrike(){var best=null,bd=1e9;
   for(var rr=2;rr<9&&!best;rr+=0.7)for(var a=0;a<20;a++){var an=a/20*6.283,px=sam.x+Math.cos(an)*rr,py=sam.y+Math.sin(an)*rr+0.5;
@@ -830,7 +831,7 @@ function hud(g,now){var blink=((now*6)|0)%2;
   FONT.draw(g,tn,250-tn.length*6-6,197,"#aab5c2","#05070b");
   var lp2={cry:nearCrystal(2.4),pk:nearPkg(2.6),pv:nearPaver(),nt:nearTerm()};
   var zi2=nearZip(2.6),ex2={ch:nearChip(2.4),sp:nearSpring(2.8),zi:zi2,zt:zi2>=0?bestZipTarget(zi2):null};
-  var obj=zipRide?"ZIPLINE TRANSIT (JUMP/BREATH: EXIT)":(lp2.nt&&lp2.nt.safe?"GRAB: ENTER PRIVATE ROOM":(loopPrompt(lp2)||extraPrompt(ex2)||(lp2.nt?"GRAB: TERMINAL / PRIVATE ROOM":(prompt&&prompt.kind==="trike"?(sam.veh==="truck"?"BRIDGES TRUCK / JUMP / RIDE: EXIT":sam.mounted?"TRIKE / JUMP / RIDE: TRUCK":"RIDE: TRIKE/TRUCK"):"MAP: MAP / MENU: CUFFLINKS / PCC"))));
+  var obj=zipRide?"ZIPLINE TRANSIT (JUMP: EXIT)":(lp2.nt&&lp2.nt.safe?"GRAB: ENTER PRIVATE ROOM":(loopPrompt(lp2)||extraPrompt(ex2)||(lp2.nt?"GRAB: TERMINAL / PRIVATE ROOM":(prompt&&prompt.kind==="trike"?(sam.veh==="truck"?"BRIDGES TRUCK / JUMP / RIDE: EXIT":sam.mounted?"TRIKE / JUMP / RIDE: TRUCK":"RIDE: TRIKE/TRUCK"):"MAP: MAP / MENU: CUFFLINKS / PCC"))));
   if(obj.length>39)obj=obj.slice(0,39);
   FONT.draw(g,obj,11,208,"#d6b247","#05070b");
   if(banner){var bw=Math.max(banner.text.length,banner.sub.length)*6+24;UI.box(g,128-bw/2,40,bw,26,"#0b0f16");FONT.center(g,banner.text,44,"#9cf2ff","#05070b");FONT.center(g,banner.sub,54,"#d6b247","#05070b");}

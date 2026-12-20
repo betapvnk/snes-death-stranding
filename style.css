@@ -97,8 +97,8 @@ body.c1 .gear-row .sm{height:21px;font-size:7.5px;border-radius:3px;box-shadow:i
 body.c1 .sm.wp{width:74px;height:21px;font-size:8px;border-radius:3px;background:#1a3648;color:#9cf2ff;border-color:#3f8aa8;box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),inset 0 -1px 0 rgba(0,0,0,0.45),0 1px 0 #05070b}
 
 /* v23: Separate MAP + MENU, PCC + JUMP, wider compact mobile strip for 375px-390px phones */
-.sm.mn,.sm.pc,.sm.jp{display:none}
-body.c1 .sm.mn,body.c1 .sm.pc,body.c1 .sm.jp{display:block}
+.sm.mn,.sm.pc{display:none}
+body.c1 .sm.mn,body.c1 .sm.pc{display:block}
 body.c1 #pad{padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:4px}
 body.c1 #dpad{width:min(30vw,112px)}
 body.c1 #btns{width:min(36vw,138px)}
@@ -110,6 +110,6 @@ body.c1 .sm.mn{background:#20304c;color:#dceaff;border-color:#688ec4;flex:1 1 0}
 body.c1 .sm.mt{background:#1c222e;color:#8e9cae;border-color:#3a4558;flex:0.85 1 0;font-size:7px}
 body.c1 .sm.pc{background:#123840;color:#88f8f0;border-color:#3ec0d0}
 body.c1 .sm.pc.lit{background:#1a5a68;color:#ffffff;border-color:#88ffff}
-body.c1 .sm.jp{background:#4c3814;color:#ffe998;border-color:#d8a83e}
+body.c1 #btns .fb.breath{background:#5c4416;color:#ffe998;font-size:10px}
 body.c1 .sm.wp{width:104px;height:21px;font-size:8px}
 body.c1 .sm.wp.off{opacity:.68;background:#1a222e;color:#8d9bad;border-color:#424f62}
