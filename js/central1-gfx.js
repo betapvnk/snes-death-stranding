@@ -613,6 +613,157 @@
     return o[0];
   }
 
+  /* ---- v30: Destroyed Mall / Shopping Center ruins around Ruined Shelter ---- */
+  function mallShadow(g, w, h, cy) {
+    poly(g, 'rgba(5,7,11,0.42)', [[w / 2, cy - h / 2], [w - 2, cy], [w / 2, cy + h / 2], [2, cy]]);
+  }
+  function makeMallStorefront(seed) {
+    var w = 76, h = 62, o = mk(w, h), g = o[1];
+    mallShadow(g, w, 26, 50);
+    // Broken concrete storefront: left face runs down-right? Use box with two faces.
+    var top = 14, wallH = 30;
+    // top broken slab
+    poly(g, '#05070b', [[2, top + 16], [38, top - 2], [74, top + 16], [38, top + 34]]);
+    poly(g, '#6a6a6c', [[4, top + 16], [38, top], [72, top + 16], [38, top + 32]]);
+    // jagged collapsed roof edge
+    poly(g, '#4a4a4c', [[10, top + 14], [18, top + 8], [24, top + 13], [32, top + 6], [40, top + 12], [30, top + 18], [16, top + 19]]);
+    // left face
+    poly(g, '#05070b', [[2, top + 16], [38, top + 34], [38, top + 34 + wallH], [2, top + 16 + wallH]]);
+    poly(g, '#55565a', [[3, top + 17], [37, top + 34], [37, top + 33 + wallH], [3, top + 16 + wallH]]);
+    // right face
+    poly(g, '#05070b', [[38, top + 34], [74, top + 16], [74, top + 16 + wallH], [38, top + 34 + wallH]]);
+    poly(g, '#3e3f43', [[39, top + 34], [73, top + 17], [73, top + 16 + wallH], [39, top + 33 + wallH]]);
+    // Empty shattered window frames on left face
+    for (var i = 0; i < 2; i++) {
+      var bx = 8 + i * 15, by = top + 24 + i * 7;
+      poly(g, '#0a0b0e', [[bx, by], [bx + 10, by + 5], [bx + 10, by + 15], [bx, by + 10]]);
+      poly(g, '#1a2228', [[bx + 1, by + 1], [bx + 9, by + 5], [bx + 9, by + 14], [bx + 1, by + 10]]);
+      // glass shards
+      poly(g, '#7fa6ae', [[bx + 1, by + 1], [bx + 5, by + 3], [bx + 2, by + 5]]);
+      poly(g, '#9cc4ca', [[bx + 9, by + 14], [bx + 6, by + 11], [bx + 8, by + 9]]);
+      line(g, '#6e7680', bx, by, bx + 10, by + 5);
+    }
+    // Right face: big broken display window + faded sign band
+    poly(g, '#0a0b0e', [[45, top + 36], [67, top + 25], [67, top + 25 + 18], [45, top + 36 + 18]]);
+    poly(g, '#161c22', [[46, top + 36], [66, top + 26], [66, top + 26 + 17], [46, top + 36 + 17]]);
+    poly(g, '#6f9aa2', [[47, top + 37], [53, top + 34], [49, top + 43]]);
+    poly(g, '#88b2b8', [[65, top + 41], [60, top + 38], [64, top + 32]]);
+    // faded pre-Stranding signage
+    poly(g, seed ? '#5a3a4a' : '#3e4a5e', [[44, top + 33], [68, top + 21], [68, top + 25], [44, top + 37]]);
+    for (var k = 0; k < 4; k++) R(g, seed ? '#9a7a86' : '#8a96a8', 47 + k * 5, top + 33 - Math.round(k * 2.5), 3, 2);
+    // rust streaks & rebar poking from broken top
+    line(g, '#6e4628', 12, top + 30, 12, top + 40);
+    line(g, '#6e4628', 30, top + 38, 31, top + 46);
+    line(g, '#8a5432', 34, top + 8, 33, top - 2); line(g, '#8a5432', 41, top + 10, 43, top + 1);
+    // rubble at base
+    poly(g, '#5a5a5c', [[4, top + 44], [10, top + 40], [16, top + 45], [9, top + 48]]);
+    poly(g, '#48484a', [[60, top + 44], [68, top + 41], [72, top + 46], [64, top + 48]]);
+    return o[0];
+  }
+  function makeMallPillar() {
+    var o = mk(22, 50), g = o[1];
+    mallShadow(g, 22, 10, 44);
+    R(g, '#05070b', 5, 8, 12, 36);
+    R(g, '#5c5d61', 6, 9, 5, 34);
+    R(g, '#404145', 11, 9, 5, 34);
+    // broken jagged top
+    poly(g, '#05070b', [[5, 9], [7, 3], [10, 8], [13, 2], [16, 8], [17, 9]]);
+    poly(g, '#6e6f73', [[6, 8], [8, 5], [10, 8], [13, 4], [15, 8]]);
+    line(g, '#8a5432', 10, 4, 10, 0); line(g, '#8a5432', 13, 3, 15, 1);
+    line(g, '#6e4628', 7, 20, 8, 32);
+    R(g, '#2e2f32', 6, 30, 10, 1);
+    return o[0];
+  }
+  function makeMallBeam() {
+    var o = mk(48, 26), g = o[1];
+    mallShadow(g, 48, 12, 19);
+    // fallen rusted awning beam lying diagonally (iso)
+    poly(g, '#05070b', [[3, 12], [40, 3], [45, 7], [8, 17]]);
+    poly(g, '#7a4a2c', [[5, 12], [40, 4], [43, 7], [8, 15]]);
+    poly(g, '#9a6440', [[6, 11], [39, 4], [40, 5], [7, 12]]);
+    poly(g, '#4e2e1c', [[8, 15], [43, 7], [43, 10], [8, 18]]);
+    // torn faded awning fabric
+    poly(g, '#5a3040', [[12, 14], [30, 10], [33, 18], [22, 22], [15, 19]]);
+    line(g, '#7a4858', 16, 15, 28, 13);
+    return o[0];
+  }
+  function makeMallKiosk() {
+    var o = mk(34, 30), g = o[1];
+    mallShadow(g, 34, 12, 23);
+    // overturned shopping kiosk on its side
+    poly(g, '#05070b', [[3, 14], [20, 6], [31, 12], [14, 21]]);
+    poly(g, '#4a5560', [[5, 14], [20, 7], [29, 12], [14, 20]]);
+    poly(g, '#05070b', [[3, 14], [14, 21], [14, 27], [3, 20]]);
+    poly(g, '#343c46', [[4, 15], [13, 21], [13, 26], [4, 20]]);
+    poly(g, '#05070b', [[14, 21], [31, 12], [31, 18], [14, 27]]);
+    poly(g, '#262c34', [[15, 21], [30, 13], [30, 18], [15, 26]]);
+    // faded stripe
+    line(g, '#7a6a48', 8, 14, 24, 9);
+    // shattered glass panel
+    poly(g, '#6f9aa2', [[17, 17], [22, 14], [20, 20]]);
+    // scattered goods
+    R(g, '#6a5a40', 1, 24, 3, 2); R(g, '#5a3a4a', 28, 23, 3, 2);
+    return o[0];
+  }
+  function makeMallBench() {
+    var o = mk(30, 18), g = o[1];
+    mallShadow(g, 30, 10, 13);
+    poly(g, '#05070b', [[3, 9], [18, 3], [27, 7], [12, 14]]);
+    poly(g, '#5a4634', [[5, 9], [18, 4], [25, 7], [12, 13]]);
+    line(g, '#3a2c20', 8, 9, 20, 5);
+    R(g, '#2a2a2c', 8, 12, 2, 4); R(g, '#2a2a2c', 21, 8, 2, 4);
+    // moss
+    R(g, '#4a5a34', 14, 8, 1, 1); R(g, '#4a5a34', 17, 7, 1, 1);
+    return o[0];
+  }
+  function makeMallSign() {
+    var o = mk(40, 44), g = o[1];
+    mallShadow(g, 40, 10, 39);
+    R(g, '#05070b', 18, 14, 4, 26);
+    R(g, '#5a4636', 19, 15, 2, 24);
+    // tilted faded sign board
+    poly(g, '#05070b', [[3, 6], [35, 2], [37, 16], [5, 21]]);
+    poly(g, '#3a4652', [[5, 7], [34, 4], [35, 15], [6, 19]]);
+    poly(g, '#2a343e', [[6, 8], [33, 5], [34, 14], [7, 18]]);
+    // faded letters "M A L L"
+    var cols = '#8a96a0';
+    R(g, cols, 9, 10, 2, 6); R(g, cols, 13, 10, 2, 6); R(g, cols, 10, 10, 4, 1);
+    R(g, cols, 17, 9, 4, 1); R(g, cols, 17, 9, 1, 6); R(g, cols, 20, 9, 1, 6); R(g, cols, 17, 12, 4, 1);
+    R(g, cols, 24, 8, 1, 6); R(g, cols, 24, 13, 3, 1);
+    R(g, cols, 29, 8, 1, 6); R(g, cols, 29, 13, 3, 1);
+    // rust & crack
+    line(g, '#6e4628', 7, 16, 12, 18); line(g, '#0a0b0e', 26, 4, 27, 10);
+    return o[0];
+  }
+  function makeMallRubble(seed) {
+    var o = mk(28, 16), g = o[1];
+    poly(g, 'rgba(5,7,11,0.35)', [[14, 6], [26, 11], [14, 15], [2, 11]]);
+    poly(g, '#5a5a5c', [[4, 10], [9, 5], [15, 7], [13, 12], [6, 13]]);
+    poly(g, '#707174', [[6, 9], [9, 6], [13, 7], [8, 9]]);
+    poly(g, '#444548', [[15, 11], [20, 7], [24, 10], [22, 13], [16, 14]]);
+    if (seed) { line(g, '#8a5432', 12, 6, 19, 2); }
+    R(g, '#7fa6ae', 17, 12, 1, 1); R(g, '#9cc4ca', 10, 12, 1, 1);
+    return o[0];
+  }
+  function makeMallCar() {
+    var o = mk(44, 26), g = o[1];
+    mallShadow(g, 44, 14, 19);
+    // burnt-out pre-Stranding car
+    poly(g, '#05070b', [[3, 13], [28, 4], [41, 10], [16, 21]]);
+    poly(g, '#4a3a34', [[5, 13], [28, 5], [39, 10], [16, 20]]);
+    poly(g, '#05070b', [[5, 13], [16, 20], [16, 24], [5, 17]]);
+    poly(g, '#2e2420', [[6, 14], [15, 20], [15, 23], [6, 17]]);
+    poly(g, '#05070b', [[16, 20], [39, 10], [39, 14], [16, 24]]);
+    poly(g, '#221a18', [[17, 20], [38, 11], [38, 14], [17, 23]]);
+    // cabin
+    poly(g, '#1a2026', [[14, 11], [26, 7], [32, 10], [20, 15]]);
+    poly(g, '#6f9aa2', [[16, 11], [20, 9], [18, 13]]);
+    // rust
+    line(g, '#7a4a2c', 8, 14, 14, 17);
+    R(g, '#0a0a0c', 8, 18, 4, 3); R(g, '#0a0a0c', 32, 16, 4, 3);
+    return o[0];
+  }
+
   /* ---- Build All Assets Once ---- */
   var tiles = {
     grass: [],
@@ -678,7 +829,15 @@
     ],
     gen: makeGen(),
     tfShelter: makeTfShelter(),
-    shelter: makeShelter()
+    shelter: makeShelter(),
+    mallStore: [makeMallStorefront(0), makeMallStorefront(1)],
+    mallPillar: makeMallPillar(),
+    mallBeam: makeMallBeam(),
+    mallKiosk: makeMallKiosk(),
+    mallBench: makeMallBench(),
+    mallSign: makeMallSign(),
+    mallRubble: [makeMallRubble(0), makeMallRubble(1)],
+    mallCar: makeMallCar()
   };
 
   /* ---- Tile Renderer with Seamless 16-bit Edge Transitions ---- */
@@ -1047,14 +1206,29 @@
       mast16(g, c[0] - 10, c[1] - 19, 15, now, '#9cf2ff');
     } else {
       box3(g, P, x0 + 0.2, y0 + 0.2, x1 - 0.2, y1 - 0.2, 0, 6, '#607084', '#3f4d60', '#293342');
-      dome16(g, c[0], c[1] - 6, h * 3, h * 2, L.id === 'mama' ? '#705e86' : '#6c8056', L.id === 'mama' ? '#a892c2' : '#a8be7a', '#3b4634');
-      mast16(g, c[0] - h * 2, c[1] - 7, 20, now, '#ffc870');
-      R(g, '#e0b848', c[0] + h * 2, c[1] - 15, 5, 3);
-      R(g, '#fff0a0', c[0] + h * 2 + 1, c[1] - 14, 2, 1);
+      var abandoned = L.id === 'ruined';
+      dome16(g, c[0], c[1] - 6, h * 3, h * 2, abandoned ? '#5a5a56' : L.id === 'mama' ? '#705e86' : '#6c8056', abandoned ? '#86847c' : L.id === 'mama' ? '#a892c2' : '#a8be7a', abandoned ? '#34342f' : '#3b4634');
+      if (abandoned) {
+        // Cracked, mossy dome & dead antenna (no power)
+        line(g, '#2a2a28', c[0] - 6, c[1] - 14, c[0] - 1, c[1] - 8); line(g, '#2a2a28', c[0] - 1, c[1] - 8, c[0] + 3, c[1] - 11);
+        R(g, '#44503a', c[0] + 5, c[1] - 6, 4, 2);
+        R(g, '#3a3a3c', c[0] - h * 2 - 1, c[1] - 25, 2, 18);
+        line(g, '#5a5a5c', c[0] - h * 2, c[1] - 25, c[0] - h * 2 + 5, c[1] - 21);
+        R(g, '#5a4636', c[0] + h * 2, c[1] - 15, 5, 3);
+      } else {
+        mast16(g, c[0] - h * 2, c[1] - 7, 20, now, '#ffc870');
+        R(g, '#e0b848', c[0] + h * 2, c[1] - 15, 5, 3);
+        R(g, '#fff0a0', c[0] + h * 2 + 1, c[1] - 14, 2, 1);
+      }
       var dw = P(L.x + 0.5, y1);
       R(g, '#05070b', dw[0] - 4, dw[1] - 9, 8, 7);
-      R(g, '#186884', dw[0] - 3, dw[1] - 8, 6, 5);
-      R(g, '#58f0ff', dw[0] - 3, dw[1] - 8, 6, 1);
+      if (abandoned) {
+        R(g, '#1a2226', dw[0] - 3, dw[1] - 8, 6, 5);
+        R(g, '#3a5a60', dw[0] - 3, dw[1] - 8, 6, 1);
+      } else {
+        R(g, '#186884', dw[0] - 3, dw[1] - 8, 6, 5);
+        R(g, '#58f0ff', dw[0] - 3, dw[1] - 8, 6, 1);
+      }
     }
   }
 

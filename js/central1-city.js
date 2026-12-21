@@ -347,7 +347,110 @@
   var PROPS = {};
   var BUILT = false;
 
+  /* ---------------- v30: Abandoned Ruined Shelter props ---------------- */
+  function makeToolsCrate(looted) {
+    var o = cv(36, 36), g = o[1];
+    poly(g, 'rgba(5,7,11,0.55)', [[18, 26], [34, 32], [18, 36], [2, 32]]);
+    poly(g, '#05070b', [[4, 18], [18, 11], [32, 18], [32, 28], [18, 35], [4, 28]]);
+    poly(g, looted ? '#3a3228' : '#6e5234', [[5, 18], [18, 12], [31, 18], [18, 24]]);
+    poly(g, looted ? '#2c2620' : '#4e3a26', [[5, 18], [18, 24], [18, 33], [5, 27]]);
+    poly(g, looted ? '#221e18' : '#3a2a1c', [[18, 24], [31, 18], [31, 27], [18, 33]]);
+    line(g, '#a8854a', 5, 21, 17, 27); line(g, '#a8854a', 19, 27, 31, 21);
+    if (!looted) {
+      poly(g, '#05070b', [[5, 12], [18, 5], [31, 12], [18, 18]]);
+      poly(g, '#7a5c3a', [[7, 12], [18, 7], [29, 12], [18, 16]]);
+      R(g, '#b8c4d0', 13, 8, 2, 9); R(g, '#d8e4ee', 12, 7, 4, 2);
+      R(g, '#8a5a32', 21, 9, 2, 8); R(g, '#9aa6b4', 19, 7, 6, 3);
+      Px(g, '#ffe89a', 18, 14); Px(g, '#9cf8ff', 16, 16); Px(g, '#9cf8ff', 20, 15);
+    } else {
+      poly(g, '#14100c', [[8, 18], [18, 13], [28, 18], [18, 23]]);
+      line(g, '#3a3228', 10, 18, 18, 22);
+    }
+    return o[0];
+  }
+
+  function makeBrokenTerminal() {
+    var o = cv(32, 34), g = o[1];
+    poly(g, 'rgba(5,7,11,0.55)', [[16, 24], [30, 30], [16, 34], [2, 30]]);
+    poly(g, '#05070b', [[4, 14], [16, 8], [28, 14], [28, 26], [16, 32], [4, 26]]);
+    poly(g, '#2a2c30', [[5, 15], [16, 20], [16, 31], [5, 25]]);
+    poly(g, '#1e2024', [[16, 20], [27, 15], [27, 25], [16, 31]]);
+    poly(g, '#3a3c40', [[5, 15], [16, 9], [27, 15], [16, 20]]);
+    line(g, '#6e4628', 7, 18, 8, 25); line(g, '#6e4628', 24, 18, 23, 24);
+    poly(g, '#05070b', [[11, 6], [20, 2], [25, 6], [16, 10]]);
+    poly(g, '#12181c', [[13, 6], [20, 3], [23, 6], [16, 9]]);
+    line(g, '#4a5458', 15, 8, 21, 4);
+    return o[0];
+  }
+
+  function makeDustyBench() {
+    var o = cv(32, 28), g = o[1];
+    poly(g, 'rgba(5,7,11,0.55)', [[16, 20], [30, 24], [16, 28], [2, 24]]);
+    poly(g, '#05070b', [[3, 14], [16, 8], [29, 14], [29, 21], [16, 27], [3, 21]]);
+    poly(g, '#4a443c', [[4, 14], [16, 9], [28, 14], [16, 19]]);
+    poly(g, '#2c2a28', [[4, 14], [16, 19], [16, 26], [4, 20]]);
+    poly(g, '#201e1c', [[16, 19], [28, 14], [28, 20], [16, 26]]);
+    R(g, '#6a665c', 9, 12, 5, 2); R(g, '#6a665c', 18, 14, 4, 1);
+    R(g, '#7a5a36', 17, 11, 6, 1); R(g, '#8a949e', 22, 10, 3, 2);
+    line(g, '#05070b', 6, 20, 9, 25);
+    return o[0];
+  }
+
+  function makeBrokenCrates() {
+    var o = cv(28, 24), g = o[1];
+    poly(g, 'rgba(5,7,11,0.5)', [[14, 16], [26, 20], [14, 24], [2, 20]]);
+    poly(g, '#05070b', [[3, 12], [13, 8], [23, 13], [22, 19], [12, 22], [3, 18]]);
+    poly(g, '#4a443a', [[4, 12], [13, 9], [22, 13], [13, 17]]);
+    poly(g, '#34302a', [[4, 12], [13, 17], [12, 21], [4, 17]]);
+    poly(g, '#262420', [[13, 17], [22, 13], [21, 18], [12, 21]]);
+    line(g, '#0c0a08', 8, 11, 16, 16);
+    R(g, '#5a5246', 20, 19, 5, 1); R(g, '#5a5246', 2, 20, 4, 1);
+    R(g, '#6e6a5a', 24, 17, 2, 2);
+    return o[0];
+  }
+
+  function makeRubble() {
+    var o = cv(30, 18), g = o[1];
+    poly(g, 'rgba(5,7,11,0.45)', [[15, 9], [28, 13], [15, 17], [2, 13]]);
+    poly(g, '#4a4a4c', [[5, 11], [10, 6], [16, 8], [14, 13], [7, 14]]);
+    poly(g, '#626264', [[6, 10], [10, 7], [14, 8], [9, 10]]);
+    poly(g, '#3a3a3c', [[15, 12], [20, 8], [25, 11], [23, 14], [17, 15]]);
+    poly(g, '#565658', [[17, 11], [20, 9], [23, 11], [19, 12]]);
+    line(g, '#7a4a2c', 12, 7, 18, 3); line(g, '#7a4a2c', 18, 3, 21, 5);
+    Px(g, '#8a949e', 11, 12);
+    return o[0];
+  }
+
+  function makeSealedHatch() {
+    var o = cv(34, 20), g = o[1];
+    poly(g, '#05070b', [[17, 2], [32, 10], [17, 18], [2, 10]]);
+    poly(g, '#2a2a2c', [[17, 3], [30, 10], [17, 17], [4, 10]]);
+    poly(g, '#3a3834', [[17, 5], [27, 10], [17, 15], [7, 10]]);
+    line(g, '#1a1a1c', 10, 8, 24, 13);
+    line(g, '#6e4628', 12, 12, 20, 8);
+    R(g, '#5a3a22', 16, 9, 3, 2);
+    return o[0];
+  }
+
+  function makeRuinTile(variant) {
+    var o = cv(32, 16), g = o[1];
+    var base = variant ? '#1e1e20' : '#1a1a1c';
+    poly(g, base, [[16, 0], [32, 8], [16, 16], [0, 8]]);
+    line(g, '#2c2c2e', 16, 1, 30, 8); line(g, '#2c2c2e', 16, 1, 2, 8);
+    line(g, '#0e0e10', 2, 8, 16, 15); line(g, '#0e0e10', 30, 8, 16, 15);
+    if (variant === 1) {
+      line(g, '#0a0a0c', 9, 6, 15, 9); line(g, '#0a0a0c', 15, 9, 13, 12); line(g, '#0a0a0c', 15, 9, 22, 7);
+      Px(g, '#3a3834', 24, 10);
+    } else if (variant === 2) {
+      Px(g, '#4a4640', 12, 7); Px(g, '#4a4640', 20, 9); Px(g, '#3a3632', 16, 11); Px(g, '#54504a', 22, 6);
+    } else if (variant === 3) {
+      line(g, '#1e3a40', 8, 8, 24, 8); Px(g, '#2a5a62', 15, 8);
+    }
+    return o[0];
+  }
+
   function ensureAssets() {
+
     if (BUILT) return;
     BUILT = true;
     [CT.METAL, CT.CONC, CT.HYDRO, CT.CARGO, CT.BUNKER, CT.ELEV, CT.PRIV, CT.SHOP].forEach(function (t) {
@@ -369,6 +472,14 @@
     PROPS.server_rack = makeServerRack();
     PROPS.hearth = makeHearth();
     PROPS.conveyor = makeConveyor();
+    PROPS.tools_crate = makeToolsCrate(false);
+    PROPS.tools_crate_empty = makeToolsCrate(true);
+    PROPS.broken_terminal = makeBrokenTerminal();
+    PROPS.dusty_bench = makeDustyBench();
+    PROPS.broken_crates = makeBrokenCrates();
+    PROPS.rubble = makeRubble();
+    PROPS.sealed_hatch = makeSealedHatch();
+    TILES.ruin = [makeRuinTile(0), makeRuinTile(1), makeRuinTile(2), makeRuinTile(3)];
   }
 
   /* ---------------- 16-bit NPC Sprites & Portraits ---------------- */
@@ -938,9 +1049,43 @@
     };
   }
 
+  /* v30: Ruined Shelter is abandoned — no NPCs, no shop, no Private Room.
+     Just rubble, a dead terminal, a sealed hatch, the stairwell out, and the Craftsman's Tools crate. */
+  function makeRuinedLayout() {
+    var W = 15, H = 13;
+    var grid = buildGrid(W, H, 'ruin');
+    for (var y = 1; y < H - 1; y++) for (var x = 1; x < W - 1; x++) {
+      var hv = hash(x, y, 31);
+      grid[y][x] = hv > 0.78 ? 'ruin3' : hv > 0.52 ? 'ruin2' : hv > 0.26 ? 'ruin1' : 'ruin';
+    }
+    grid[2][2] = CT.ELEV; grid[2][3] = CT.ELEV; grid[3][2] = CT.ELEV; grid[3][3] = CT.ELEV;
+    var props = [
+      { kind: 'elevator', x: 2.8, y: 1.8, solid: true, interact: 'elev', label: 'STAIRWELL TO SURFACE' },
+      { kind: 'broken_terminal', x: 11.0, y: 2.6, solid: true, interact: 'dead', label: 'DEAD TERMINAL (NO POWER)' },
+      { kind: 'sealed_hatch', x: 2.4, y: 10.2, solid: false, interact: 'sealed', label: 'SEALED HATCH (JAMMED)' },
+      { kind: 'tools_crate', x: 7.4, y: 6.2, solid: true, interact: 'tools', label: "CRAFTSMAN'S TOOLS" },
+      { kind: 'dusty_bench', x: 11.6, y: 8.6, solid: true },
+      { kind: 'broken_crates', x: 4.6, y: 7.6, solid: true },
+      { kind: 'rubble', x: 9.6, y: 10.4, solid: true },
+      { kind: 'rubble', x: 12.2, y: 5.2, solid: true },
+      { kind: 'rubble', x: 5.6, y: 2.2, solid: false }
+    ];
+    return {
+      id: 'ruined',
+      title: 'ABANDONED RUINED SHELTER',
+      kind: 'abandoned',
+      wallTheme: 'plain',
+      abandoned: true,
+      w: W, h: H, grid: grid, props: props, npcs: [],
+      spawn: { x: 4.0, y: 3.8 },
+      privReturn: { x: 4.0, y: 3.8 }
+    };
+  }
+
   function buildFacility(facId) {
     if (facId === 'lake_knot' || facId === 'south_knot') return makeCityLayout(facId);
     if (facId === 'lk_distro') return makeDistroLayout();
+    if (facId === 'ruined') return makeRuinedLayout();
     return makePrepperLayout(facId);
   }
 
@@ -1025,7 +1170,7 @@
     return false;
   }
 
-  function findNearTarget() {
+  function findNearTarget(ctx) {
     if (!cur) return null;
     var best = null, bd = 2.15;
     // Check props with interact
@@ -1035,7 +1180,9 @@
       var d = Math.hypot(player.x - p.x, player.y - p.y);
       if (d < bd) {
         bd = d;
-        best = { type: p.interact, label: p.label, obj: p, x: p.x, y: p.y };
+        var lab = p.label;
+        if (p.interact === 'tools' && toolsTaken(ctx)) lab = 'EMPTY TOOL CRATE';
+        best = { type: p.interact, label: lab, obj: p, x: p.x, y: p.y };
       }
     }
     // Check NPCs
@@ -1092,6 +1239,34 @@
     shopMsgT = 2.6;
     if (root.SND && root.SND.chime) root.SND.chime();
     return true;
+  }
+
+  function toolsTaken(ctx) {
+    var sv = ctx && ctx.sv;
+    return !!(sv && ((sv.rpg && sv.rpg.toolsTaken) || sv.craftsmanTools));
+  }
+
+  function showToolDialogue(pages, role) {
+    dlg = { npc: { name: "CRAFTSMAN'S TOOLS", role: role || 'ITEM' }, pages: pages, page: 0, chars: 0 };
+  }
+
+  function grabTools(ctx) {
+    var SND = root.SND;
+    if (toolsTaken(ctx)) {
+      showToolDialogue(['EMPTY TOOL CRATE - ALREADY RETRIEVED.']);
+      if (SND && SND.blip) SND.blip(1);
+      return;
+    }
+    var sv = ctx && ctx.sv;
+    var res = null;
+    if (root.C1RPG && root.C1RPG.takeCraftsmanTools && sv) res = root.C1RPG.takeCraftsmanTools(sv, ctx);
+    else if (sv) { sv.craftsmanTools = 1; }
+    if (SND && SND.pickup) SND.pickup();
+    if (SND && SND.chime) setTimeout(function () { SND.chime(); }, 180);
+    var pages = ["RECOVERED THE CRAFTSMAN'S TOOLS! RETURN THEM TO THE CRAFTSMAN."];
+    if (res && res.questActive === false) pages.push('THE CRAFTSMAN AT HIS BUNKER WILL WANT THESE BACK.');
+    showToolDialogue(pages);
+    if (ctx && ctx.save) ctx.save();
   }
 
   function update(dt, ctx) {
@@ -1252,7 +1427,7 @@
     });
 
     // 7. Nearest interactive target
-    nearTarget = findNearTarget();
+    nearTarget = findNearTarget(ctx);
     if (IN.ed.grab && nearTarget) {
       if (nearTarget.type === 'elev') {
         ctx.onExitSurface();
@@ -1267,6 +1442,17 @@
         return;
       } else if (nearTarget.type === 'npc') {
         openNpcDialogue(nearTarget.obj, ctx);
+        return;
+      } else if (nearTarget.type === 'tools') {
+        grabTools(ctx);
+        return;
+      } else if (nearTarget.type === 'dead') {
+        showToolDialogue(['THE TERMINAL IS DEAD. NO POWER HAS RUN THROUGH THIS SHELTER FOR YEARS.'], 'RUINED');
+        if (SND && SND.blip) SND.blip(1);
+        return;
+      } else if (nearTarget.type === 'sealed') {
+        showToolDialogue(['A SEALED HATCH, RUSTED SHUT. NOBODY HAS USED THIS ROOM IN A LONG TIME.'], 'RUINED');
+        if (SND && SND.blip) SND.blip(1);
         return;
       }
     }
@@ -1447,6 +1633,18 @@
         if (t === CT.VOID || t === CT.WALL) continue;
         var q = P(tx + 0.5, ty + 0.5);
         if (q[0] < -20 || q[0] > 276 || q[1] < -12 || q[1] > 240) continue;
+        if (typeof t === 'string' && t.indexOf('ruin') === 0) {
+          var rv = t.length > 4 ? (+t.slice(4) || 0) : 0;
+          g.drawImage(TILES.ruin[rv & 3], q[0] - 16, q[1] - 8);
+          // Dim flickering emergency strip lights
+          if (((tx * 7 + ty * 3) % 11) === 0) {
+            var fl = Math.sin(now * 17 + tx * 2.3 + ty) > 0.55 ? 0.55 : (Math.sin(now * 5 + ty) > 0 ? 0.18 : 0.05);
+            g.globalAlpha = fl;
+            R(g, '#9ad8c8', q[0] - 3, q[1] - 1, 6, 2);
+            g.globalAlpha = 1;
+          }
+          continue;
+        }
         var sprArr = TILES[t] || TILES[CT.METAL];
         g.drawImage(sprArr[(tx + ty) & 1], q[0] - 16, q[1] - 8);
         // Subtle animated glow on Elevator pad
@@ -1491,12 +1689,22 @@
     // Props
     cur.props.forEach(function (pr) {
       var qp = P(pr.x, pr.y);
-      var img = PROPS[pr.kind];
+      var pk = pr.kind;
+      if (pk === 'tools_crate' && toolsTaken(ctx)) pk = 'tools_crate_empty';
+      var img = PROPS[pk];
       if (!img) return;
       ents.push({
         k: pr.x + pr.y,
         f: function () {
           g.drawImage(img, Math.round(qp[0] - img.width / 2), Math.round(qp[1] - img.height + 6));
+          if (pr.kind === 'tools_crate' && !toolsTaken(ctx)) {
+            var gp = 0.22 + 0.16 * Math.sin(now * 4);
+            g.globalAlpha = gp;
+            poly(g, '#ffe066', [[qp[0], qp[1] - 5], [qp[0] + 17, qp[1] + 3], [qp[0], qp[1] + 11], [qp[0] - 17, qp[1] + 3]]);
+            g.globalAlpha = gp * 0.8;
+            poly(g, '#58f0ff', [[qp[0], qp[1] - 2], [qp[0] + 10, qp[1] + 3], [qp[0], qp[1] + 8], [qp[0] - 10, qp[1] + 3]]);
+            g.globalAlpha = 1;
+          }
           // Animated package on conveyor
           if (pr.kind === 'conveyor') {
             var off = ((now * 8) % 12) - 6;
@@ -1505,10 +1713,12 @@
           }
           // Subtle floating label above interactive stations
           if (pr.interact) {
-            var tag = pr.interact === 'elev' ? 'SURFACE' : pr.interact === 'shop' ? 'CG SHOP' : 'PRIV ROOM';
-            var col = pr.interact === 'shop' ? '#ffe89a' : pr.interact === 'priv' ? '#ffb85a' : '#7ff6ea';
+            var tag = pr.interact === 'elev' ? 'SURFACE' : pr.interact === 'shop' ? 'CG SHOP' : pr.interact === 'tools' ? (toolsTaken(ctx) ? 'EMPTY CRATE' : "CRAFTSMAN'S TOOLS") : pr.interact === 'dead' ? 'OFFLINE' : pr.interact === 'sealed' ? 'SEALED' : 'PRIV ROOM';
+            var col = pr.interact === 'shop' ? '#ffe89a' : pr.interact === 'priv' ? '#ffb85a' : (pr.interact === 'dead' || pr.interact === 'sealed') ? '#8a8478' : pr.interact === 'tools' ? '#ffe066' : '#7ff6ea';
             var ly = qp[1] - img.height - 2 + Math.round(Math.sin(now * 3) * 1);
-            FONT.draw(g, tag, Math.round(qp[0] - tag.length * 3), ly, col, '#05070b');
+            var lx = Math.round(qp[0] - tag.length * 3);
+            lx = Math.max(2, Math.min(254 - tag.length * 6, lx));
+            FONT.draw(g, tag, lx, ly, col, '#05070b');
           }
         }
       });
@@ -1576,6 +1786,12 @@
     ents.sort(function (a, b) { return a.k - b.k; });
     for (var ei = 0; ei < ents.length; ei++) ents[ei].f();
 
+    if (cur.abandoned) {
+      g.globalAlpha = 0.22;
+      R(g, '#020306', 0, 19, 256, 186);
+      g.globalAlpha = 1;
+    }
+
     // 3. Ambient floating chiral dust motes
     for (var mi = 0; mi < motes.length; mi++) {
       var m = motes[mi];
@@ -1590,7 +1806,7 @@
     // 4. Top HUD Bar (City Name + CG + SURFACE exit button)
     R(g, '#090e16', 0, 0, 256, 18);
     R(g, '#2e445c', 0, 18, 256, 1);
-    FONT.draw(g, cur.title.slice(0, 23), 5, 5, '#9cf2ff', '#05070b');
+    FONT.draw(g, cur.title.slice(0, 30), 5, 5, '#9cf2ff', '#05070b');
     var cgHud = ctx.cg + 'CG';
     FONT.draw(g, cgHud, 192 - cgHud.length * 6, 5, '#ffe89a', '#05070b');
     // Tap-friendly SURFACE button
@@ -1607,7 +1823,7 @@
       R(g, '#2e445c', 0, 205, 256, 1);
       var promptTxt = nearTarget
         ? ('GRAB: ' + nearTarget.label)
-        : 'WALK: D-PAD  GRAB: TALK/SHOP  JUMP: HOP';
+        : (cur.abandoned ? 'WALK: D-PAD  GRAB: SEARCH  JUMP: HOP' : 'WALK: D-PAD  GRAB: TALK/SHOP  JUMP: HOP');
       FONT.draw(g, promptTxt.slice(0, 41), 6, 211, nearTarget ? '#ffe89a' : '#8ea8c2', '#05070b');
     }
   }

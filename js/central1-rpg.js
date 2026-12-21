@@ -100,6 +100,30 @@
       dlgDone: ['FEELING MUCH STRONGER THANKS TO THAT MEDICINE, SAM. HOW IS THE ALL-TERRAIN SKELETON?']
     },
     {
+      id: 'craftsman_tools',
+      title: "CRAFTSMAN'S TOOLS",
+      giverNpc: 'host_craftsman',
+      turnInNpc: 'host_craftsman',
+      fac: 'craftsman',
+      giverName: 'THE CRAFTSMAN',
+      objShort: 'TOOLS IN RUINED SHELTER',
+      readyShort: 'RETURN TOOLS TO CRAFTSMAN',
+      target: 1,
+      marker: { nx: 0.32, ny: 0.365, label: 'RUINED' },
+      rewardTxt: '+400CG, +2 ALLOY, +300L',
+      rewards: { cg: 400, core: 0, alloy: 2, likes: 300, fac: 'craftsman', xp: { haul: 90, link: 110 } },
+      dlgOffer: [
+        'SAM... I LOST MY CRAFTSMAN\'S TOOLS. I LEFT THEM IN THE RUINED SHELTER UP NORTH.',
+        'IT IS ABANDONED NOW, BURIED IN THE DESTROYED MALL RUINS AND RINGED BY BTS. PLEASE BRING MY TOOLS BACK.'
+      ],
+      dlgActive: ['MY TOOLS ARE IN THE ABANDONED RUINED SHELTER, INSIDE THE DESTROYED MALL RUINS UP NORTH.'],
+      dlgTurnIn: [
+        'MY TOOLS! YOU FOUND THEM IN THAT ABANDONED SHELTER? THANK YOU, SAM.',
+        'TAKE 400 CG, 2 MULE ALLOY AND MY THANKS. NOW I CAN CRAFT PROPERLY AGAIN!'
+      ],
+      dlgDone: ['WITH MY TOOLS BACK, THE WORKSHOP IS HUMMING AGAIN. KEEP ON KEEPING ON, SAM!']
+    },
+    {
       id: 'mule_raid',
       title: 'MULE CONVOY RAID',
       giverNpc: 'host_craftsman',
@@ -479,23 +503,33 @@
   }
 
   /* ---- NPC Quest Hooks for Underground Cities ---- */
+  function toolsEarlyReady(sv, qd, qs) {
+    return qd.id === 'craftsman_tools' && qs.state === 'avail' && !!(sv.rpg && sv.rpg.toolsTaken);
+  }
+
   function getNpcQuestStatus(sv, npcId) {
     if (!sv || !sv.rpg) return null;
-    // Check turn-in first (including Elder receiving medicine)
+    ensureSave(sv);
+    var avail = null, active = null, done = null;
+    // Turn-ins first (including Elder receiving medicine, and tools recovered before accepting)
     for (var i = 0; i < QUESTS.length; i++) {
       var qd = QUESTS[i], qs = sv.rpg.quests[qd.id];
       if (!qs) continue;
-      if (qd.turnInNpc === npcId && (qs.state === 'ready' || (qd.id === 'medicine' && qs.state === 'active'))) {
+      if (qd.turnInNpc === npcId && (qs.state === 'ready' || (qd.id === 'medicine' && qs.state === 'active') || toolsEarlyReady(sv, qd, qs))) {
         return { kind: 'ready', quest: qd };
       }
     }
+    // v30: an NPC may give several quests; prefer avail, then active, then done
     for (var j = 0; j < QUESTS.length; j++) {
       var qd2 = QUESTS[j], qs2 = sv.rpg.quests[qd2.id];
       if (!qs2 || qd2.giverNpc !== npcId) continue;
-      if (qs2.state === 'avail') return { kind: 'avail', quest: qd2 };
-      if (qs2.state === 'active') return { kind: 'active', quest: qd2 };
-      if (qs2.state === 'done') return { kind: 'done', quest: qd2 };
+      if (qs2.state === 'avail' && !avail) avail = qd2;
+      else if (qs2.state === 'active' && !active) active = qd2;
+      else if (qs2.state === 'done') done = qd2;
     }
+    if (avail) return { kind: 'avail', quest: avail };
+    if (active) return { kind: 'active', quest: active };
+    if (done) return { kind: 'done', quest: done };
     return null;
   }
 
@@ -512,6 +546,7 @@
       return qd.dlgOffer;
     }
     if (st.kind === 'ready') {
+      if (qd.id === 'craftsman_tools') qs.prog = 1;
       grantQuestRewards(sv, qd, ctx);
       if (ctx && ctx.save) ctx.save();
       return qd.dlgTurnIn;
@@ -524,6 +559,27 @@
       return qd.dlgDone;
     }
     return null;
+  }
+
+  /* v30: Sam grabs the Craftsman's Tools crate inside the abandoned Ruined Shelter. */
+  function takeCraftsmanTools(sv, ctx) {
+    if (!sv) return { already: false };
+    ensureSave(sv);
+    if (sv.rpg.toolsTaken) return { already: true };
+    sv.rpg.toolsTaken = 1;
+    var qs = sv.rpg.quests.craftsman_tools;
+    var wasActive = qs.state === 'active';
+    if (qs.state === 'active') {
+      qs.prog = 1;
+      qs.state = 'ready';
+      sv.rpg.tracked = 'craftsman_tools';
+      lvlBanner = { title: 'QUEST READY!', sub: "CRAFTSMAN'S TOOLS - RETURN TO THE CRAFTSMAN", t: 3.2 };
+    } else if (qs.state === 'avail') {
+      sv.rpg.tracked = sv.rpg.tracked || null;
+    }
+    syncTracked(sv);
+    if (ctx && ctx.save) ctx.save();
+    return { already: false, questActive: wasActive };
   }
 
   /* ---- 16-bit Pixel Art Sprites: Catcher Bosses & Trail Porters ---- */
@@ -1308,6 +1364,7 @@
     });
   }
 
+  var QROW = 18; // v30: 7 quests fit above the detail box
   function drawQuestsScreen(g, sv, pmBtn) {
     var UI = root.UI, FONT = root.FONT;
     R(g, '#07090e', 0, 0, 256, 224);
@@ -1317,14 +1374,14 @@
 
     for (var i = 0; i < QUESTS.length; i++) {
       var qd = QUESTS[i], qs = sv.rpg.quests[qd.id];
-      var ry = 19 + i * 21, sel = i === questSel, trk = sv.rpg.tracked === qd.id;
-      R(g, '#05070b', 5, ry - 1, 246, 20);
-      R(g, sel ? '#ffe066' : (trk ? '#58f0ff' : '#2a3a4e'), 6, ry, 244, 18);
-      R(g, sel ? '#182636' : '#101824', 7, ry + 1, 242, 16);
+      var ry = 18 + i * QROW, sel = i === questSel, trk = sv.rpg.tracked === qd.id;
+      R(g, '#05070b', 5, ry - 1, 246, QROW - 1);
+      R(g, sel ? '#ffe066' : (trk ? '#58f0ff' : '#2a3a4e'), 6, ry, 244, QROW - 3);
+      R(g, sel ? '#182636' : '#101824', 7, ry + 1, 242, QROW - 5);
       var stTag = qs.state === 'done' ? 'DONE' : qs.state === 'ready' ? 'TURN' : qs.state === 'active' ? (qd.target > 1 ? qs.prog + '/' + qd.target : 'ACTV') : 'NEW ';
       var stCol = qs.state === 'done' ? '#58e898' : qs.state === 'ready' ? '#ffe066' : qs.state === 'active' ? '#58f0ff' : '#8a9eb4';
-      FONT.draw(g, (trk ? '*' : (sel ? '>' : ' ')) + qd.title, 10, ry + 5, sel ? '#ffffff' : '#d0deec', '#05070b');
-      FONT.draw(g, stTag, 246 - stTag.length * 6, ry + 5, stCol, '#05070b');
+      FONT.draw(g, (trk ? '*' : (sel ? '>' : ' ')) + qd.title, 10, ry + Math.floor((QROW - 9) / 2), sel ? '#ffffff' : '#d0deec', '#05070b');
+      FONT.draw(g, stTag, 246 - stTag.length * 6, ry + Math.floor((QROW - 9) / 2), stCol, '#05070b');
     }
 
     var sq = QUESTS[questSel], sqs = sv.rpg.quests[sq.id];
@@ -1348,7 +1405,7 @@
     if (IN.ed.down) { questSel = (questSel + 1) % QUESTS.length; if (SND) SND.sel(); }
     IN.taps.forEach(function (t) {
       for (var i = 0; i < QUESTS.length; i++) {
-        if (UI.hit(t, 6, 19 + i * 21, 244, 18)) { questSel = i; if (SND) SND.sel(); return; }
+        if (UI.hit(t, 6, 18 + i * QROW, 244, QROW - 3)) { questSel = i; if (SND) SND.sel(); return; }
       }
       if (UI.hit(t, 8, 204, 70, 15)) { cb.back(); if (SND) SND.sel(); return; }
       if (UI.hit(t, 86, 204, 84, 15)) {
@@ -1374,6 +1431,7 @@
     getMods: getMods,
     awardXp: awardXp,
     advanceQuest: advanceQuest,
+    takeCraftsmanTools: takeCraftsmanTools,
     getNpcQuestStatus: getNpcQuestStatus,
     handleNpcQuestTalk: handleNpcQuestTalk,
     cycleEquip: cycleEquip,

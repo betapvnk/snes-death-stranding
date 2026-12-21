@@ -821,6 +821,82 @@ function drawAim(g,P,now){if(!aim||mapOpen||wep==="off")return;if(wep==="ko"){dr
     FONT.draw(g,"LOCK",b[0]-12,y0-10,col,"#05070b");}
 }
 
+/* ---- v30: Destroyed Mall / Shopping Center ruins surrounding Ruined Shelter (visual only, fully walkable) ---- */
+var MALL=null;
+function initMall(){
+  if(MALL)return MALL;
+  var L=LM.ruined;if(!L)return null;
+  var cx=L.x+0.5,cy=L.y+0.5;
+  // Cracked parking-lot / plaza asphalt footprint (drawn on the ground under everything)
+  var plaza={x0:cx-19,y0:cy-17,x1:cx+19,y1:cy+20};
+  // Props: [kind, dx, dy, variant]; kept off the south access path (dx ~0, dy>6) and the door/terminal.
+  var props=[
+    ["store",-11,-5,0],["store",-11,4,1],["store",11,-5,1],["store",11,4,0],["store",-5,-10,1],["store",5,-10,0],
+    ["store",-9,9,0],["store",9,9,1],
+    ["pillar",-6,-3,0],["pillar",6,-3,0],["pillar",-6,5,0],["pillar",6,5,0],
+    ["beam",-8,0,0],["beam",8,-1,0],["beam",5,8,0],
+    ["kiosk",-4,7,0],["kiosk",4,-6,0],
+    ["bench",4,6,0],["bench",-4,-6,0],
+    ["sign",-12,8,0],["sign",12,8,0],
+    ["car",-7,12,0],["car",10,-10,0],
+    ["rubble",-3,9,0],["rubble",3,10,1],["rubble",-8,7,1],["rubble",8,6,0],["rubble",0,-8,1],["rubble",12,-1,0],["rubble",-12,-1,1]
+].map(function(p){return {kind:p[0],x:cx+p[1],y:cy+p[2],v:p[3]};});
+  MALL={cx:cx,cy:cy,plaza:plaza,props:props};
+  return MALL;
+}
+function drawMallGround(g,P){
+  var m=initMall();if(!m||!GFX)return;
+  if(Math.abs(m.cx-sam.x)+Math.abs(m.cy-sam.y)>80)return;
+  var pl=m.plaza;
+  for(var ty=Math.floor(pl.y0);ty<=pl.y1;ty++)for(var tx=Math.floor(pl.x0);tx<=pl.x1;tx++){
+    var dx=tx+0.5-m.cx,dy=ty+0.5-m.cy;
+    // rounded plaza edge
+    var rr=(dx*dx)/(19*19)+(dy*dy)/(18.5*18.5);if(rr>1)continue;
+    var t=tileAt(tx,ty);if(t===T.BU||t===T.VOID||t===T.CL)continue;
+    var q=P(tx+0.5,ty+0.5);
+    if(q[0]<-20||q[0]>276||q[1]<-12||q[1]>240)continue;
+    var edge=rr>0.82;
+    var hv=h2(tx*5+3,ty*3+1);
+    g.globalAlpha=edge?0.55:0.9;
+    poly(g,t===T.PA?"#2e3136":(hv>0.5?"#34363a":"#303236"),[[q[0],q[1]-8],[q[0]+16,q[1]],[q[0],q[1]+8],[q[0]-16,q[1]]]);
+    g.globalAlpha=1;
+    // slab seams
+    line(g,"#23252a",q[0]-16,q[1],q[0],q[1]+8);
+    line(g,"#3e4146",q[0],q[1]-8,q[0]+16,q[1]);
+    // cracks
+    if(hv>0.62){line(g,"#1a1c20",q[0]-7,q[1]-2,q[0]-1,q[1]+1);line(g,"#1a1c20",q[0]-1,q[1]+1,q[0]+2,q[1]+5);line(g,"#1a1c20",q[0]-1,q[1]+1,q[0]+6,q[1]-2);}
+    // faded parking bay lines
+    if(((tx-Math.round(pl.x0))%4)===0&&Math.abs(dy)>9&&hv<0.5){line(g,"rgba(190,180,140,0.35)",q[0]-6,q[1]-3,q[0]+6,q[1]+3);}
+    // weeds in cracks
+    if(hv>0.9){R(g,"#3e5230",q[0]+3,q[1]-1,1,2);R(g,"#4a6238",q[0]+4,q[1]-2,1,2);}
+    // shattered glass sparkle
+    if(hv>0.3&&hv<0.36){R(g,"#7fa6ae",q[0]-2,q[1],2,1);}
+  }
+}
+function pushMallEnts(ents,g,P,now){
+  var m=initMall();if(!m||!GFX||!GFX.spr.mallStore)return;
+  if(Math.abs(m.cx-sam.x)+Math.abs(m.cy-sam.y)>70)return;
+  var S=GFX.spr;
+  m.props.forEach(function(p){
+    if(Math.abs(p.x-sam.x)+Math.abs(p.y-sam.y)>46)return;
+    ents.push({k:p.x+p.y,f:function(){
+      var q=P(p.x,p.y),img=null;
+      if(p.kind==="store")img=S.mallStore[p.v&1];
+      else if(p.kind==="pillar")img=S.mallPillar;
+      else if(p.kind==="beam")img=S.mallBeam;
+      else if(p.kind==="kiosk")img=S.mallKiosk;
+      else if(p.kind==="bench")img=S.mallBench;
+      else if(p.kind==="sign")img=S.mallSign;
+      else if(p.kind==="car")img=S.mallCar;
+      else img=S.mallRubble[p.v&1];
+      if(!img)return;
+      var lift=(p.kind==="store")?12:(p.kind==="pillar")?6:(p.kind==="sign")?5:4;
+      g.drawImage(img,Math.round(q[0]-img.width/2),Math.round(q[1]-img.height+lift));
+    }});
+  });
+}
+
+
 C1.draw=function(g){
   if(mapOpen){drawMap(g);return;}
   if(window.C1CITY&&window.C1CITY.isActive()){window.C1CITY.render(g,performance.now()/1000,cityCtx());return;}
@@ -833,6 +909,7 @@ C1.draw=function(g){
   x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(W-1,Math.ceil(x1));y1=Math.min(HH-1,Math.ceil(y1));
   for(var cy=y0>>4;cy<=y1>>4;cy++)for(var cx=x0>>4;cx<=x1>>4;cx++){var ci=cy*CW+cx,o=P(cx*16,cy*16);if(o[0]+256<-10||o[0]-256>266||o[1]>234||o[1]+256<-10)continue;g.drawImage(chunkCanvas(ci),o[0]-256,o[1]);}
   if(GFX&&GFX.drawWaterShimmer)GFX.drawWaterShimmer(g,P,tileAt,T,x0,y0,x1,y1,now);
+  drawMallGround(g,P);
   drawScanTerrain(g,P,x0,y0,x1,y1,now);
   var sp=P(sam.x,sam.y),sk=sam.x+sam.y,ents=[];
   for(var ty=y0;ty<=y1;ty++)for(var tx=x0;tx<=x1;tx++){var t=tileAt(tx,ty);if(t!==T.FO&&t!==T.TG&&t!==T.RIM&&t!==T.CL&&t!==T.MT)continue;var q=P(tx+0.5,ty+0.5);if(q[0]<-24||q[0]>280||q[1]<-16||q[1]>270)continue;
@@ -840,6 +917,7 @@ C1.draw=function(g){
   LMK.forEach(function(L){if(Math.abs(L.x-sam.x)+Math.abs(L.y-sam.y)>48)return;var fx=L.x+L.r+1,fy=L.y+L.r+1,k=fx+fy-0.5;
     if(sam.x>=fx||sam.y>=fy)k=Math.min(k,sk-0.05);ents.push({k:k,f:function(){drawLM(g,P,L,now);}});
     ents.push({k:L.door[0]+L.door[1]+1.2,f:function(){var q=P(L.door[0]+0.5,L.door[1]+0.9);g.drawImage(SPR.terminal,q[0]-SPR.terminal.width/2,q[1]-SPR.terminal.height+4);}});});
+  pushMallEnts(ents,g,P,now);
   WARPS.forEach(function(w){if(w.category!=="safehouse")return;if(Math.abs(w.x-sam.x)+Math.abs(w.y-sam.y)>40)return;ents.push({k:w.x+w.y,f:function(){var q=P(w.x+0.5,w.y+0.5);ringP(g,q[0],q[1]+2,14,"#27b4e0");g.drawImage(GFX?GFX.spr.shelter:SHELTER,q[0]-(GFX?17:15),q[1]-28);}});});
   M.GATES.forEach(function(gt){var gx=gt.nx*W,gy=gt.ny*HH;if(Math.abs(gx-sam.x)+Math.abs(gy-sam.y)>40)return;ents.push({k:gx+gy,f:function(){var q=P(gx,gy);g.drawImage(GATE,q[0]-22,q[1]-34);}});});
   if(!sam.mounted&&Math.abs(trike.x-sam.x)+Math.abs(trike.y-sam.y)<30)ents.push({k:trike.x+trike.y,f:function(){drawTrikeParked(g,P);}});
@@ -905,7 +983,7 @@ function hud(g,now){var blink=((now*6)|0)%2;
   var lp2={cry:nearCrystal(2.4),pk:nearPkg(2.6),pv:nearPaver(),nt:nearTerm()};
   var zi2=nearZip(2.6),ex2={ch:nearChip(2.4),sp:nearSpring(2.8),zi:zi2,zt:zi2>=0?bestZipTarget(zi2):null};
   var rpgPr=RPG?RPG.promptText(sv,sam):null;
-  var obj=zipRide?"ZIPLINE TRANSIT (JUMP: EXIT)":(rpgPr||(lp2.nt&&lp2.nt.safe?"GRAB: ENTER PRIVATE ROOM":(loopPrompt(lp2)||extraPrompt(ex2)||(lp2.nt?"GRAB: TERMINAL / ENTER CITY":(prompt&&prompt.kind==="trike"?(sam.veh==="truck"?"BRIDGES TRUCK / JUMP / RIDE: EXIT":sam.mounted?"TRIKE / JUMP / RIDE: TRUCK":"RIDE: TRIKE/TRUCK"):"MAP: MAP / MENU: CUFFLINKS / PCC")))));
+  var obj=zipRide?"ZIPLINE TRANSIT (JUMP: EXIT)":(rpgPr||(lp2.nt&&lp2.nt.safe?"GRAB: ENTER PRIVATE ROOM":(loopPrompt(lp2)||extraPrompt(ex2)||(lp2.nt?(lp2.nt.id==="ruined"?"GRAB: ABANDONED MALL HATCH / RUINED SHELTER":"GRAB: TERMINAL / ENTER CITY"):(prompt&&prompt.kind==="trike"?(sam.veh==="truck"?"BRIDGES TRUCK / JUMP / RIDE: EXIT":sam.mounted?"TRIKE / JUMP / RIDE: TRUCK":"RIDE: TRIKE/TRUCK"):"MAP: MAP / MENU: CUFFLINKS / PCC")))));
   if(obj.length>39)obj=obj.slice(0,39);
   FONT.draw(g,obj,11,208,"#d6b247","#05070b");
   if(banner){var bw=Math.max(banner.text.length,banner.sub.length)*6+24;UI.box(g,128-bw/2,40,bw,26,"#0b0f16");FONT.center(g,banner.text,44,"#9cf2ff","#05070b");FONT.center(g,banner.sub,54,"#d6b247","#05070b");}
@@ -1832,8 +1910,8 @@ function termInput(){
         save();return;
       }
     }
-    if(UI.hit(t,10,172,116,18)){enterCity(termId,false);return;}
-    if(UI.hit(t,130,172,116,18)){var fL=LM[termId];roomReturnCity=null;openPrivateRoom((fL?fL.name:"FACILITY")+" - ROOM");return;}
+    if(UI.hit(t,10,172,termId==="ruined"?236:116,18)){enterCity(termId,false);return;}
+    if(termId!=="ruined"&&UI.hit(t,130,172,116,18)){var fL=LM[termId];roomReturnCity=null;openPrivateRoom((fL?fL.name:"FACILITY")+" - ROOM");return;}
     if(sv.ord&&UI.hit(t,10,196,76,18)){sv.ord=null;SND.sel();save();return;}
     if(UI.hit(t,90,196,76,18)){subScreen="pause";SND.sel();return;}
     if(UI.hit(t,170,196,76,18)){mapOpen=false;subScreen="pause";SND.sel();return;}
@@ -1843,7 +1921,8 @@ function drawTerm(g){
   R(g,"#07090e",0,0,256,224);
   var L=LM[termId]||{name:"TERMINAL"},stN=X.starsFor(sv.facLikes[termId]||0);
   FONT.center(g,L.name.toUpperCase()+" "+X.starStr(stN),8,"#9cf2ff","#05070b");
-  FONT.center(g,"STANDARD ORDERS - TAP TO ACCEPT",21,"#ffe89a","#05070b");
+  if(termId==="ruined")FONT.center(g,"ABANDONED - NO STAFF - MALL RUINS",21,"#b8a888","#05070b");
+  else FONT.center(g,"STANDARD ORDERS - TAP TO ACCEPT",21,"#ffe89a","#05070b");
   var trkTxt=sv.truckUnlocked?"TRUCK: UNLOCKED (50 CARGO)":"TRUCK: LAKE KNOT (LOCKED)";FONT.draw(g,trkTxt,8,31,sv.truckUnlocked?"#7ff6ea":"#ffb45a","#05070b");
   var gearTxt=wsUnlocked()?"GEAR: UNLOCKED":"GEAR: "+WS_LOCK_MSG;FONT.draw(g,gearTxt,248-gearTxt.length*6,31,wsUnlocked()?"#7ff6ea":"#ffb45a","#05070b");
   var ords=X.ordersFor(termId,LM);
@@ -1857,8 +1936,13 @@ function drawTerm(g){
     FONT.draw(g,sub,16,y+19,"#d0dce8","#05070b");
   });
   var cityBtn=(L.kind==="city"||L.kind==="distro")?"ENTER CITY":"ENTER BUNKER";
+  if(termId==="ruined"){
+    // v30: Ruined Shelter is abandoned - no staff, no Private Room
+    pmBtn(g,"ENTER RUINED SHELTER",10,172,236,18,"gold");
+  }else{
   pmBtn(g,cityBtn,10,172,116,18,"gold");
   pmBtn(g,"PRIV ROOM",130,172,116,18,"open");
+  }
   pmBtn(g,"CANCEL",10,196,76,18,"plain",false,!!sv.ord);
   pmBtn(g,"JUMP MENU",90,196,76,18,"plain");
   pmBtn(g,"CLOSE",170,196,76,18,"plain");
