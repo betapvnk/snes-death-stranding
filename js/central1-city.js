@@ -763,7 +763,7 @@
       wallTheme: 'cyan',
       accentProp: 'workbench',
       extraProp: 'server_rack',
-      hostName: 'ENGINEER BRAM',
+      hostName: 'THE ENGINEER',
       hostRole: 'engineer',
       guestName: 'PORTER FAYE',
       guestRole: 'porter',
@@ -787,7 +787,7 @@
       wallTheme: 'amber',
       accentProp: 'hearth',
       extraProp: 'crate_stack',
-      hostName: 'ELDER OSWIN',
+      hostName: 'THE ELDER',
       hostRole: 'prepper',
       guestName: 'COURIER PIP',
       guestRole: 'porter',
@@ -811,7 +811,7 @@
       wallTheme: 'amber',
       accentProp: 'workbench',
       extraProp: 'crate_stack',
-      hostName: 'CRAFTSMAN TORIN',
+      hostName: 'THE CRAFTSMAN',
       hostRole: 'prepper',
       guestName: 'APPRENTICE MOSS',
       guestRole: 'engineer',
@@ -823,7 +823,7 @@
       },
       guestLines: function (ctx) {
         return [
-          'WE ARE AT ' + ctx.stars + ' STARS! TORIN SAYS YOUR DELIVERIES KEPT THE FORGE RUNNING.',
+          'WE ARE AT ' + ctx.stars + ' STARS! THE CRAFTSMAN SAYS YOUR DELIVERIES KEPT THE FORGE RUNNING.',
           'FEEL FREE TO USE THE PRIVATE ROOM HATCH IF YOU NEED TO REST.'
         ];
       }
@@ -833,7 +833,7 @@
       wallTheme: 'amber',
       accentProp: 'workbench',
       extraProp: 'crate_stack',
-      hostName: 'SALVAGE CHIEF GARR',
+      hostName: 'THE JUNK DEALER',
       hostRole: 'prepper',
       guestName: 'TINKERER KIRA',
       guestRole: 'engineer',
@@ -845,7 +845,7 @@
       },
       guestLines: function (ctx) {
         return [
-          'GARR TUNED THE FABRICATOR TO ACCEPT CHIRALIUM DIRECTLY FOR STAR GIFTS AND GEAR.',
+          'THE JUNK DEALER TUNED THE FABRICATOR TO ACCEPT CHIRALIUM DIRECTLY FOR STAR GIFTS AND GEAR.',
           'JUNK DEN IS SITTING AT ' + ctx.stars + ' STARS. KEEP THE PARTS ROLLING IN!'
         ];
       }
@@ -855,7 +855,7 @@
       wallTheme: 'cyan',
       accentProp: 'server_rack',
       extraProp: 'hydro_pod',
-      hostName: 'DIRECTOR LIN',
+      hostName: 'MAMA',
       hostRole: 'researcher',
       guestName: 'ANALYST COVE',
       guestRole: 'researcher',
@@ -879,7 +879,7 @@
       wallTheme: 'green',
       accentProp: 'hearth',
       extraProp: 'server_rack',
-      hostName: 'SCOUT YAEL',
+      hostName: 'THE SCOUT',
       hostRole: 'porter',
       guestName: 'STRAY PORTER ROOK',
       guestRole: 'citizen',
