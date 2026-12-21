@@ -196,8 +196,12 @@ function makeScene(cfg){
   function respawn(){sam.x=check.x;sam.y=check.y;sam.blood=70;sam.stam=rpg.end;sam.stun=0;bts.forEach(function(b){b.state="patrol";b.x=b.hx;b.y=b.hy;});say("SAM","Dizzy... back at the door. Slower this time.",3.5);}
   function placeLadder(){if(laid){say("SAM","Already bridged.",1.8);return;}if(ladders<=0){say("SAM","Out of ladders.",1.8);return;}laid=true;ladders--;SND.ladder();say("SAM","Ladder across the gap. The ridge trail is open.",3);}
   function nearLedge(){if(!cfg.ledge||laid)return false;return Math.hypot(cfg.ledge[0]-sam.x,cfg.ledge[1]-sam.y)<cfg.ledge[2];}
+  function menuCfg(){return {title:"EPISODE 1",status:["EP1: ORDER NO. 3",cfg.mode==="in"?"INCINERATOR":"INCINERATOR ESCAPE",["LADDER X"+ladders,"#9cf2ff"]],
+    controls:[["SCAN","ODRADEK"],["GRAB","ACT"],["BREATH","GO SILENT"],["JOG","TOGGLE"],["LADDER","PLACE"],["MENU","CUFFLINKS"]]};}
   S.update=function(dt){
     if(fin)return;
+    if(CUFF.isOpen()){var ca=CUFF.update();if(ca==="map"){SND.sel();say("SAM","Cufflinks map is jammed. Too much chiral static here.",2.2);}return;}
+    if(IN.ed.menu&&phase!==1&&phase!==9){CUFF.show(menuCfg());IN.ed.grab=0;return;}
     if(phase===9){result.t+=dt;if(result.t>4.2)fin=true;return;}
     if(phase===1){updCremate(dt);return;}
     st.time+=dt;flick=Math.max(0,flick-dt);
@@ -274,6 +278,7 @@ function makeScene(cfg){
   /* ---------- drawing ---------- */
   function glow(g,cx,cy,rx,ry,k){for(var y=-ry;y<=ry;y+=1)for(var x=-rx;x<=rx;x+=1){var d=Math.sqrt(x*x/(rx*rx)+y*y/(ry*ry));if(d>1)continue;var px=Math.round(cx+x),py=Math.round(cy+y);if(SPR.bay(px,py)<(1-d)*k){g.fillStyle=d<0.35?"#ffc070":d<0.65?"#e08a3a":"#9a3f2c";g.fillRect(px,py,1,1);}}}
   S.draw=function(g){
+    if(CUFF.isOpen()){CUFF.draw(g);return;}
     var c=iso(cam.x,cam.y),ox=Math.round(128-c[0]),oy=Math.round(112-c[1]),now=performance.now()/1000,silent=sam.holdingBreath,tf=Math.floor(now*1.5)%2;
     var shk=(phase===1&&cT>2&&cT<6.4)?2:0;if(shk){g.save();g.translate(Math.round((Math.random()-0.5)*shk*2),Math.round((Math.random()-0.5)*shk));}
     g.drawImage(SPR.voidbg,0,0);
@@ -318,8 +323,10 @@ function makeScene(cfg){
         if(t===T.B){continue;}
         if(cfg.mode==="in"){g.drawImage(floorsIn[(x*3+y)%5===0?1:0],sx-16,sy-8);if((x+y*2)%7===0)line(g,"#0a0605",sx-6,sy-2,sx+3,sy+2);}
         else{var h2=MAP.h2(x+7,y+3);
-          if(t===T.T)img=SPR.tar[tf];else if(t===T.P||t===T.L)img=SPR.path;else if(t===T.X)img=SPR.conc[0];else img=h2<0.1?SPR.rock[h2>0.05?1:0]:SPR.grass[Math.floor(h2*30)%3];
-          g.drawImage(img,sx-16,sy-8);
+          var GX=window.CR1GFX;
+          if(GX&&GX.paintKind)GX.paintKind(g,t===T.T?"tar":(t===T.P||t===T.L)?"path":t===T.X?"scree":h2<0.1?"rock":"grass",x,y,sx,sy);
+          else{if(t===T.T)img=SPR.tar[tf];else if(t===T.P||t===T.L)img=SPR.path;else if(t===T.X)img=SPR.conc[0];else img=h2<0.1?SPR.rock[h2>0.05?1:0]:SPR.grass[Math.floor(h2*30)%3];
+          g.drawImage(img,sx-16,sy-8);}
           if(t===T.L&&!laid){poly(g,"#05070b",[[sx,sy-7],[sx+14,sy],[sx,sy+7],[sx-14,sy]]);poly(g,"#10141c",[[sx,sy-4],[sx+8,sy],[sx,sy+4],[sx-8,sy]]);
             if(((now*2)|0)%2)R(g,"#9cf2ff",sx-1,sy-1,2,2);}
           if(t===T.T&&tarT>0)g.drawImage(SPR.pingTile,sx-16,sy-8);}
@@ -365,6 +372,7 @@ function makeScene(cfg){
     UI.box(g,4,192,248,28);FONT.draw(g,"EP1: ORDER NO. 3",11,197,"#9cf2ff","#05070b");
     if(cfg.mode==="in")FONT.draw(g,"INCINERATOR",170,197,"#e08a3a","#05070b");else FONT.draw(g,"LADDER X"+ladders,190,197,ladders?"#9cf2ff":"#78838f","#05070b");
     FONT.draw(g,cfg.mode==="in"?"CARRY HER TO THE FURNACE":(laid?"FOLLOW THE RIDGE TRAIL":"STEALTH THE RING OR FIND A DETOUR"),11,208,"#d6b247","#05070b");
+    R(g,"#27b4e0",8,218,240,1);
   }
   function drawFurnace(g,P,now,burn){
     var a=P(3,2),b=P(5,2),c=P(5,7),d=P(3,7),Hh=46;

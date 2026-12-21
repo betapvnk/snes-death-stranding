@@ -15,7 +15,16 @@ function go(name,opt){
   if(["ep1-gameplay","ep1-incin-inside","ep1-incin-escape","ep1-incinerator","ep1-amelie","ep1-complete"].indexOf(name)>=0)BBL.unlock();
   document.body.classList.toggle("cut",!!CUT.acts[name]);
   document.body.classList.toggle("ep1",name==="ep1-gameplay"||name==="ep1-order2"||name==="ep1-incin-inside"||name==="ep1-incin-escape"||name==="ep2-open");
-  document.body.classList.toggle("c1",name==="central1");if(name!=="central1"){var bl=document.getElementById("b-ladder"),bt=document.getElementById("b-throw");if(bl)bl.textContent="LADDER";if(bt){bt.textContent="\u2014";bt.classList.add("off");bt.classList.remove("ko");}}
+  document.body.classList.toggle("c1",name==="central1");
+  /* v32: unified Central Region 1 controller chrome for Prologue / Ep1 / Ep2 playable scenes */
+  var uni=["gameplay","ep1-gameplay","ep1-order2","ep1-incin-inside","ep1-incin-escape","ep2-open"].indexOf(name)>=0;
+  document.body.classList.toggle("uni",uni);
+  (function(){var jogOK=name!=="gameplay",ladOK=name==="ep1-gameplay"||name==="ep1-incin-escape"||name==="ep2-open";
+    [["b-pcc","PCC --"],["b-wep","WEP: --"]].forEach(function(q){var e=document.getElementById(q[0]);if(!e)return;if(uni){e.textContent=q[1];e.classList.add("na");}else if(name!=="central1"){e.classList.remove("na");}});
+    var j=document.getElementById("b-jog");if(j&&uni)j.classList.toggle("na",!jogOK);
+    var l=document.getElementById("b-ladder");if(l&&uni)l.classList.toggle("na",!ladOK);
+    if(window.CUFF)CUFF.hide();
+  })();if(name!=="central1"){var bl=document.getElementById("b-ladder"),bt=document.getElementById("b-throw");if(bl)bl.textContent="LADDER";if(bt){bt.textContent="\u2014";bt.classList.add("off");bt.classList.remove("ko");}}
   if(name!=="ep2-open"&&name!=="central1"){var ft0=document.getElementById("b-throw");if(ft0){ft0.textContent="\u2014";ft0.classList.add("off");}}
   if(name!=="ep2-open"){var bb=document.getElementById("b-breath");if(bb)bb.textContent="BREATH";document.body.classList.remove("gren");}
   if(CUT.acts[name]){CUT.start(name,function(){go(CHAIN[name],name==="mama"?{beat:3}:null);},opt.ff,opt.beat);}

@@ -1439,11 +1439,27 @@
     }
   }
 
+  /* v32: Bayer-dithered Central Region 1 terrain tiles for the legacy chapters (Prologue / Ep1 / Ep2) */
+  function paintKind(g, kind, x, y, cx, cy) {
+    var hv = ((x * 73856093) ^ (y * 19349663)) >>> 0, img;
+    if (kind === 'path') img = tiles.dirt[hv % 4];
+    else if (kind === 'conc' || kind === 'pad') img = tiles.pad[hv % 2];
+    else if (kind === 'water') img = tiles.water_sh[hv % 3];
+    else if (kind === 'deep') img = tiles.water_dp[hv % 3];
+    else if (kind === 'sea') img = tiles.sea[hv % 3];
+    else if (kind === 'tar') img = tiles.bt[hv % 4];
+    else if (kind === 'scree') img = tiles.scree[hv % 4];
+    else if (kind === 'rock' || kind === 'cave') img = tiles.rock[hv % 4];
+    else if (kind === 'tgrass' || kind === 'forest') img = tiles.tgrass[hv % 4];
+    else img = tiles.grass[hv % 6];
+    g.drawImage(img, cx - 16, cy - 8);
+  }
   root.CR1GFX = {
     drawPrivateRoom: drawPrivateRoom16,
     tiles: tiles,
     spr: spr,
     paintTile: paintTile,
+    paintKind: paintKind,
     drawShadow: drawShadow,
     drawSam: drawSam16,
     drawTrikeParked: drawTrikeParked16,
