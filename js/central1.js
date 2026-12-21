@@ -219,17 +219,19 @@ C1.start=function(o){o=o||{};
   var lk=LM.lake_knot,p=nearFree(lk.x+0.5,lk.y+lk.r+2.5);
   var svX=(sv.x!=null?sv.x:sv.px),svY=(sv.y!=null?sv.y:sv.py);
   if(isFinite(svX)&&isFinite(svY)&&!o.reset)p=safeWalkable(svX,svY);
+  if(o.arrive)p=nearFree(lk.x+0.5,lk.y+lk.r+2.5); /* v33: arrived by ferry from Port Knot City - start at Lake Knot City */
   if(o.at&&isFinite(o.at[0])&&isFinite(o.at[1]))p=nearFree(o.at[0]+0.5,o.at[1]+0.5);
   sam={x:p[0],y:p[1],z:0,vz:0,face:-1,fx:0,fy:1,anim:0,stun:0,blood:100,stam:100,moving:false,jogging:false,crouch:false,silent:false,hidden:false,mounted:false,veh:"foot",tile:0,nearBT:99};
-  var tp=(sv.tx&&!o.reset&&!o.at)?[sv.tx,sv.ty]:null;
+  var tp=(sv.tx&&!o.reset&&!o.at&&!o.arrive)?[sv.tx,sv.ty]:null;
   var tq=tp?nearFree(tp[0],tp[1]):nearFree(lk.x+2.5,lk.y+lk.r+3.5);
   trike={x:tq[0],y:tq[1],dir:1,anim:0,vx:0,vy:0,speed:0,kind:sv.vehKind||"trike"};
   if(o.at&&!tp)parkTrike();
-  cam={x:sam.x,y:sam.y};toasts=[];banner={text:"CENTRAL REGION 1",sub:"TEST SANDBOX - LAKE KNOT CITY",t:3.2};
+  cam={x:sam.x,y:sam.y};toasts=[];banner=o.arrive?{text:"LAKE KNOT CITY",sub:"EPISODE 3: CENTRAL REGION - ARRIVED BY FERRY",t:3.6}:{text:"CENTRAL REGION 1",sub:"TEST SANDBOX - LAKE KNOT CITY",t:3.2};
   mapOpen=!!o.map;mapSel=0;warpFlash=0;jog=!!o.jog;fade={t:0,cb:null};lmIn=sv.vis;st={time:sv.time||0,frame:0,shots:0,dissolved:0,stunned:0};
   compassTimer=COMPASS_SHOW;launchCd=0;shots=[];bursts=[];aim=null;rounds=[];impacts=[];koCd=0;presT=0;dmgT=99;pulse=null;blips=[];blipT=0;prompt=null;
   rainP=[];for(var i=0;i<120;i++)rainP.push({x:(i*37)%300,y:(i*91)%240,s:150+(i%5)*22});
   wep=(sv&&sv.wep&&WEPS.indexOf(sv.wep)>=0)?sv.wep:"off";pccMenu=false;lastZipFrom=-1;coatBuff=0;cityFacId=null;roomReturnCity=null;if(window.C1CITY)window.C1CITY.exit();initLoop();initV18();if(RPG)RPG.init(sv,M);sam.blood=maxBlood();spawnBTs();spawnMules();markExplored();
+  if(o.arrive)save(); /* v33: persist the Lake Knot arrival position */
   SND.setMood("calm");SND.rain(0);
   document.body.classList.add("c1");setButtons();
   say("DIE-HARDMAN",(wsUnlocked()?"Roads paved, zipline trail live & Speed Skeleton on.":"Roads paved & zipline trail live. New porter gear: "+WS_LOCK_MSG+".")+(sv.truckUnlocked?" Tap RIDE for Trike/Truck!":" Bridges Truck unlocks at Lake Knot City."),4.6);

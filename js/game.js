@@ -3,17 +3,17 @@
 'use strict';
 var cvs=document.getElementById("c"),g=cvs.getContext("2d");g.imageSmoothingEnabled=false;
 var scene="",sT=0,sel=0,fadeIn=0,stats={cargo:0,time:0,evaded:0},ep1s=null,ep2s=null,params=new URLSearchParams(location.search);
-var CHAIN={intro:"fragile",fragile:"gameplay",gameplay:"mama",mama:"higgs",higgs:"complete","ep1-deadman":"ep1-order2","ep1-ward":"ep1-bridget","ep1-bridget":"ep1-bb","ep1-bb":"ep1-gameplay","ep1-incinerator":"ep1-amelie","ep1-amelie":"ep1-complete","ep2-title":"ep2-open"};
+var CHAIN={intro:"fragile",fragile:"gameplay",gameplay:"mama",mama:"higgs",higgs:"complete","ep1-deadman":"ep1-order2","ep1-ward":"ep1-bridget","ep1-bridget":"ep1-bb","ep1-bb":"ep1-gameplay","ep1-incinerator":"ep1-amelie","ep1-amelie":"ep1-complete","ep2-title":"ep2-open","ep2-boat":"central1"};
 var MENU=[["START PROLOGUE","intro"],["EPISODE 1: BRIDGET","ep1-deadman"],["EPISODE 2: AMELIE","ep2-title"],["CENTRAL REGION 1","central1"],["SCENE SELECT","select"]];
-var SEL_L=[["PRO: INTRO","intro"],["PRO: FRAGILE","fragile"],["PRO: GAMEPLAY","gameplay"],["CENTRAL KNOT","mama"],["CORPSE/BT/HIGGS","higgs"],["EP2: TITLE CARD","ep2-title"],["EP2: OPEN WORLD","ep2-open"],["CENTRAL REGION 1","central1"],["BACK","title"]];
+var SEL_L=[["PRO: INTRO","intro"],["PRO: FRAGILE","fragile"],["PRO: GAMEPLAY","gameplay"],["CENTRAL KNOT","mama"],["CORPSE/BT/HIGGS","higgs"],["EP2: TITLE CARD","ep2-title"],["EP2: OPEN WORLD","ep2-open"],["EP2: BOAT CROSSING","ep2-boat"],["CENTRAL REGION 1","central1"],["BACK","title"]];
 var SEL_R=[["EP1: DEADMAN LAB","ep1-deadman"],["EP1: ORDER 2 CITY","ep1-order2"],["EP1: ISOLATION WARD","ep1-ward"],["EP1: BRIDGET","ep1-bridget"],["EP1: BB LINK-UP","ep1-bb"],["EP1: ORDER 3 TREK","ep1-gameplay"],["EP1: INCIN INSIDE","ep1-incin-inside"],["EP1: INCIN ESCAPE","ep1-incin-escape"],["EP1: INCINERATOR","ep1-incinerator"],["EP1: AMELIE","ep1-amelie"]];
 var SELECT=SEL_L.concat(SEL_R),SELR=SEL_L.map(function(m,i){return [4,30+i*17,112,15];}).concat(SEL_R.map(function(m,i){return [120,30+i*17,134,15];}));
-var SCENES=["title","select","intro","fragile","gameplay","mama","higgs","complete","ep1-deadman","ep1-order2","ep1-ward","ep1-bridget","ep1-bb","ep1-gameplay","ep1-incin-inside","ep1-incin-escape","ep1-incinerator","ep1-amelie","ep1-complete","ep2-title","ep2-open","ep2-complete","central1"];
+var SCENES=["title","select","intro","fragile","gameplay","mama","higgs","complete","ep1-deadman","ep1-order2","ep1-ward","ep1-bridget","ep1-bb","ep1-gameplay","ep1-incin-inside","ep1-incin-escape","ep1-incinerator","ep1-amelie","ep1-complete","ep2-title","ep2-open","ep2-complete","ep2-boat","central1"];
 function go(name,opt){
   if(scene==="central1"&&name!=="central1"&&window.C1&&C1.stop)C1.stop();
   scene=name;sT=0;sel=0;fadeIn=1;opt=opt||{};
   if(["ep1-gameplay","ep1-incin-inside","ep1-incin-escape","ep1-incinerator","ep1-amelie","ep1-complete"].indexOf(name)>=0)BBL.unlock();
-  document.body.classList.toggle("cut",!!CUT.acts[name]);
+  document.body.classList.toggle("cut",!!CUT.acts[name]||name==="ep2-boat");
   document.body.classList.toggle("ep1",name==="ep1-gameplay"||name==="ep1-order2"||name==="ep1-incin-inside"||name==="ep1-incin-escape"||name==="ep2-open");
   document.body.classList.toggle("c1",name==="central1");
   /* v32: unified Central Region 1 controller chrome for Prologue / Ep1 / Ep2 playable scenes */
@@ -35,9 +35,52 @@ function go(name,opt){
   else if(name==="ep1-incin-escape"){E4.start(opt);document.body.classList.remove("cut");}
   else if(name==="ep2-open"){EP2.start(opt);document.body.classList.remove("cut");}
   else if(name==="central1"){C1.start(opt);document.body.classList.remove("cut");document.body.classList.add("ep1");}
+  else if(name==="ep2-boat"){boatStart();}
   else if(name==="complete"||name==="ep1-complete"||name==="ep2-complete"){SND.rain(0);SND.setMood("calm");}
   else if(name==="title"||name==="select"){SND.rain(0.5);SND.setMood("calm");}
   window.__scene=name;
+}
+/* v33: EP2 -> Central Region 1 link. "ep2-boat" is the named hook for the future Port Knot -> Lake Knot boat cutscene
+   (Sam and crew crossing from Port Knot City to Lake Knot City). For now it is a short 16-bit title card that
+   advances on tap / NEXT / SKIP or after BOAT_DUR seconds, then chains to CHAIN["ep2-boat"] (= central1). */
+var BOAT_DUR=3.5,boatDone=false;
+function boatStart(){
+  boatDone=false;document.body.classList.add("cut");
+  try{var v=localStorage.getItem("ds_waystation_unlocked");if(v!=="true"&&v!=="1")localStorage.setItem("ds_waystation_unlocked","1");}catch(e){}
+  try{localStorage.setItem("ds_ep2_sailed","1");}catch(e){}
+  if(window.CUFF)CUFF.hide();
+  SND.rain(0);SND.setMood("calm");if(SND.chime)SND.chime();
+}
+function boatLeave(){if(boatDone)return;boatDone=true;SND.sel();document.body.classList.remove("cut");go(CHAIN["ep2-boat"]||"central1",{arrive:true});}
+function boatStep(dt){
+  if(sT>=BOAT_DUR){boatLeave();return;}
+  if(sT>0.35&&(IN.ed.enter||IN.ed.grab||IN.ed.scan||IN.ed.skip||IN.taps.length)){boatLeave();return;}
+  boatDraw(g);
+}
+function bR(c,x,y,w,h){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
+function boatDraw(g){
+  var t=sT;
+  bR("#05070b",0,0,256,224);
+  var bands=[["#070b14",0],["#0a1220",70],["#0c1a2c",112],["#0e2238",140],["#0b1a2c",176],["#070d18",204]];
+  bands.forEach(function(b){bR(b[0],0,b[1],256,224-b[1]);});
+  for(var y=60;y<224;y+=2)for(var x=(y>>1)&1;x<256;x+=2){if(((x*3+y*5)%7)===0)bR("#12283e",x,y,1,1);}
+  for(var i=0;i<256;i++){var hy=Math.round(66+4*Math.sin(i*0.03)+2*Math.sin(i*0.11+1));bR("#101a28",i,hy,1,70-hy+6);}
+  bR("#17607c",0,75,256,1);
+  g.fillStyle="#3d5870";for(var q=0;q<46;q++){var sp=150+(q*13)%70,xx=((q*53-t*14)%280+280)%280-10,yy=((t*sp+q*41)%230)-6;g.fillRect(Math.round(xx),Math.round(yy),1,3);}
+  for(var w=0;w<5;w++){var wy=150+w*13;for(var wx=0;wx<256;wx+=8){var o=Math.round(Math.sin(wx*0.08+t*1.6+w)*1.5);bR(w<2?"#1b3a56":"#17324c",(wx+((t*18+w*5)|0))%256,wy+o,4,1);}}
+  var bx=Math.round(70+Math.min(1,t/BOAT_DUR)*60),by=146+Math.round(Math.sin(t*2.2)*1.5);
+  bR("#05070b",bx-2,by+6,62,8);bR("#1a2230",bx,by+6,58,5);bR("#2a3446",bx+2,by+5,54,1);bR("#05070b",bx+6,by+11,46,2);
+  bR("#05070b",bx+12,by-2,10,8);bR("#05070b",bx+26,by-4,8,10);bR("#05070b",bx+38,by-2,9,8);
+  bR("#27b4e0",bx+27,by-7,5,4);
+  bR("#0d3a52",bx+4,by+12,50,1);
+  UI.box(g,10,18,236,60,"#0b0f16");
+  FONT.center(g,"DEPARTING PORT KNOT CITY",26,"#9cf2ff","#05070b",1);
+  g.fillStyle="#28b8e0";g.fillRect(40,38,176,1);
+  FONT.center(g,"CROSSING THE TAR LAKE",45,"#d3dbe3","#05070b");
+  FONT.center(g,"TO LAKE KNOT CITY",56,"#d3dbe3","#05070b");
+  FONT.center(g,"EPISODE 3: CENTRAL REGION",67,"#d6b247","#05070b");
+  if(t>0.35&&((t*2)|0)%2===0)FONT.center(g,"TAP OR PRESS NEXT",200,"#9cf2ff","#05070b");
+  if(t>BOAT_DUR-0.5)UI.fade(g,Math.min(1,(t-(BOAT_DUR-0.5))/0.5));
 }
 function backdrop(g,t){
   g.drawImage(SPR.sky,0,0);g.drawImage(SPR.rainbow,0,22);
@@ -91,8 +134,8 @@ function ep2complete(g){var s=ep2s||EP2.stats(),r=s.rpg||RPG.load();backdrop(g,s
   rows.forEach(function(q,i){FONT.draw(g,q[0],26,32+i*12,"#aab5c2","#05070b");FONT.draw(g,q[1],230-q[1].length*6,32+i*12,"#e8eef4","#05070b");});
   g.fillStyle="#17607c";g.fillRect(32,96,192,1);FONT.center(g,"PORTER STATS",101,"#d6b247","#05070b");
   [["PORTER LEVEL","LV "+r.lvl],["CARRY CAP",r.carry+" KG"],["ENDURANCE",String(r.end)]].forEach(function(q,i){FONT.draw(g,q[0],26,114+i*12,"#aab5c2","#05070b");FONT.draw(g,q[1],230-q[1].length*6,114+i*12,"#e8eef4","#05070b");});
-  FONT.center(g,"PORT KNOT IS ON THE NETWORK",156,"#9cf2ff","#05070b");FONT.center(g,"NEXT: ACROSS THE TAR SEA",166,"#78838f");
-  UI.button(g,"KEEP EXPLORING",36,180,184,16,sel===0);UI.button(g,"SCENE SELECT",36,198,184,16,sel===1);}
+  FONT.center(g,"PORT KNOT IS ON THE NETWORK",150,"#9cf2ff","#05070b");
+  (function(){var x=20,y=158,w=216,h=16,on=sel===0,lb="SAIL TO LAKE KNOT (CENTRAL REGION)";UI.box(g,x,y,w,h,on?"#185c78":"#121a27");if(on){g.fillStyle="#58e0ff";g.fillRect(x+2,y+1,w-4,1);}FONT.draw(g,lb,x+Math.round((w-lb.length*6)/2),y+Math.round((h-8)/2),on?"#ffffff":"#b6c2d0","#05070b");})();UI.button(g,"KEEP EXPLORING",20,178,216,16,sel===1);UI.button(g,"SCENE SELECT",20,198,216,16,sel===2);}
 function menuInput(list,rects,onPick){
   if(IN.ed.up){sel=(sel+list.length-1)%list.length;SND.sel();}
   if(IN.ed.down){sel=(sel+1)%list.length;SND.sel();}
@@ -116,9 +159,10 @@ function step(dt){
   else if(scene==="select"){menuInput(SELECT,SELR,function(i){go(SELECT[i][1]);});select(g);}
   else if(scene==="complete"){menuInput([0,1,2],[[40,144,176,18],[40,166,176,18],[40,188,176,18]],function(i){go(["ep1-deadman","intro","select"][i]);});complete(g);}
   else if(scene==="ep1-complete"){menuInput([0,1,2],[[36,162,184,16],[36,180,184,16],[36,198,184,16]],function(i){go(["ep2-title","ep1-deadman","select"][i]);});ep1complete(g);}
-  else if(scene==="ep2-open"){EP2.update(dt);EP2.draw(g);if(EP2.done()){ep2s=EP2.stats();go("ep2-complete");}}
+  else if(scene==="ep2-open"){EP2.update(dt);EP2.draw(g);if(EP2.sail&&EP2.sail()){EP2.clearSail();go("ep2-boat");}else if(EP2.done()){ep2s=EP2.stats();go("ep2-complete");}}
+  else if(scene==="ep2-boat"){boatStep(dt);}
   else if(scene==="central1"){C1.update(dt);C1.draw(g);}
-  else if(scene==="ep2-complete"){menuInput([0,1],[[36,180,184,16],[36,198,184,16]],function(i){go(i===0?"ep2-open":"select");});ep2complete(g);}
+  else if(scene==="ep2-complete"){menuInput([0,1,2],[[20,158,216,16],[20,178,216,16],[20,198,216,16]],function(i){go(i===0?"ep2-boat":i===1?"ep2-open":"select");});ep2complete(g);}
   if(fadeIn>0)UI.fade(g,fadeIn);
   setLabel();
   IN.endFrame();

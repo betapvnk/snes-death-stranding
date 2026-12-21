@@ -130,7 +130,7 @@ function treeSpr(v){var o=cv(22,36),g=o[1];R(g,"K",9,26,4,9);R(g,"#4a4030",10,27
 var TREES=[treeSpr(0),treeSpr(1)];
 var TUFT=(function(){var o=cv(28,14),g=o[1];for(var i=0;i<13;i++){var x=1+i*2,h=5+((i*7)%6);R(g,"K",x,14-h-1,2,h+1);R(g,i%3?"#5d6d3b":"#7d8c4f",x,14-h,1,h);R(g,"#3f4e2c",x+1,14-h+2,1,h-2);}return o[0];})();
 /* ---------------- state ---------------- */
-var EP2=window.EP2={},sv,sam,cam,mules,bts,carry,drops,toasts,codecQ,codec,codecDelay,mapOpen,mapTer=null,mapImg=null,res,banner,prompt,pulse,blips,blipT,hint,fade,fin,jog,lastJog,wps,st,btnLbl,rainP,tf,rpg,lmIn,said,gearBanner,exTimer,saveTimer,explored,mood,camp1;
+var EP2=window.EP2={},sv,sam,cam,mules,bts,carry,drops,toasts,codecQ,codec,codecDelay,mapOpen,mapTer=null,mapImg=null,res,banner,prompt,pulse,blips,blipT,hint,fade,fin,jog,lastJog,wps,st,btnLbl,rainP,tf,rpg,lmIn,said,gearBanner,exTimer,saveTimer,explored,mood,camp1,sail,ferry;
 function save(){sv.carry=carry.concat(drops.map(function(d){return d.id;}));sv.ex=Array.prototype.join.call(explored,"");sv.ladders=st.ladders;sv.time=st.time;LS.set(SK,sv);}
 function free(x,y){return !SOLID[tileAt(Math.floor(x),Math.floor(y))];}
 function blocked(x,y,r){r=r||0.22;return !free(x-r,y-r)||!free(x+r,y-r)||!free(x-r,y+r)||!free(x+r,y+r);}
@@ -153,13 +153,21 @@ EP2.start=function(o){o=o||{};
   rainP=[];for(i=0;i<150;i++)rainP.push({x:(i*37)%300,y:(i*91)%240,s:150+(i%5)*22});
   mules=[];CAMPS.forEach(function(c){c.rads.forEach(function(rad,j){var a=j*2.1+0.4,q=nearFree(c.x+0.5+Math.cos(a)*rad,c.y+0.5+Math.sin(a)*rad);mules.push({x:q[0],y:q[1],cx:c.x+0.5,cy:c.y+0.5,camp:c,rad:rad,a:a,dir:j%2?-1:1,state:"patrol",st:0,pt:0.6+j*0.9,pr:0,fa:0,face:1,anim:0,lose:0,i:mules.length});});});
   bts=[];ZONES.forEach(function(z,zi){for(var j=0;j<z.n;j++){var a=j*2.4+zi,rr=z.r*(0.3+0.55*h2(j+3,zi+9)),q=nearFree(z.x+Math.cos(a)*rr,z.y+Math.sin(a)*rr);bts.push({x:q[0],y:q[1],hx:q[0],hy:q[1],r:1.2,state:"patrol",tx:q[0],ty:q[1],wt:0,rev:0,cool:0,face:1,lose:0,i:bts.length,z:zi});}});
-  gearBanner=null;
+  gearBanner=null;sail=false;ferry=null;
   if((sv.disc&&sv.disc.WS)||(sv.done&&sv.done.O4)){try{if(localStorage.getItem("ds_waystation_unlocked")!=="true")localStorage.setItem("ds_waystation_unlocked","true");}catch(e){}}
   markExplored();SND.setMood("calm");SND.rain(0);
   if(!o.at)say("SAM",fresh?"Capital Knot at my back. Waystation is northwest, around the mountain.":"Back on the road.",3.5);
 };
 EP2.done=function(){return fin;};
-EP2.label=function(){return CUFF.isOpen()?"SELECT":mapOpen||codec||res||(prompt&&prompt.kind!=="grab"&&prompt.kind!=="ladder")?"SELECT":"GRAB";};
+/* v33: Port Knot -> Lake Knot ferry hook. Sets the sail flag; game.js routes it through the named "ep2-boat" scene. */
+function pkConnected(){return !!(sv&&sv.done&&sv.done.O14);}
+EP2.pkConnected=pkConnected;
+EP2.sail=function(){return !!sail;};
+EP2.clearSail=function(){sail=false;};
+EP2.depart=function(){if(sv&&st){sv.save="PK";save();}sail=true;};
+function usePKTerminal(){sv.save="PK";st.ladders=2;var rs=restockGr(LM.PK);save();SND.chime();say("SAM","Terminal synced. Ladders restocked, progress saved."+(rs?" Hematic grenades restocked: "+sv.grN+".":""),3.4);}
+var FR={term:[28,92,200,18],sail:[28,116,200,18],back:[28,140,200,18]};
+EP2.label=function(){return CUFF.isOpen()?"SELECT":ferry||mapOpen||codec||res||(prompt&&prompt.kind!=="grab"&&prompt.kind!=="ladder")?"SELECT":"GRAB";};
 EP2.debug=function(){return {grens:grens,bursts:bursts,sam:sam,mules:mules,bts:bts,carry:carry,drops:drops,codec:codec,codecQ:codecQ,mapOpen:mapOpen,res:res,st:st,sv:sv,blips:blips,wps:wps,fin:fin,prompt:prompt,builds:builds,cached:cvOrder.slice(),tile:tileAt(Math.floor(sam.x),Math.floor(sam.y)),banner:banner,fade:fade,gearBanner:gearBanner};};
 EP2.stats=function(){var s=sv||LS.get(SK,{done:{}}),n=0;s.done=s.done||{};for(var k in s.done)n++;return {time:st?st.time:(s.time||0),likes:st?st.likes:(s.likes||0),delivered:n,side:!!s.done.O9,catches:st?st.catches:(s.catches||0),alerts:st?st.alerts:(s.alerts||0),rpg:RPG.load()};};
 EP2.tileAt=tileAt;EP2.T=T;
@@ -175,6 +183,7 @@ EP2.update=function(dt){
   if(fin)return;st.frame++;
   if(CUFF.isOpen()){var ca=CUFF.update();if(ca==="map"){mapOpen=true;SND.sel();}return;}
   if(IN.ed.menu&&!codec&&!res){if(mapOpen)mapOpen=false;CUFF.show(ep2MenuCfg());IN.ed.grab=0;return;}
+  if(ferry){ferryInput();return;}
   if(res){res.t+=dt;if((res.t>1.2&&anyPress())||res.t>7){var r0=res;res=null;SND.sel();if(r0.last){fin=true;return;}if(r0.after)r0.after();}return;}
   if(codec){codec.t+=dt;if((codec.t>0.5&&anyPress())||codec.t>12){codec=null;SND.sel();}return;}
   if(codecQ.length&&codecDelay<=0&&!res){codec=codecQ.shift();codec.t=0;SND.blip(4);SND.blip(8);return;}
@@ -239,13 +248,32 @@ function interact(){prompt=null;if(sam.stun>0)return;
   if(dp)prompt={x:dp.x,y:dp.y,t:"GRAB: "+ORD[dp.id].name,kind:"grab"};
   else if(G)prompt={x:G.ax,y:G.ay,t:st.ladders>0?"GRAB: LADDER X"+st.ladders:"NO LADDERS - USE A TERMINAL",kind:"ladder"};
   else if(L){var dl=carry.filter(function(id){return ORD[id].to===L.k;}),dd=drops.filter(function(d){return ORD[d.id].to===L.k;});
-    prompt={x:L.term[0]+0.5,y:L.term[1]+0.5,t:dl.length?"SELECT: DELIVER":dd.length?"CARGO DROPPED - GO BACK":"SELECT: TERMINAL",kind:dl.length?"deliver":"term",L:L,dl:dl};}
+    prompt={x:L.term[0]+0.5,y:L.term[1]+0.5,t:dl.length?"SELECT: DELIVER":dd.length?"CARGO DROPPED - GO BACK":(L.k==="PK"&&pkConnected())?"SELECT: TERMINAL / FERRY":"SELECT: TERMINAL",kind:dl.length?"deliver":"term",L:L,dl:dl};}
   if(IN.ed.ladder){if(G)placeLadder(G);else say("SAM","Ladders go across ravines. None here.",2);}
   if(!IN.ed.grab||!prompt)return;
   if(prompt.kind==="grab"){drops.splice(drops.indexOf(dp),1);carry.push(dp.id);SND.pickup();say("SAM","Got it back. "+ORD[dp.id].name+" secured.",2.2);}
   else if(prompt.kind==="ladder")placeLadder(G);
   else if(prompt.kind==="deliver")deliver(L,prompt.dl);
+  else if(prompt.kind==="term"&&L.k==="PK"&&pkConnected()){ferry={sel:1};prompt=null;SND.sel();IN.taps.length=0;}
   else if(prompt.kind==="term"){if(L.k==="WS")unlockWSGear();sv.save=L.k;st.ladders=2;var rs=restockGr(L);save();SND.chime();say("SAM",(L.k==="LF"||L.k==="MU"?"Prepper isn't answering. Terminal still works: ladders restocked, progress saved.":"Terminal synced. Ladders restocked, progress saved.")+(rs?" Hematic grenades restocked: "+sv.grN+".":""),3.4);}}
+function ferryInput(){var pick=null;
+  if(IN.ed.up){ferry.sel=(ferry.sel+2)%3;SND.sel();}
+  if(IN.ed.down){ferry.sel=(ferry.sel+1)%3;SND.sel();}
+  if(IN.ed.skip||IN.ed.menu){ferry=null;SND.sel();return;}
+  if(IN.ed.enter||IN.ed.grab||IN.ed.scan)pick=ferry.sel;
+  var rects=[FR.term,FR.sail,FR.back];
+  IN.taps.forEach(function(t){for(var i=0;i<3;i++){var r=rects[i];if(UI.hit(t,r[0],r[1],r[2],r[3]))pick=i;}});
+  if(pick==null)return;
+  ferry=null;SND.sel();
+  if(pick===0)usePKTerminal();
+  else if(pick===1)EP2.depart();
+}
+function drawFerry(g){var f=ferry;if(!f)return;UI.box(g,16,52,224,116,"#0b0f16");
+  FONT.center(g,"PORT KNOT CITY",60,"#9cf2ff","#05070b");FONT.center(g,"HARBOR - FERRY TO THE CENTRAL REGION",72,"#d6b247","#05070b");
+  g.fillStyle="#28b8e0";g.fillRect(32,84,192,1);
+  UI.button(g,"USE TERMINAL",FR.term[0],FR.term[1],FR.term[2],FR.term[3],f.sel===0);
+  UI.button(g,"BOARD FERRY TO LAKE KNOT",FR.sail[0],FR.sail[1],FR.sail[2],FR.sail[3],f.sel===1);
+  UI.button(g,"BACK",FR.back[0],FR.back[1],FR.back[2],FR.back[3],f.sel===2);}
 function placeLadder(G){if(st.ladders<=0){say("SAM","Out of ladders. Any terminal will restock me.",2.2);return;}
   st.ladders--;ladSet[G.id]=1;var ci=(Math.floor(G.ay)>>4)*CW+(Math.floor(G.ax)>>4);(sv.lad[ci]=sv.lad[ci]||[]).push(G.id);
   for(var y=G.y0;y<=G.y1;y++)for(var x=G.x0;x<=G.x1;x++)dropChunk(x,y);mapImg=null;SND.ladder();save();say("SAM","Ladder across the ravine. It'll stay put for the next porter.",2.6);}
@@ -496,6 +524,7 @@ EP2.draw=function(g){
   if(prompt&&!res&&!codec){var pp=P(prompt.x,prompt.y),w=prompt.t.length*6+8,bx=Math.max(2,Math.min(256-w-2,pp[0]-w/2)),by=Math.max(banner?66:38,pp[1]-58);UI.box(g,bx,by,w,16);FONT.draw(g,prompt.t,bx+4,by+4,"#9cf2ff");}
   if(toasts.length&&!codec&&!res){var ts=toasts[0],tl=FONT.wrap((UI.names[ts.who]||ts.who)+": "+ts.text,39).slice(0,3),th=tl.length*10+8;UI.box(g,4,190-th,248,th,"#0b0f16");tl.forEach(function(s,i){FONT.draw(g,s,10,194-th+i*10,i===0?"#e8eef4":"#e8eef4","#05070b");});var nm=(UI.names[ts.who]||ts.who)+":";FONT.draw(g,nm,10,194-th,UI.colors[ts.who]||"#9cf2ff","#05070b");}
   if(res)drawRes(g,now);
+  if(ferry)drawFerry(g);
   if(codec)drawCodec(g,now);
   if(fade.t>0)UI.fade(g,Math.min(1,(1.6-fade.t)*1.8));
 };
