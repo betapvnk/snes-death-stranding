@@ -197,11 +197,11 @@ function makeScene(cfg){
   function placeLadder(){if(laid){say("SAM","Already bridged.",1.8);return;}if(ladders<=0){say("SAM","Out of ladders.",1.8);return;}laid=true;ladders--;SND.ladder();say("SAM","Ladder across the gap. The ridge trail is open.",3);}
   function nearLedge(){if(!cfg.ledge||laid)return false;return Math.hypot(cfg.ledge[0]-sam.x,cfg.ledge[1]-sam.y)<cfg.ledge[2];}
   function menuCfg(){return {title:"EPISODE 1",status:["EP1: ORDER NO. 3",cfg.mode==="in"?"INCINERATOR":"INCINERATOR ESCAPE",["LADDER X"+ladders,"#9cf2ff"]],
-    controls:[["SCAN","ODRADEK"],["GRAB","ACT"],["BREATH","GO SILENT"],["JOG","TOGGLE"],["LADDER","PLACE"],["MENU","CUFFLINKS"]]};}
+    controls:[["WASD","MOVE"],["X/C","SCAN"],["E","GRAB"],["SHIFT","BREATH"],["J","JOG"],["L","LADDER"],["P/ESC","MENU"],["N","MUTE"]]};}
   S.update=function(dt){
     if(fin)return;
     if(CUFF.isOpen()){var ca=CUFF.update();if(ca==="map"){SND.sel();say("SAM","Cufflinks map is jammed. Too much chiral static here.",2.2);}return;}
-    if(IN.ed.menu&&phase!==1&&phase!==9){CUFF.show(menuCfg());IN.ed.grab=0;return;}
+    if((IN.ed.menu||IN.ed.skip)&&phase!==1&&phase!==9){CUFF.show(menuCfg());IN.ed.grab=0;return;}
     if(phase===9){result.t+=dt;if(result.t>4.2)fin=true;return;}
     if(phase===1){updCremate(dt);return;}
     st.time+=dt;flick=Math.max(0,flick-dt);

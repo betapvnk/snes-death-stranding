@@ -139,6 +139,10 @@ function ep2complete(g){var s=ep2s||EP2.stats(),r=s.rpg||RPG.load();backdrop(g,s
 function menuInput(list,rects,onPick){
   if(IN.ed.up){sel=(sel+list.length-1)%list.length;SND.sel();}
   if(IN.ed.down){sel=(sel+1)%list.length;SND.sel();}
+  /* v34: Scene Select is two columns - Left/Right hop between them */
+  if(scene==="select"&&(IN.ed.left||IN.ed.right)){var half=SEL_L.length;if(IN.ed.right&&sel<half)sel+=half;else if(IN.ed.left&&sel>=half)sel-=half;SND.sel();}
+  if((scene==="select"||scene==="complete"||scene==="ep1-complete"||scene==="ep2-complete")&&IN.ed.skip&&scene!=="select"){SND.sel();go(scene==="ep2-complete"?"ep2-open":"select");return;}
+  if(scene==="select"&&IN.ed.skip){SND.sel();go("title");return;}
   if(IN.ed.enter||IN.ed.grab||IN.ed.scan){SND.sel();onPick(sel);return;}
   IN.taps.forEach(function(t){for(var i=0;i<rects.length;i++){var r=rects[i];if(UI.hit(t,r[0],r[1],r[2],r[3])){sel=i;SND.sel();onPick(i);return;}}});
 }

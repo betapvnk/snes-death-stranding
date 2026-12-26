@@ -255,13 +255,13 @@ function drawMap(g){var now=performance.now()/1000;
 }
 /* ---- update ---- */
 function e1MenuCfg(){return {title:"EPISODE 1",status:["EP1: ORDER NO. 3",["LADDER X"+ladders+"   LV "+rpg.lvl,"#9cf2ff"],["BLOOD "+Math.round(sam.blood)+"%  STAM "+Math.round(sam.stam)+"%","#c6d4e2"]],
-  controls:[["SCAN","ODRADEK"],["GRAB","ACT"],["BREATH","GO SILENT"],["JOG","TOGGLE"],["LADDER","PLACE"],["MAP","ROUTE PLAN"]]};}
+  controls:[["WASD","MOVE"],["X/C","SCAN"],["E","GRAB"],["SHIFT","BREATH"],["J","JOG"],["L","LADDER"],["M","MAP"],["P/ESC","MENU"]]};}
 E1.update=function(dt){
   if(fin)return;
   if(CUFF.isOpen()){var ca=CUFF.update();if(ca==="map"){mapOpen=true;SND.sel();}return;}
-  if(IN.ed.menu){if(mapOpen){mapOpen=false;saveRoute();}CUFF.show(e1MenuCfg());IN.ed.grab=0;return;}
+  if(IN.ed.menu||(IN.ed.skip&&!mapOpen)){if(mapOpen){mapOpen=false;saveRoute();}CUFF.show(e1MenuCfg());IN.ed.grab=0;return;}
   if(IN.ed.map){mapOpen=!mapOpen;SND.sel();saveRoute();IN.ed.grab=0;}
-  if(mapOpen){if(IN.ed.skip||IN.ed.grab){mapOpen=false;saveRoute();SND.sel();return;}IN.taps.forEach(function(t){E1.tapMap(t.x,t.y);});return;}
+  if(mapOpen){if(IN.ed.style)MAPSTYLE.toggle();if(IN.ed.skip||IN.ed.grab){mapOpen=false;saveRoute();SND.sel();return;}IN.taps.forEach(function(t){E1.tapMap(t.x,t.y);});return;}
   st.time+=dt;
   if(deliver>0){deliver-=dt;if(deliver<=0)fin=true;return;}
   if(fade.t>0){fade.t-=dt;if(fade.t<=0&&fade.respawn){fade.respawn=false;respawn();}}

@@ -1349,11 +1349,27 @@
     pmBtn(g, 'BACK', 8, 204, 70, 15, 'plain');
     pmBtn(g, 'QUESTS', 86, 204, 84, 15, 'gold');
     pmBtn(g, 'CLOSE', 178, 204, 70, 15, 'open');
+    var rr = [[12, 129, 232, 18], [12, 152, 232, 18], [12, 175, 232, 18], [8, 204, 70, 15], [86, 204, 84, 15], [178, 204, 70, 15]][rpgSel];
+    kbRing(g, rr[0], rr[1], rr[2], rr[3]);
   }
 
+  var rpgSel = 0;
+  function kbRing(g, x, y, w, h) { var c = '#ffe066'; R(g, c, x - 2, y - 2, w + 4, 1); R(g, c, x - 2, y + h + 1, w + 4, 1); R(g, c, x - 2, y - 2, 1, h + 4); R(g, c, x + w + 1, y - 2, 1, h + 4); }
   function rpgInput(sv, cb) {
     var IN = root.IN, UI = root.UI, SND = root.SND;
     if (IN.ed.map || IN.ed.skip || IN.ed.menu) { cb.back(); if (SND) SND.sel(); return; }
+    /* v34: keyboard cursor - SKEL / BOOTS / PACK rows, then BACK / QUESTS / CLOSE */
+    if (IN.ed.up) { rpgSel = (rpgSel + 5) % 6; if (SND) SND.sel(); }
+    if (IN.ed.down) { rpgSel = (rpgSel + 1) % 6; if (SND) SND.sel(); }
+    if (IN.ed.left) { if (rpgSel >= 3) rpgSel = 3 + (rpgSel - 3 + 2) % 3; else rpgSel = (rpgSel + 2) % 3; if (SND) SND.sel(); }
+    if (IN.ed.right) { if (rpgSel >= 3) rpgSel = 3 + (rpgSel - 3 + 1) % 3; else rpgSel = (rpgSel + 1) % 3; if (SND) SND.sel(); }
+    if (IN.ed.enter || IN.ed.grab) {
+      if (rpgSel < 3) { cycleEquip(sv, ['skel', 'boots', 'pack'][rpgSel]); if (SND) SND.sel(); cb.save(); }
+      else if (rpgSel === 3) { cb.back(); if (SND) SND.sel(); }
+      else if (rpgSel === 4) { cb.quests(); if (SND) SND.sel(); }
+      else { cb.close(); if (SND) SND.sel(); }
+      return;
+    }
     IN.taps.forEach(function (t) {
       if (UI.hit(t, 12, 129, 232, 18)) { cycleEquip(sv, 'skel'); if (SND) SND.sel(); cb.save(); return; }
       if (UI.hit(t, 12, 152, 232, 18)) { cycleEquip(sv, 'boots'); if (SND) SND.sel(); cb.save(); return; }
@@ -1403,6 +1419,12 @@
     if (IN.ed.map || IN.ed.skip || IN.ed.menu) { cb.back(); if (SND) SND.sel(); return; }
     if (IN.ed.up) { questSel = (questSel + QUESTS.length - 1) % QUESTS.length; if (SND) SND.sel(); }
     if (IN.ed.down) { questSel = (questSel + 1) % QUESTS.length; if (SND) SND.sel(); }
+    if (IN.ed.enter || IN.ed.grab) {
+      var tq = QUESTS[questSel], tqs = sv.rpg.quests[tq.id];
+      if (tqs && (tqs.state === 'active' || tqs.state === 'ready')) { sv.rpg.tracked = tq.id; if (SND) SND.sel(); cb.save(); }
+      else if (SND && SND.blip) SND.blip(1);
+      return;
+    }
     IN.taps.forEach(function (t) {
       for (var i = 0; i < QUESTS.length; i++) {
         if (UI.hit(t, 6, 18 + i * QROW, 244, QROW - 3)) { questSel = i; if (SND) SND.sel(); return; }

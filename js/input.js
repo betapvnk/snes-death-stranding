@@ -2,33 +2,41 @@
    and a thumb on the D-pad never interfere. Edge flags are cleared each frame by IN.endFrame(). */
 (function(){
 'use strict';
-var IN=window.IN={ed:{scan:0,grab:0,enter:0,skip:0,map:0,menu:0,jump:0,pcc:0,jog:0,ladder:0,lad:0,zip:0,sign:0,thr:0,wep:0,hol:0,up:0,down:0,left:0,right:0},held:{u:0,d:0,l:0,r:0,breath:0},taps:[],ptr:{down:false,id:null,x:0,y:0,sx:0,sy:0,dragged:false,released:false,rx:0,ry:0},px:0,py:0,breathIds:{},dpadId:null};
+var IN=window.IN={ed:{back:0,style:0,zin:0,zout:0,fit:0,scan:0,grab:0,enter:0,skip:0,map:0,menu:0,jump:0,pcc:0,jog:0,ladder:0,lad:0,zip:0,sign:0,thr:0,wep:0,hol:0,up:0,down:0,left:0,right:0},held:{u:0,d:0,l:0,r:0,breath:0},taps:[],ptr:{down:false,id:null,x:0,y:0,sx:0,sy:0,dragged:false,released:false,rx:0,ry:0},px:0,py:0,breathIds:{},dpadId:null,digit:0};
 var KEY={ArrowUp:"u",KeyW:"u",ArrowDown:"d",KeyS:"d",ArrowLeft:"l",KeyA:"l",ArrowRight:"r",KeyD:"r"};
 function unlock(){if(window.SND)SND.unlock();}
 function cap(el,id){try{el.setPointerCapture&&el.setPointerCapture(id);}catch(e){}}
 addEventListener("keydown",function(e){
   unlock();var k=KEY[e.code];
   if(k){if(!IN.held[k]){IN.ed[{u:"up",d:"down",l:"left",r:"right"}[k]]=1;}IN.held[k]=1;e.preventDefault();return;}
-  var isC1=document.body.classList.contains("c1");
-  if(e.code==="Space"){if(isC1){IN.ed.jump=1;}else{IN.ed.scan=1;IN.ed.enter=1;}e.preventDefault();}
-  else if(e.code==="KeyX"||e.code==="KeyC"){IN.ed.scan=1;}
-  else if(e.code==="KeyE"){IN.ed.grab=1;IN.ed.enter=1;}
-  else if(e.code==="Enter"){IN.ed.enter=1;IN.ed.grab=1;e.preventDefault();}
-  else if(e.code==="KeyQ"&&isC1){IN.ed.wep=1;}
-  else if(e.code==="ShiftLeft"||e.code==="ShiftRight"||e.code==="KeyQ"){IN.held.breath=1;IN.kbBreath=1;}
-  else if(e.code==="Escape"){IN.ed.skip=1;}
-  else if(e.code==="Tab"&&isC1){IN.ed.wep=1;e.preventDefault();}
-  else if(e.code==="KeyP"){if(isC1)IN.ed.menu=1;else IN.ed.map=1;e.preventDefault();}
-  else if(e.code==="Tab"||e.code==="KeyO"){IN.ed.map=1;e.preventDefault();}
-  else if(e.code==="KeyB"&&isC1){IN.ed.pcc=1;}
-  else if(e.code==="KeyJ"){IN.ed.jog=1;}
-  else if(e.code==="KeyL"){if(isC1)IN.ed.lad=1;else IN.ed.ladder=1;}
-  else if(e.code==="KeyT"&&isC1){IN.ed.ladder=1;}
-  else if(e.code==="KeyG"||e.code==="KeyF"){IN.ed.thr=1;}
-  else if(e.code==="KeyH"){IN.ed.hol=1;}
-  else if(e.code==="KeyZ"&&isC1){IN.ed.zip=1;}
-  else if(e.code==="KeyK"&&isC1){IN.ed.sign=1;}
-  else if(e.code==="KeyM"){toggleMute();}
+  var isC1=document.body.classList.contains("c1"),c=e.code,rep=!!e.repeat;
+  /* v34: ignore OS key-repeat for edge-triggered actions so menus step once per press */
+  function ed(n){if(!rep)IN.ed[n]=1;}
+  if(c==="Space"){if(isC1){ed("jump");}else{ed("scan");}ed("enter");e.preventDefault();}
+  else if(c==="KeyX"||c==="KeyC"){ed("scan");}
+  else if(c==="KeyE"){ed("grab");ed("enter");}
+  else if(c==="Enter"||c==="NumpadEnter"){ed("enter");ed("grab");e.preventDefault();}
+  else if(c==="KeyQ"&&isC1){ed("wep");}
+  else if(c==="ShiftLeft"||c==="ShiftRight"||c==="KeyQ"){IN.held.breath=1;IN.kbBreath=1;}
+  else if(c==="Escape"){ed("skip");e.preventDefault();}
+  else if(c==="Backspace"){ed("skip");ed("back");e.preventDefault();}
+  else if(c==="Tab"){if(isC1)ed("wep");e.preventDefault();}
+  else if(c==="KeyP"){ed("menu");e.preventDefault();}
+  else if(c==="KeyM"||c==="KeyO"){ed("map");e.preventDefault();}
+  else if(c==="KeyB"&&isC1){ed("pcc");}
+  else if(c==="KeyJ"){ed("jog");}
+  else if(c==="KeyL"){if(isC1)ed("lad");else ed("ladder");}
+  else if(c==="KeyR"){if(isC1)ed("ladder");ed("fit");}
+  else if(c==="KeyT"&&isC1){ed("ladder");ed("fit");} /* legacy ride key kept */
+  else if(c==="KeyV"){ed("style");}
+  else if(c==="KeyG"||c==="KeyF"){ed("thr");}
+  else if(c==="KeyH"){ed("hol");}
+  else if(c==="KeyZ"&&isC1){ed("zip");}
+  else if(c==="KeyK"&&isC1){ed("sign");}
+  else if(c==="KeyN"){if(!rep)toggleMute();}
+  else if(c==="Equal"||c==="NumpadAdd"){ed("zin");e.preventDefault();}
+  else if(c==="Minus"||c==="NumpadSubtract"){ed("zout");e.preventDefault();}
+  else if(/^Digit[1-5]$/.test(c)){if(!rep)IN.digit=+c.slice(5);}
 });
 addEventListener("keyup",function(e){
   var k=KEY[e.code];if(k)IN.held[k]=0;
@@ -43,7 +51,7 @@ IN.axis=function(){
   var x=(IN.held.r-IN.held.l)+IN.px,y=(IN.held.d-IN.held.u)+IN.py;
   x=Math.max(-1,Math.min(1,x));y=Math.max(-1,Math.min(1,y));return {x:x,y:y};
 };
-IN.endFrame=function(){for(var k in IN.ed)IN.ed[k]=0;IN.taps.length=0;};
+IN.endFrame=function(){for(var k in IN.ed)IN.ed[k]=0;IN.taps.length=0;IN.digit=0;};
 function press(id,fn){
   var el=document.getElementById(id);if(!el)return;
   el.addEventListener("pointerdown",function(e){e.preventDefault();unlock();cap(el,e.pointerId);el.classList.add("on");fn(e);});

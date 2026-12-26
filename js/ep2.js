@@ -178,11 +178,11 @@ function kg(){var s=0;carry.forEach(function(id){s+=ORD[id].kg;});return s;}
 /* ---------------- update ---------------- */
 function anyPress(){return IN.ed.grab||IN.ed.enter||IN.ed.skip||IN.taps.length;}
 function ep2MenuCfg(){var mo=mainOrder();return {title:"EPISODE 2",status:[mo?"EP2: ORDER NO. "+ORD[mo].no:"EP2: FREE ROAM",["CARGO "+kg()+"KG   LADDER X"+st.ladders,"#9cf2ff"],["BLOOD "+Math.round(sam.blood)+"%  STAM "+Math.round(sam.stam)+"%","#c6d4e2"]],
-  controls:[["SCAN","ODRADEK"],["GRAB","ACT"],[tf>0?"BREATH":"CROUCH",tf>0?"GO SILENT":"STAY LOW"],["JOG","TOGGLE"],["LADDER","PLACE"],["MAP","REGION MAP"]]};}
+  controls:[["WASD","MOVE"],["X/C","SCAN"],["E","GRAB"],["SHIFT",tf>0?"BREATH":"CROUCH"],["J","JOG"],["L","LADDER"],["M","MAP"],["P/ESC","MENU"]]};}
 EP2.update=function(dt){
   if(fin)return;st.frame++;
   if(CUFF.isOpen()){var ca=CUFF.update();if(ca==="map"){mapOpen=true;SND.sel();}return;}
-  if(IN.ed.menu&&!codec&&!res){if(mapOpen)mapOpen=false;CUFF.show(ep2MenuCfg());IN.ed.grab=0;return;}
+  if((IN.ed.menu||(IN.ed.skip&&!mapOpen&&!ferry))&&!codec&&!res){if(mapOpen)mapOpen=false;CUFF.show(ep2MenuCfg());IN.ed.grab=0;return;}
   if(ferry){ferryInput();return;}
   if(res){res.t+=dt;if((res.t>1.2&&anyPress())||res.t>7){var r0=res;res=null;SND.sel();if(r0.last){fin=true;return;}if(r0.after)r0.after();}return;}
   if(codec){codec.t+=dt;if((codec.t>0.5&&anyPress())||codec.t>12){codec=null;SND.sel();}return;}
@@ -385,6 +385,9 @@ function buildMap(){mapView();
     else if(ex(px2+1,py2)===0||ex(px2-1,py2)===0||ex(px2,py2+1)===0||ex(px2,py2-1)===0){dd[k]=39;dd[k+1]=180;dd[k+2]=224;dd[k+3]=255;}}
   g2.putImageData(id,0,0);mapImg=o2[0];}
 function mapInput(){if(IN.ed.map||IN.ed.skip){mapOpen=false;SND.sel();return;}
+  if(IN.ed.style){MAPSTYLE.toggle();mapTer=null;mapImg=null;mapKey="";}
+  if(IN.ed.zin){mapZoom=1;SND.sel();}if(IN.ed.zout){mapZoom=0;SND.sel();}
+  if(IN.ed.fit){mapZoom=0;SND.sel();}
   IN.taps.forEach(function(t){if(UI.hit(t,MB.style[0],MB.style[1],MB.style[2],MB.style[3])){MAPSTYLE.toggle();mapTer=null;mapImg=null;mapKey="";return;}
     if(UI.hit(t,MB.close[0],MB.close[1],MB.close[2],MB.close[3])){mapOpen=false;SND.sel();return;}
     if(UI.hit(t,MB.title[0],MB.title[1],MB.title[2],MB.title[3])){save();mapOpen=false;SND.sel();if(window.GAME&&window.GAME.go)window.GAME.go("title");return;}

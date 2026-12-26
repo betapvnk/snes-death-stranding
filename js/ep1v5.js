@@ -229,15 +229,15 @@ E2.tapMap=function(px,py){if(UI.hit({x:px,y:py},153,32,96,14)){MAPSTYLE.toggle()
   var w=m2w(px,py);if(!w)return;var hi=-1;route.forEach(function(p,i){var q=w2m(p.x,p.y);if(Math.hypot(q[0]-px,q[1]-py)<5)hi=i;});
   if(hi>=0)route.splice(hi,1);else if(route.length<8)route.push({x:+w[0].toFixed(2),y:+w[1].toFixed(2)});SND.pickup();LS.set("dsd16_ep1_city_route",route);};
 function e2MenuCfg(){return {title:"EPISODE 1",status:["EP1: ORDER NO. 2","CAPITAL KNOT CITY",["WAYPOINTS "+route.length,"#9cf2ff"]],
-  controls:[["SCAN","ODRADEK"],["GRAB","ACT"],["BREATH","GO SILENT"],["JOG","TOGGLE"],["MAP","CITY MAP"],["MENU","CUFFLINKS"]]};}
+  controls:[["WASD","MOVE"],["X/C","SCAN"],["E","GRAB"],["SHIFT","BREATH"],["J","JOG"],["M","MAP"],["V","MAP STYLE"],["P/ESC","MENU"]]};}
 E2.update=function(dt){
   if(fin)return;
   if(CUFF.isOpen()){var ca=CUFF.update();if(ca==="map"){mapOpen=true;SND.sel();}return;}
-  if(IN.ed.menu&&!codec){mapOpen=false;CUFF.show(e2MenuCfg());IN.ed.grab=0;return;}
+  if((IN.ed.menu||(IN.ed.skip&&!mapOpen))&&!codec){mapOpen=false;CUFF.show(e2MenuCfg());IN.ed.grab=0;return;}
   if(elev>0){elev+=dt;if(elev>2.6)fin=true;return;}
   if(codec){codec.t+=dt;if((IN.ed.grab||IN.ed.enter||IN.ed.skip||IN.taps.length)&&codec.t>0.5||codec.t>9){codec=null;SND.sel();say("SAM","Map on the cuff. SCAN to light the way.",2.6);}return;}
   if(IN.ed.map){mapOpen=!mapOpen;SND.sel();IN.ed.grab=0;}
-  if(mapOpen){if(IN.ed.skip||IN.ed.grab){mapOpen=false;return;}IN.taps.forEach(function(t){E2.tapMap(t.x,t.y);});return;}
+  if(mapOpen){if(IN.ed.style)MAPSTYLE.toggle();if(IN.ed.skip||IN.ed.grab){mapOpen=false;return;}IN.taps.forEach(function(t){E2.tapMap(t.x,t.y);});return;}
   st.time+=dt;if(sam.scanCd>0)sam.scanCd-=dt;if(routeGlow>0)routeGlow-=dt;if(pulse){pulse.r+=dt*9;if(pulse.r>11)pulse=null;}
   if(IN.ed.scan)doScan();
   if(IN.ed.jog){jog=!jog;SND.sel();say("SAM",jog?"Jogging.":"Walking.",1.4);}

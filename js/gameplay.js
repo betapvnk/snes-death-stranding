@@ -34,16 +34,17 @@ function respawn(){
   say("SAM","Blacked out... back at the shelter. Quieter this time.",4);
 }
 function menuCfg(){return {title:"PROLOGUE",status:["PROLOGUE: PORTER",["CARGO "+sam.cargo+" / 4","#d6b247"],["BLOOD "+Math.round(sam.blood)+"%  STAM "+Math.round(sam.stam)+"%","#c6d4e2"]],
-  controls:[["SCAN","ODRADEK"],["GRAB","PICK UP"],["BREATH","GO SILENT"],["MAP","REGION MAP"],["MENU","CUFFLINKS"],["D-PAD","MOVE"]]};}
+  controls:[["WASD","MOVE"],["X/C","SCAN"],["E","GRAB"],["SHIFT","BREATH"],["M","MAP"],["P/ESC","MENU"],["V","MAP STYLE"],["N","MUTE"]]};}
 GP.update=function(dt){
   if(fin)return;
   if(CUFF.isOpen()){var a=CUFF.update();if(a==="map"){proMap=true;SND.sel();}return;}
   if(proMap){if(IN.ed.map||IN.ed.skip||IN.ed.menu){proMap=false;if(IN.ed.menu)CUFF.show(menuCfg());else SND.sel();return;}
     IN.taps.forEach(function(t){var B=CUFF.PRO_BTNS;if(UI.hit(t,B.close[0],B.close[1],B.close[2],B.close[3])){proMap=false;SND.sel();}
       else if(UI.hit(t,B.style[0],B.style[1],B.style[2],B.style[3])){MAPSTYLE.toggle();}});
+    if(IN.ed.style)MAPSTYLE.toggle();
     if(IN.ed.grab&&!IN.taps.length){proMap=false;SND.sel();}
     return;}
-  if(IN.ed.menu){CUFF.show(menuCfg());return;}
+  if(IN.ed.menu||IN.ed.skip){CUFF.show(menuCfg());return;} /* v34: Esc/Backspace opens the Cufflinks menu */
   if(IN.ed.map){proMap=true;SND.sel();return;}
   st.time+=dt;var ax=IN.axis();
   if(deliver>0){deliver-=dt;if(deliver<=0)fin=true;return;}

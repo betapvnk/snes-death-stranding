@@ -437,7 +437,13 @@ C1.update=function(dt){
   if(!mapOpen&&compassTimer>0)compassTimer=Math.max(0,compassTimer-dt);
   if(window.C1CITY&&window.C1CITY.isActive()){if(IN.ed.jog){jog=!jog;SND.sel();}window.C1CITY.update(dt,cityCtx());setButtons();return;}
   if(IN.ed.map){pccMenu=false;mapOpen=true;openBigMap();return;}
-  if(IN.ed.menu){pccMenu=false;mapOpen=true;bigMap=false;subScreen="pause";mapSel=0;SND.sel();return;}
+  if(IN.ed.menu||(IN.ed.skip&&!pccMenu)){pccMenu=false;mapOpen=true;bigMap=false;subScreen="pause";mapSel=0;pmCur=5+(mapSel|0);SND.sel();return;} /* v34: Esc/Backspace opens the Cufflinks menu (or closes the PCC bar) */
+  if(pccMenu){ /* v34: keyboard navigation of the PCC quick-builder */
+    if(IN.ed.skip||IN.ed.pcc){pccMenu=false;SND.sel();setButtons();return;}
+    if(IN.ed.left||IN.ed.up){pccSel=(pccSel+PCC_BTNS.length-1)%PCC_BTNS.length;SND.sel();}
+    if(IN.ed.right||IN.ed.down){pccSel=(pccSel+1)%PCC_BTNS.length;SND.sel();}
+    if(IN.ed.enter||IN.ed.grab){var pbk=PCC_BTNS[pccSel][5];pccMenu=false;if(pbk==="zip")placeZipline();else if(pbk==="lad")placeLadder();else if(pbk==="gen")placeGen();else if(pbk==="shlt")placeTfShelter();else SND.sel();setButtons();return;}
+  }
   st.time+=dt;dmgT+=dt;
   if(zipRide){
     if(IN.ed.jump||IN.held.breath){var dq=nearFree(sam.x,sam.y);sam.x=dq[0];sam.y=dq[1];zipRide=null;if(SND.blip)SND.blip(4);pop(sam.x,sam.y,"DISMOUNT","#9cf2ff");}
@@ -446,7 +452,7 @@ C1.update=function(dt){
   }
   if(sam.stun>0)sam.stun-=dt;
   if(IN.ed.jog){jog=!jog;SND.sel();}
-  if(IN.ed.pcc){if(!wsUnlocked()){pccMenu=false;say("SAM","PCC builder is locked: "+WS_LOCK_MSG+" (EPISODE 2).",2.6);SND.blip(1);}else{pccMenu=!pccMenu;SND.sel();}}
+  if(IN.ed.pcc){pccSel=0;if(!wsUnlocked()){pccMenu=false;say("SAM","PCC builder is locked: "+WS_LOCK_MSG+" (EPISODE 2).",2.6);SND.blip(1);}else{pccMenu=!pccMenu;SND.sel();}}
   if(pccMenu&&IN.taps.length){if(pccBarTap(IN.taps[0])){IN.taps.length=0;}}
   if(IN.ed.jump)triggerJump();
   if(sam.z>0||sam.vz>0){sam.z+=sam.vz*dt;sam.vz-=26*dt;if(sam.z<=0){sam.z=0;sam.vz=0;if(SND.blip)SND.blip(2);}}
@@ -1655,7 +1661,7 @@ function drawSign(g,P,sg,now){
   var tag=sg.k==="speed"?">>":sg.k==="keep"?"+1":"BT";
   FONT.draw(g,tag,x-tag.length*3,y-24+bob,def.col,"#05070b");
 }
-var pccMenu=false;
+var pccMenu=false,pccSel=0;
 var PCC_BTNS=[[8,168,54,20,"ZIPLINE","zip"],[66,168,54,20,"LADDER","lad"],[124,168,52,20,"GEN","gen"],[180,168,52,20,"SHLTR","shlt"],[236,168,14,20,"X","close"]];
 function nearGen(r){if(!sv||!sv.gens)return false;for(var i=0;i<sv.gens.length;i++)if(Math.hypot(sv.gens[i].x-sam.x,sv.gens[i].y-sam.y)<r)return true;return false;}
 function nearTfShelter(r){if(!sv||!sv.shlts)return false;for(var i=0;i<sv.shlts.length;i++)if(Math.hypot(sv.shlts[i].x-sam.x,sv.shlts[i].y-sam.y)<r)return true;return false;}
@@ -1694,8 +1700,9 @@ function pccBarTap(t){
 function drawPccBar(g){
   UI.box(g,4,155,248,36,"#0b1420");
   FONT.draw(g,"PCC BUILDER ("+(sv.pccN!=null?sv.pccN:8)+" LEFT)",10,158,"#7ff6ea","#05070b");
-  PCC_BTNS.forEach(function(b){
+  PCC_BTNS.forEach(function(b,i){
     pmBtn(g,b[4],b[0],b[1],b[2],b[3],b[5]==="close"?"plain":"open");
+    if(i===pccSel)kbRing(g,b[0],b[1],b[2],b[3]);
   });
 }
 function drawV18Ents(g,P,now,ents){
@@ -1757,7 +1764,7 @@ function buildTerr(){terrStyle=eastStyle()?"e":"c";
 }
 function openBigMap(){subScreen="map";bigMap=true;zmI=0;mcx=W/2;mcy=HH/2;mClamp();if(!terrCv||mapDirty){buildTerr();mapDirty=false;}SND.sel();IN.taps.length=0;IN.ptr.released=false;mapSkipUp=!!IN.ptr.down;pDownMap=false;dragLast=null;}
 function unlockTruck(){if(!sv||sv.truckUnlocked)return false;sv.truckUnlocked=true;save();if(SND.levelup)SND.levelup();banner={text:"BRIDGES CARGO TRUCK UNLOCKED",sub:"AT LAKE KNOT! (50 CARGO)",t:3.8};return true;}
-function openTerm(id){if(id==="lake_knot")unlockTruck();termId=id;subScreen="term";bigMap=false;mapOpen=true;SND.sel();}
+function openTerm(id){if(id==="lake_knot")unlockTruck();termId=id;termSel=0;subScreen="term";bigMap=false;mapOpen=true;SND.sel();}
 function pmBtn(g,label,x,y,w,h,kind,on,enabled){
   var border=kind==="open"?"#7ff6ea":kind==="gold"?"#ffe066":kind==="plot"?(on?"#ffb45a":"#3fa9a0"):kind==="white"?(on?"#f4f8ff":"#3a4658"):kind==="yellow"?(on?"#ffe048":"#3a4658"):"#4a5870";
   if(enabled===false)border="#2a3340";
@@ -1778,9 +1785,54 @@ var PM={
   close:[198,198,54,17], title:[4,198,100,17], style:[106,198,88,17]
 };
 function warpCell(i){var c=i&1,r=i>>1;return [PM.gridX+c*(PM.colW+PM.colGap),PM.gridY+r*PM.rowH,PM.colW,PM.rowH-2];}
+/* v34: keyboard cursor over the whole Cufflinks hub. Rows: tabs / 4 warp rows / trackers / gear / bottom bar */
+var pmCur=5;
+var PM_ROWS=[[0,1,2,3,4],[5,6],[7,8],[9,10],[11,12],[13,14,15],[16,17,18],[19,20,21]];
+function kbRing(g,x,y,w,h){var c="#ffe066";R(g,c,x-2,y-2,w+4,1);R(g,c,x-2,y+h+1,w+4,1);R(g,c,x-2,y-2,1,h+4);R(g,c,x+w+1,y-2,1,h+4);}
+function pmRect(i){
+  if(i<5)return [PM.open,PM.rpg,PM.quests,PM.stars,PM.chips][i];
+  if(i<13)return warpCell(i-5);
+  if(i<16)return [PM.pingB,PM.pingP,PM.pingD][i-13];
+  if(i<19)return [PM.skelBtn,PM.signCyc,PM.signDrop][i-16];
+  return [PM.title,PM.style,PM.close][i-19];
+}
+function pmRowOf(i){for(var r=0;r<PM_ROWS.length;r++)if(PM_ROWS[r].indexOf(i)>=0)return r;return 1;}
+function pmMove(dir){
+  var r=pmRowOf(pmCur),row=PM_ROWS[r],c=row.indexOf(pmCur);
+  if(dir==="l"||dir==="r"){c=(c+(dir==="r"?1:row.length-1))%row.length;pmCur=row[c];}
+  else{var nr=(r+(dir==="d"?1:PM_ROWS.length-1))%PM_ROWS.length,nrow=PM_ROWS[nr];
+    /* keep column position proportionally between rows of different widths */
+    var nc=row.length===nrow.length?c:Math.round(c*(nrow.length-1)/Math.max(1,row.length-1));
+    pmCur=nrow[Math.max(0,Math.min(nrow.length-1,nc))];}
+  if(pmCur>=5&&pmCur<13)mapSel=pmCur-5;
+  SND.sel();
+}
+function pmActivate(){
+  var i=pmCur;
+  if(i===0){openBigMap();return;}
+  if(i===1){subScreen="rpg";SND.sel();return;}
+  if(i===2){subScreen="quests";SND.sel();return;}
+  if(i===3){subScreen="stars";SND.sel();return;}
+  if(i===4){subScreen="chips";SND.sel();return;}
+  if(i<13){mapSel=i-5;doWarp(WARPS[mapSel].id);return;}
+  if(i<16){compassTimer=COMPASS_SHOW;var k=["pingB","pingP","pingD"][i-13];sv[k]=sv[k]?0:1;save();SND.sel();return;}
+  if(i===16){if(!wsUnlocked()){SND.blip(1);return;}sv.skelOn=sv.skelOn?0:1;save();SND.sel();return;}
+  if(i===17){sv.signIdx=(sv.signIdx+1)%X.SIGNS.length;save();SND.sel();return;}
+  if(i===18){mapOpen=false;dropSign();return;}
+  if(i===19){returnToTitle();return;}
+  if(i===20){toggleMapStyle();return;}
+  mapOpen=false;SND.sel();
+}
 function pauseInput(){
   if(IN.ed.menu||IN.ed.skip){mapOpen=false;SND.sel();return;}
   if(IN.ed.map){openBigMap();return;}
+  if(IN.ed.style){toggleMapStyle();}
+  if(IN.digit){pmCur=IN.digit-1;SND.sel();}
+  if(IN.ed.up)pmMove("u");
+  if(IN.ed.down)pmMove("d");
+  if(IN.ed.left)pmMove("l");
+  if(IN.ed.right)pmMove("r");
+  if(IN.ed.grab||IN.ed.enter){pmActivate();return;}
   if(IN.ed.up){mapSel=(mapSel+WARPS.length-2)%WARPS.length;SND.sel();}
   if(IN.ed.down){mapSel=(mapSel+2)%WARPS.length;SND.sel();}
   if(IN.ed.left||IN.ed.right){mapSel^=1;SND.sel();}
@@ -1844,6 +1896,7 @@ function drawPause(g){
   UI.button(g,"CLOSE",PM.close[0],PM.close[1],PM.close[2],PM.close[3],false);
   if(window.MAPSTYLE)MAPSTYLE.pill(g,PM.style,"cyan");
   pmBtn(g,"RETURN TO TITLE",PM.title[0],PM.title[1],PM.title[2],PM.title[3],"gold");
+  var fc=pmRect(pmCur);if(fc)kbRing(g,fc[0],fc[1],fc[2],fc[3]);
 }
 function returnToTitle(){
   saveLoop();mapOpen=false;bigMap=false;pccMenu=false;subScreen="pause";
@@ -1891,6 +1944,7 @@ function chipsInput(){
   if(IN.ed.map||IN.ed.skip){subScreen="pause";SND.sel();return;}
   if(IN.ed.down){chipSel=(chipSel+1)%12;SND.sel();}
   if(IN.ed.up){chipSel=(chipSel+11)%12;SND.sel();}
+  if(IN.ed.left||IN.ed.right){chipSel=(chipSel+6)%12;SND.sel();}
   IN.taps.forEach(function(t){
     for(var i=0;i<12;i++){
       var col=i<6?0:1,row=i<6?i:i-6,x=8+col*122,y=20+row*19;
@@ -1920,19 +1974,44 @@ function drawChips(g){
 }
 
 /* ---- Terminal Standard Orders Screen ---- */
+/* v34: terminal keyboard cursor. Items: orders, ENTER CITY, PRIVATE ROOM, CANCEL ORDER, MENU, CLOSE */
+var termSel=0;
+function termItems(ords){
+  var it=[];ords.forEach(function(o,i){it.push({k:"ord",i:i,r:[10,44+i*42,236,38]});});
+  it.push({k:"city",r:[10,172,termId==="ruined"?236:116,18]});
+  if(termId!=="ruined")it.push({k:"room",r:[130,172,116,18]});
+  if(sv.ord)it.push({k:"cancel",r:[10,196,76,18]});
+  it.push({k:"menu",r:[90,196,76,18]});it.push({k:"close",r:[170,196,76,18]});
+  return it;
+}
+function termAccept(o){
+  sv.ord={from:o.from,to:o.to,kind:o.kind,tag:o.tag,title:o.title,likes:o.likes,bonus:o.bonus,tLeft:o.tLim,hits:0};
+  mapOpen=false;subScreen="pause";
+  if(SND.chime)SND.chime();
+  banner={text:"ORDER ACCEPTED: "+o.title,sub:"DELIVER TO "+(X.FAC_SHORT[o.to]||o.to.toUpperCase())+" (+"+o.likes+"L)",t:3.0};
+  save();
+}
+function termDo(k,ords){
+  if(k.k==="ord"){termAccept(ords[k.i]);return;}
+  if(k.k==="city"){enterCity(termId,false);return;}
+  if(k.k==="room"){var fL=LM[termId];roomReturnCity=null;openPrivateRoom((fL?fL.name:"FACILITY")+" - ROOM");return;}
+  if(k.k==="cancel"){sv.ord=null;SND.sel();save();return;}
+  if(k.k==="menu"){subScreen="pause";SND.sel();return;}
+  mapOpen=false;subScreen="pause";SND.sel();
+}
 function termInput(){
   if(IN.ed.map||IN.ed.skip){mapOpen=false;subScreen="pause";SND.sel();return;}
   var ords=X.ordersFor(termId,LM);
+  var items=termItems(ords);if(termSel>=items.length)termSel=0;
+  if(IN.ed.up||IN.ed.left){termSel=(termSel+items.length-1)%items.length;SND.sel();}
+  if(IN.ed.down||IN.ed.right){termSel=(termSel+1)%items.length;SND.sel();}
+  if(IN.ed.enter||IN.ed.grab){termDo(items[termSel],ords);return;}
   IN.taps.forEach(function(t){
     for(var i=0;i<ords.length;i++){
       var y=44+i*42;
       if(UI.hit(t,10,y,236,38)){
         var o=ords[i];
-        sv.ord={from:o.from,to:o.to,kind:o.kind,tag:o.tag,title:o.title,likes:o.likes,bonus:o.bonus,tLeft:o.tLim,hits:0};
-        mapOpen=false;subScreen="pause";
-        if(SND.chime)SND.chime();
-        banner={text:"ORDER ACCEPTED: "+o.title,sub:"DELIVER TO "+(X.FAC_SHORT[o.to]||o.to.toUpperCase())+" (+"+o.likes+"L)",t:3.0};
-        save();return;
+        termSel=i;termAccept(o);return;
       }
     }
     if(UI.hit(t,10,172,termId==="ruined"?236:116,18)){enterCity(termId,false);return;}
@@ -1971,6 +2050,8 @@ function drawTerm(g){
   pmBtn(g,"CANCEL",10,196,76,18,"plain",false,!!sv.ord);
   pmBtn(g,"JUMP MENU",90,196,76,18,"plain");
   pmBtn(g,"CLOSE",170,196,76,18,"plain");
+  var tItems=termItems(ords);if(termSel>=tItems.length)termSel=0;
+  var tr=tItems[termSel].r;kbRing(g,tr[0],tr[1],tr[2],tr[3]);
 }
 
 /* ---- Full-Screen Zoomable Map ---- */
@@ -2008,6 +2089,13 @@ function bigBarTap(t){
 function bigInput(dt){
   if(IN.ed.map||IN.ed.skip){bigMap=false;mapOpen=false;subScreen="pause";plotMode=false;SND.sel();IN.ptr.released=false;return;}
   if(IN.ed.menu){bigMap=false;subScreen="pause";plotMode=false;SND.sel();IN.ptr.released=false;return;}
+  /* v34: keyboard map controls - V style, +/- zoom, R fit/center on Sam, Enter/E drop route point at map center */
+  if(IN.ed.style)toggleMapStyle();
+  if(IN.ed.zin)zoomBy(1);
+  if(IN.ed.zout)zoomBy(-1);
+  if(IN.ed.fit){mcx=sam.x;mcy=sam.y;mClamp();SND.sel();}
+  if((IN.ed.enter||IN.ed.grab)&&plotMode){if(sv.route.length<ROUTE_MAX){sv.route.push([+mcx.toFixed(1),+mcy.toFixed(1)]);SND.blip(6);save();}else SND.blip(1);}
+  else if(IN.ed.enter&&!plotMode){plotMode=true;SND.sel();}
   var P=IN.ptr;
   var hx=(IN.held.r?1:0)-(IN.held.l?1:0),hy=(IN.held.d?1:0)-(IN.held.u?1:0);
   if(hx||hy){mcx+=hx*90/mScale()*dt*2;mcy+=hy*90/mScale()*dt*2;mClamp();}
@@ -2081,6 +2169,8 @@ function roomInput(){
   if(roomState.msgT>0)roomState.msgT=Math.max(0,roomState.msgT-1/60);
   if(roomState.bbHeart>0)roomState.bbHeart=Math.max(0,roomState.bbHeart-1/60);
   if(IN.ed.skip||IN.ed.menu){doRoomAction("exit");return;}
+  if(IN.ed.up){roomState.sel=roomState.sel<3?Math.min(6,roomState.sel+3):roomState.sel-3;SND.sel();}
+  if(IN.ed.down){roomState.sel=roomState.sel<3?Math.min(6,roomState.sel+3):roomState.sel-3;SND.sel();}
   if(IN.ed.left){roomState.sel=(roomState.sel+RM_BTNS.length-1)%RM_BTNS.length;SND.sel();}
   if(IN.ed.right){roomState.sel=(roomState.sel+1)%RM_BTNS.length;SND.sel();}
   if(IN.ed.grab||IN.ed.enter){doRoomAction(RM_BTNS[roomState.sel][5]);return;}

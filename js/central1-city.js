@@ -1352,6 +1352,9 @@
       return;
     }
 
+    // v34: Esc / Backspace / P / M leaves the underground city back to the surface (keyboard parity with the SURFACE button)
+    if (IN.ed.skip || IN.ed.menu || IN.ed.map) { ctx.onExitSurface(); return; }
+
     // 3. Top-right SURFACE button tap check
     if (IN.taps && IN.taps.length) {
       for (var k = 0; k < IN.taps.length; k++) {
